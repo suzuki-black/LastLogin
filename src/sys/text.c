@@ -1,0 +1,140 @@
+/* SPDX-License-Identifier: MIT */
+/* text.c — 文字列描画。文字列のページの目次（TEXT0 ページ先頭）から位置を引く。
+ * 漢字ROM の字番号: 非漢字は (hi-20h)*96+(lo-20h)、第1水準は 1024+(hi-30h)*96+(lo-20h)、
+ * 第2水準（hi >= 50h）は別の ROM で (hi-50h)*96+(lo-20h)。 */
+#include "text.h"
+#include "vdp.h"
+#include "bios.h"
+#include "bank.h"
+#include "../ram.h"
+#include "../config.h"
+#include "../data/rompages.h"
+
+void kanji_read(u16 index);
+
+static u16 sjis_index(u8 s1, u8 s2)
+{
+    u8 hi, lo;
+    if (s1 >= 0xE0) s1 -= 0x40;
+    hi = (u8)((s1 - 0x81) * 2 + 0x21);
+    if (s2 >= 0x9F) {
+        hi++;
+        lo = (u8)(s2 - 0x7E);
+    } else {
+        lo = (u8)(s2 - 0x1F);
+        if (s2 >= 0x80) lo--;
+    }
+    if (hi < 0x30) return (u16)((hi - 0x20) * 96 + (lo - 0x20));
+    if (hi < 0x50) return (u16)(1024 + (hi - 0x30) * 96 + (lo - 0x20));
+    return (u16)(0x8000u | ((hi - 0x50) * 96 + (lo - 0x20)));
+}
+
+/* 4 ドット（上位ビットが左）→ 4bpp の 2 バイト、の 16 通りの表（vdp_asm.s の exp8 が引く）。
+ * 前と同じ色なら作り直さない */
+static void set_colors(u8 fg, u8 bg)
+{
+    u8 *t = (u8 *)GLUT_ADDR;
+    u8 c[4], n;
+    if (fg == g_glut_fg && bg == g_glut_bg) return;
+    g_glut_fg = fg;
+    g_glut_bg = bg;
+    c[0] = (u8)((bg << 4) | bg);
+    c[1] = (u8)((bg << 4) | fg);
+    c[2] = (u8)((fg << 4) | bg);
+    c[3] = (u8)((fg << 4) | fg);
+    for (n = 0; n < 16; n++) {
+        *t++ = c[n >> 2];
+        *t++ = c[n & 3];
+    }
+}
+
+static u8 is_lead(u8 c)
+{
+    return (u8)((c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFC));
+}
+
+u8 txt_draw(u8 cx, u8 y, const char *s, u8 fg, u8 bg)
+{
+    u8 lim = g_txt_maxcol ? g_txt_maxcol : TEXT_COLS;   /* 枠の中で止める（0 = 画面の右端） */
+    set_colors(fg, bg);
+    g_gy = y;
+    while (*s && cx < lim) {
+        u8 c = (u8)*s;
+        g_gx = (u8)(cx << 2);
+        if (is_lead(c) && s[1]) {
+            if (cx + 1 >= lim) break;
+            s++;
+            kanji_read(sjis_index(c, (u8)*s++));
+            vdp_glyph16();
+            cx += 2;
+        } else {
+            s++;
+            vdp_glyph8(BIOS_CGTABL + (u16)c * 8);
+            cx++;
+        }
+    }
+    g_txt_rest = s;                 /* 右端で止まったら続きの位置（折り返し用） */
+    return cx;
+}
+
+u8 txt_width(const char *s)
+{
+    u8 w = 0;
+    while (*s) {
+        if (is_lead((u8)*s) && s[1]) { s++; w++; }
+        w++;
+        s++;
+    }
+    return w;
+}
+
+/* 目次: u16 件数, {u8 ページ, u16 位置} × 件数（TEXT0 ページの中身の先頭） */
+const char *txt_ptr(u16 id)
+{
+    const u8 *dir;
+    u8 page;
+    u16 off;
+    bank_dataB(PAGE_TEXT0);
+    dir = (const u8 *)(WIN_DATAB + PAGE_HDR_SIZE + 2 + id * 3);
+    page = dir[0];
+    off = (u16)(dir[1] | (dir[2] << 8));
+    bank_dataB((u8)(PAGE_TEXT0 + page));
+    return (const char *)(WIN_DATAB + PAGE_HDR_SIZE + off);
+}
+
+u8 txt_id(u8 cx, u8 y, u16 id, u8 fg, u8 bg)
+{
+    return txt_draw(cx, y, txt_ptr(id), fg, bg);
+}
+
+/* u32 の割り算は遅いので 10 のべき乗を引いて桁を出す */
+static const u32 pow10[10] = {
+    1000000000UL, 100000000UL, 10000000UL, 1000000UL, 100000UL,
+    10000UL, 1000UL, 100UL, 10UL, 1UL,
+};
+
+u8 txt_num(u8 cx, u8 y, u32 v, u8 fg, u8 bg)
+{
+    char buf[11];
+    u8 i, n = 0;
+    for (i = 0; i < 10; i++) {
+        char d = '0';
+        while (v >= pow10[i]) { v -= pow10[i]; d++; }
+        if (d != '0' || n || i == 9) buf[n++] = d;
+    }
+    buf[n] = 0;
+    return txt_draw(cx, y, buf, fg, bg);
+}
+
+u8 txt_hex(u8 cx, u8 y, u16 v, u8 digits, u8 fg, u8 bg)
+{
+    char buf[5];
+    u8 i = digits;
+    buf[i] = 0;
+    while (i--) {
+        u8 d = (u8)(v & 15);
+        buf[i] = (char)(d < 10 ? '0' + d : 'A' + d - 10);
+        v >>= 4;
+    }
+    return txt_draw(cx, y, buf, fg, bg);
+}

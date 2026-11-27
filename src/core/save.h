@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: MIT */
+/* save.h — セーブデータ（仕様 §10）。CRC と版の判定はハード非依存（PC の単体テストでも同じコード）。
+ * ★上位互換の決まり（前作 DECISIONS #78）: 公開した後は、欄は必ず末尾に足し、SAVE_VERSION を 1 上げ、
+ *   save.c の save_size[] にその版の大きさを足す。古い版は「その版の大きさ」で検査して読み、
+ *   あとから足した欄は 0 で始まる。 */
+#ifndef CORE_SAVE_H
+#define CORE_SAVE_H
+#include "../types.h"
+#include "../config.h"
+
+#define SAVE_MAGIC    0x4C4C5356UL   /* "VSLL" */
+#define SAVE_VERSION  1
+
+typedef struct { u8 req; u8 npc; u8 night; u16 at; } PendingReq;        /* 依頼の結果が届く夜と時刻（req = 0 は空き） */
+typedef struct { u8 stream; u8 night; u16 line; } MemoRef;              /* 写した行（stream = 0 は空き） */
+typedef struct { u8 sex, age, job, same_as, trust; } PersonNote;        /* 人物メモ: プレイヤーのいまの考え（0 = 未記入） */
+
+typedef struct {
+    u32 magic; u16 version; u16 crc;
+    char handle[HANDLE_MAX + 1];
+    u8  night;                       /* 1 から。0 = まだ始めていない */
+    u16 clock;                       /* ゲーム内の時計（その夜の 0:00 からの分。23:00 = 1380） */
+    u8  extended;                    /* その夜に延長した */
+    u8  flags[FLAG_BYTES];
+    u8  counters[COUNTER_MAX];
+    u8  clues[CLUE_BYTES];
+    u16 readpos[STREAM_MAX];         /* ストリームごとの既読位置 */
+    u8  trust[NPC_MAX];              /* 主人公への信頼度（0〜9） */
+    u8  shaken[NPC_MAX];             /* 動揺 */
+    u8  gone;                        /* 消えた・去った人物のビット */
+    PendingReq req[REQ_PENDING_MAX];
+    MemoRef memo[MEMO_MAX];
+    PersonNote people[NPC_MAX];
+    u8  settings;                    /* SET_* */
+    u32 rng;                         /* 演出の乱数（筋には使わない） */
+    u16 save_count;                  /* 保存した回数。A/B の交互と動作確認の目安 */
+    u8  game_ver[3];
+    u8  endings_seen;                /* 見た結末のビット（クリア後の記録） */
+} SaveData;
+
+#define SET_AUTO_RELOAD 0x01
+#define SET_BGM_OFF     0x02
+#define SET_PCM_OFF     0x04
+
+u16 save_crc(const SaveData *s);
+void save_seal(SaveData *s);
+u8  save_valid(const SaveData *s);
+void save_new(SaveData *s);
+#endif

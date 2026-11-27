@@ -1,0 +1,175 @@
+# SPDX-License-Identifier: MIT
+# LAST LOGIN — ASCII8 メガROM のビルド定義
+#
+#   make              bin/LastLogin.rom と bin/save.dsk
+#   make test         core/ の PC 単体テスト (gcc)
+#   make run          openMSX (FS-A1ST, FDD あり) で起動（作者が遊ぶ用。本体の設定のまま）
+#   make check        ヘッドレスで起動 → 診断・ダイヤラを自動操作 → スクリーンショットと自己診断
+#   make check-nodisk ディスク無しでも起動することを確認
+#   make check-msx2   MSX2 機種で「turboR 専用」表示を確認
+#   make clean
+.DELETE_ON_ERROR:
+
+CC       := sdcc
+AS       := sdasz80
+PYTHON   := python3
+OPENMSX  := openmsx
+# ★自動の検査は作者の settings.xml のコピーで起動する。openMSX は終了時に設定を書き戻すので、
+#   そのまま起動すると作者の環境（音量・samples など）を上書きしてしまう。手で遊ぶ make run だけは本体の設定を使う
+OMSX_SETTINGS = $(abspath $(B))/openmsx_settings.xml
+OMSX_COPY = cp $(HOME)/.openMSX/share/settings.xml $(OMSX_SETTINGS) 2>/dev/null || printf "<!DOCTYPE settings SYSTEM 'settings.dtd'>\n<settings>\n  <settings/>\n</settings>\n" > $(OMSX_SETTINGS)
+OPENMSX_T = $(OPENMSX) -setting $(OMSX_SETTINGS)
+MACHINE  ?= Panasonic_FS-A1ST
+MACHINE_MSX2 ?= C-BIOS_MSX2_JP
+
+B        := build
+OBJ      := $(B)/obj
+ROM      := bin/LastLogin.rom
+DSK      := bin/save.dsk
+IHX      := $(B)/kernel.ihx
+MAP      := $(IHX:.ihx=.map)
+BANKSMK  := $(B)/banks.mk
+
+# ページの割り当て（docs/MEMORY_MAP.md と揃える。ツールがはみ出しを止める）
+TEXT_PAGES := 40
+PCM_PAGES  := 40
+BGM_PAGES  := 3
+
+# ソース→コードバンクの対応は docs/MEMORY_MAP.md が唯一の定義。そこから banks.mk を作って読む
+-include $(BANKSMK)
+
+# --disable-warning 158: 「定数 + 定数」が 127 を超えて u8 の引数に渡ると、値は正しいのに桁あふれ警告が出る
+# --disable-warning 110: 「最適化で条件の流れを変えた」の通知
+CFLAGS   := -mz80 --std-c99 --sdcccall 1 --opt-code-size --disable-warning 158 --disable-warning 110 -Isrc
+LDFLAGS  := -mz80 --no-std-crt0 --code-loc 0x4010 --data-loc 0xC000 \
+            $(foreach n,$(CODE_BANKS),-Wl-b_BANK$(n)=0x$(shell printf %X $(n))6010) -Wl-b_HOT=$(HOT_ADDR)
+
+CSRC     := $(wildcard src/*.c src/sys/*.c src/core/*.c src/ui/*.c)
+ASRC     := $(filter-out src/sys/crt0.s,$(wildcard src/sys/*.s))
+GENH     := src/data/rompages.h src/data/screens.h src/data/text_ids.h src/data/bgm_data.h src/data/pcm_data.h
+HDRS     := $(wildcard src/*.h src/*/*.h) $(GENH)
+COBJ     := $(patsubst src/%.c,$(OBJ)/%.rel,$(CSRC))
+AOBJ     := $(patsubst src/%.s,$(OBJ)/%.rel,$(ASRC)) $(OBJ)/far_stubs.rel
+CRT0     := $(OBJ)/sys/crt0.rel
+
+.PHONY: all test run check check-nodisk check-msx2 clean
+
+all: $(ROM) $(DSK)
+
+# 1 回の実行で複数のファイルを作るものは、代表 1 つを本当の目標にして残りはそれに従わせる
+# （macOS の make 3.81 は &: を知らない）
+$(B)/text.stamp: tools/build_data.py data/text/ui.txt
+	@mkdir -p $(B)
+	$(PYTHON) tools/build_data.py src/data/text_ids.h $(TEXT_PAGES)
+	@touch $@
+src/data/text_ids.h: $(B)/text.stamp
+	@:
+
+$(B)/bgm.stamp: tools/mml.py $(wildcard data/bgm/*.mml)
+	@mkdir -p $(B)
+	$(PYTHON) tools/mml.py src/data/bgm_data.h $(BGM_PAGES) data/bgm/*.mml
+	@touch $@
+src/data/bgm_data.h: $(B)/bgm.stamp
+	@:
+
+$(B)/pcm.stamp: tools/gen_pcm.py $(wildcard data/pcm/*.py data/pcm/src/*.wav)
+	@mkdir -p $(B)
+	$(PYTHON) tools/gen_pcm.py src/data/pcm_data.h data/pcm $(PCM_PAGES)
+	@touch $@
+src/data/pcm_data.h: $(B)/pcm.stamp
+	@:
+
+$(BANKSMK): docs/MEMORY_MAP.md tools/link_rom.py
+	$(PYTHON) tools/link_rom.py header src/data/rompages.h $(BANKSMK)
+src/data/rompages.h: $(BANKSMK)
+	@:
+
+$(B)/far_stubs.s: $(BANKSMK) tools/gen_far.py $(CSRC)
+	$(PYTHON) tools/gen_far.py $(BANKSMK) $(B)/far_stubs.s src/data/screens.h
+src/data/screens.h: $(B)/far_stubs.s
+	@:
+
+$(OBJ)/%.rel: src/%.c $(HDRS) Makefile $(BANKSMK)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(if $(HOT_OF_$<),--codeseg HOT --constseg HOT,$(if $(BANK_OF_$<),--codeseg BANK$(BANK_OF_$<) --constseg BANK$(BANK_OF_$<))) -c -o $@ $<
+
+$(OBJ)/%.rel: src/%.s
+	@mkdir -p $(dir $@)
+	$(AS) -g -o $@ $<
+
+$(OBJ)/far_stubs.rel: $(B)/far_stubs.s
+	@mkdir -p $(dir $@)
+	$(AS) -g -o $@ $<
+
+# crt0 を必ず先頭に置く（_HEADER が 0x4000、領域の並びも crt0 が決める）
+$(IHX): $(CRT0) $(AOBJ) $(COBJ)
+	$(CC) $(LDFLAGS) -o $@ $(CRT0) $(AOBJ) $(COBJ)
+
+$(ROM): $(IHX) $(B)/text.stamp $(B)/bgm.stamp $(B)/pcm.stamp docs/MEMORY_MAP.md tools/link_rom.py tools/ram_used.py tools/check_banks.py
+	$(PYTHON) tools/check_banks.py $(MAP) $(BANKSMK) $(OBJ)
+	$(PYTHON) tools/link_rom.py rom $(IHX) $@
+	@$(PYTHON) tools/ram_used.py $(MAP)
+
+$(DSK): tools/mkblank_dsk.py
+	@if [ ! -f $@ ]; then $(PYTHON) tools/mkblank_dsk.py $@; fi
+
+# ---- PC 単体テスト ----
+TESTS := $(wildcard tests/test_*.c)
+CORE_PC := src/core/save.c src/core/fat12.c src/core/rng.c tests/pc_stubs.c
+test:
+	@mkdir -p $(B)/tests
+	@set -e; for t in $(TESTS); do \
+	  n=$$(basename $$t .c); \
+	  gcc -std=c99 -Wall -Wextra -Werror -Isrc -o $(B)/tests/$$n $$t $(CORE_PC); \
+	  $(B)/tests/$$n; \
+	done
+
+# ---- openMSX ----
+run: all
+	$(OPENMSX) -machine $(MACHINE) -carta $(ROM) -romtype ASCII8 -diska $(DSK)
+
+# 後始末はこの build のパスで絞る（pkill -f openmsx は他プロジェクトを巻き込む）
+KILL_RUN = for p in `ps -eo pid,args | grep "[o]penmsx" | grep -F "$(abspath $(B))/$(1)" | awk '{print $$1}'`; do kill -9 $$p 2>/dev/null || true; done
+
+# 自動試験（Tcl）が使う SaveData の欄の位置
+$(B)/save_offsets.tcl: tests/save_offsets.c src/core/save.h src/config.h src/types.h
+	@mkdir -p $(B)
+	gcc -std=c99 -fpack-struct=1 -Isrc -o $(B)/save_offsets tests/save_offsets.c
+	$(B)/save_offsets > $@
+
+check: all $(B)/save_offsets.tcl
+	@rm -rf $(B)/run && mkdir -p $(B)/run
+	@cp $(ROM) $(B)/run/LastLogin.rom
+	@$(PYTHON) tools/mkblank_dsk.py $(B)/run/save.dsk >/dev/null
+	@$(OMSX_COPY)
+	-OUT=$(abspath $(B))/run/check.txt SHOTDIR=$(abspath $(B))/run MAP=$(abspath $(MAP)) timeout 170 \
+	  $(OPENMSX_T) -machine $(MACHINE) -carta $(abspath $(B))/run/LastLogin.rom -romtype ASCII8 \
+	  -diska $(abspath $(B))/run/save.dsk -script $(abspath openmsx/check.tcl) >/dev/null 2>&1
+	@$(call KILL_RUN,run)
+	@cat $(B)/run/check.txt
+	@tail -1 $(B)/run/check.txt | grep -q "RESULT PASS"
+
+check-nodisk: all $(B)/save_offsets.tcl
+	@rm -rf $(B)/run3 && mkdir -p $(B)/run3
+	@cp $(ROM) $(B)/run3/LastLogin.rom
+	@$(OMSX_COPY)
+	-NODISK=1 OUT=$(abspath $(B))/run3/check.txt SHOTDIR=$(abspath $(B))/run3 MAP=$(abspath $(MAP)) timeout 90 \
+	  $(OPENMSX_T) -machine $(MACHINE) -carta $(abspath $(B))/run3/LastLogin.rom -romtype ASCII8 \
+	  -script $(abspath openmsx/check.tcl) >/dev/null 2>&1
+	@$(call KILL_RUN,run3)
+	@cat $(B)/run3/check.txt
+	@tail -1 $(B)/run3/check.txt | grep -q "RESULT PASS"
+
+check-msx2: all
+	@rm -rf $(B)/run2 && mkdir -p $(B)/run2
+	@cp $(ROM) $(B)/run2/LastLogin.rom
+	@$(OMSX_COPY)
+	-OUT=$(abspath $(B))/run2/check.txt SHOTDIR=$(abspath $(B))/run2 timeout 60 \
+	  $(OPENMSX_T) -machine $(MACHINE_MSX2) -carta $(abspath $(B))/run2/LastLogin.rom -romtype ASCII8 \
+	  -script $(abspath openmsx/check_msx2.tcl) >/dev/null 2>&1
+	@$(call KILL_RUN,run2)
+	@cat $(B)/run2/check.txt
+	@grep -q "turboR only" $(B)/run2/check.txt
+
+clean:
+	rm -rf $(B) bin/LastLogin.rom src/data/*.h

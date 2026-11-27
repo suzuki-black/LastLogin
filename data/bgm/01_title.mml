@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT
+# タイトル: 9 音（メロディモード）の試聴曲。夜中の部屋で光るモニタ（書き下ろし）
+# 8 小節のループ。Am7 Fmaj7 G6 Em7 | Dm7 G7 Cmaj7 E7。1 小節 = 16 分音符 16 個 = 128 フレーム
+U1: 01 01 1E 05 F3 F2 24 25    # 柔らかいエレピ（自作の音色）
+A: T8 @u1 @0 v1 L o5 e4 g8 a8 >c4< b8 a8  a4. g8 e4 c4  d4 e8 g8 b4 a8 g8  e2 r4 g4
+A:   f4 a8 >c8 e4 d8 c8<  b4 >d4< g4 r4  e4 g8 b8 >c4< b8 g8  g+2 b4 r4
+B: T8 @1 v9 s1 L o4 g1 a1 g1 g1 f1 f1 g1 g+1
+C: T8 @1 v9 s1 L o4 e1 e1 d1 d1 c1 d1 e1 d1
+D: T8 @1 v10 s1 L o3 >c1 c1< b1 b1 a1 b1 b1 b1
+E: T8 @14 v2 q2 L o2 a4. a8 >a4< e4  f4. f8 >f4< c4  g4. g8 >g4< d4  e4. e8 >e4< b4
+E:   d4. d8 >d4< a4  g4. g8 >g4< d4  c4. c8 >c4< g4  e4. e8 >e4< b4
+F: T8 @12 v7 L o4 l8 a >c e g e c< a e  f a >c e c< a f c  g b >d e d< b g d  e g b >d< b g e g
+F:   d f a >c< a f d a  g b >d f d< b g d  c e g b g e c g  e g+ b >d< b g+ e g+
+G: T8 @4 v11 L o5 c1 c1 <b1 b1 a1 b1 b1 b1>
+H: T8 @14 v8 q2 L o3 a1 f1 g1 e1 d1 g1 c1 e1
+I: T8 @12 v8 L o6 e4 r2. c4 r2. d4 r2. <b4 r2.> c4 r2. <b4 r2.> e4 r2. d4 r2.

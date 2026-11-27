@@ -1,0 +1,6 @@
+build/
+bin/
+.claude/settings.local.json
+src/data/*.h
+__pycache__/
+.DS_Store

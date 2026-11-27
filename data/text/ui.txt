@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT
+# 画面の文言（キー<TAB>文字列）。C には T_<キー> だけを書く（前作 DECISIONS #16）
+# 1 行は半角 64 桁（全角 32 字）まで
+
+# タイトル
+TITLE_SUB	ネットワーク安楽椅子探偵
+TITLE_NEW	はじめから
+TITLE_CONT	つづきから
+TITLE_HELP	↑↓：選ぶ　SPACE：決定　ESC：診断
+TITLE_TELEHO	テレホタイムです
+TITLE_COPY	(C)2026 suzuki-black
+
+# 作中のブラウザとダイヤラ（名前は自作。実在のソフトを模さない）
+APP_NAME	WebVoyager 3.0
+DIAL_TITLE	ダイヤルアップ接続
+DIAL_TO	接続先：　Virtual Town アクセスポイント
+DIAL_NUMBER	電話番号：03-0123-1998
+DIAL_USER	ユーザー名：guest
+DIAL_BUTTON	［ 接続 ］
+DIAL_HELP	SPACE：接続　ESC：戻る
+DIAL_DIALING	ダイヤルしています…
+DIAL_WAIT	相手の応答を待っています…
+DIAL_DONE	接続しました　28800bps
+DIAL_SKIP	（SPACE で飛ばせます）
+DIAL_BUSY	話し中です。もう一度かけ直してください
+
+# 診断（全角 32 字 × 13 行の見本）
+TEXTTEST_0	全角三十二字の見本。あいうえおかきくけこさしすせそ。
+TEXTTEST_1	ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ０１２３
+TEXTTEST_2	ｱｲｳｴｵ ﾊﾝｶｸ ｶﾅ (^^; (^_^;) (笑) （爆） 半角と全角が混ざった行
+TEXTTEST_3	第二水準の字：嵐・翡翠・終焉・薔薇・鬱・饂飩・顰蹙・檸檬・醤油
+TEXTTEST_4	新しい発言が上に来ます。リロードを押すと時計が進みます。
+
+# タイトルの題字（Phase 5 で絵に替える）
+TITLE_LOGO	ＬＡＳＴ　ＬＯＧＩＮ
+TITLE_CURSOR	＞
+TITLE_VER	ver 0.0.1
