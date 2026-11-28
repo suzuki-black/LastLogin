@@ -73,7 +73,7 @@ FAR(u8, popup_run, (u8 n))
             item(sel, 1);
             psg_beep(0x100, 2);
         }
-        if (n && d >= 1 && d <= n) { sel = (u8)(d - 1); break; }
+        if (n && d >= 1 && d <= n) { item(sel, 0); sel = (u8)(d - 1); item(sel, 1); break; }   /* 選び直してから押す */
         if (p & BTN_OK) break;
         if (p & BTN_CANCEL) { sel = 0xFF; break; }
     }

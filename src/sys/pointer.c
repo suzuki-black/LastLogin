@@ -6,6 +6,7 @@
 #include "pointer.h"
 #include "vdp.h"
 #include "pcm.h"
+#include "psg.h"
 #include "bios.h"
 #include "../ram.h"
 #include "../config.h"
@@ -87,5 +88,18 @@ void ptr_tick(void)
     put(SAT_Y, 0, sat, 9);
 }
 
-void ui_click(void) { pcm_play(PCM_CLICK); }
-void ui_dclick(void) { pcm_play(PCM_DCLICK); }
+/* クリックは、ポインタが選んでいる項目に着いてから鳴らす（着く前に鳴ると、別の所を押したように見える）。
+ * 着くまで画面の更新だけを回す（毎フレーム残りの 1/3 ずつなので、遠くても 8 フレームほど）。隠しているときは待たない。
+ * 押した後の処理（描き直し・読み直し）の間はポインタは動かないので、押した所に留まって見える */
+static void arrive(void)
+{
+    u8 n;
+    for (n = 0; n < 16 && !g_ptr_hide && (g_ptr_x != g_ptr_tx || g_ptr_y != g_ptr_ty); n++) {
+        vdp_wait_vsync();
+        psg_tick();
+        ptr_tick();
+    }
+}
+
+void ui_click(void) { arrive(); pcm_play(PCM_CLICK); }
+void ui_dclick(void) { arrive(); pcm_play(PCM_DCLICK); }
