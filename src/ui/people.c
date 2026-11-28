@@ -13,6 +13,7 @@
 #include "../sys/text.h"
 #include "../sys/input.h"
 #include "../sys/psg.h"
+#include "../sys/pointer.h"
 
 #define COLS 5
 static const u16 npc_names[NPC_COUNT] = { NPC_NAME_IDS };
@@ -45,6 +46,7 @@ static void draw_value(u8 npc, u8 c, u8 y, u8 sel)
     u8 v = *field(npc, c), bg = sel ? COL_NAVY : COL_WHITE, fg = sel ? COL_WHITE : COL_BLACK;
     u8 x = col_x[c];
     vdp_fill((u16)x * 8, y, (u16)((c + 1 < COLS ? col_x[c + 1] : 63) - x) * 8, ROW_H, bg);
+    if (sel) ptr_to((u16)x * 8 + 16, (u8)(y + 9));
     if (c == 3) {
         if (v >= 2) txt_id(x, y, npc_names[v - 2], npc_colors[v - 2], bg);
         else txt_id(x, y, v ? T_PV_ALONE : T_PV_NONE, fg, bg);
@@ -92,7 +94,7 @@ FAR(void, people_update, (void))
         u8 npc = g_rows[g_cursor], *v = field(npc, g_step);
         *v = (u8)((*v + 1) % n_vals[g_step]);
         if (g_step == 3 && *v == npc + 1) *v = (u8)((*v + 1) % n_vals[3]);   /* 自分自身は選べない */
-        psg_beep(0x100, 2);
+        ui_click();
     }
     if (oc != g_cursor) draw_person(oc);
     if (oc != g_cursor || os != g_step || (p & BTN_OK)) draw_person(g_cursor);

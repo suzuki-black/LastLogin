@@ -21,6 +21,7 @@
 #include "../sys/input.h"
 #include "../sys/psg.h"
 #include "../sys/bgmdrv.h"
+#include "../sys/pointer.h"
 
 #define ROWS     11             /* 1〜11 行目 */
 #define VK_NONE  0
@@ -184,6 +185,7 @@ static void draw_row(u8 i, u16 k, u8 sel)
     VRow v;
     u8 y = ROW_Y(1 + i), bg = sel ? COL_NAVY : g_view.bg;
     vdp_fill(0, y, SCREEN_W, ROW_H, bg);
+    if (sel) ptr_to(120, (u8)(y + 9));
     get(k, &v);
     switch (v.kind) {
     case VK_TEXT:
@@ -355,7 +357,7 @@ FAR(void, view_update, (void))
     if (is_page() && anim_tick()) rescan(1);
     if (p & BTN_DOWN) move(1);
     if (p & BTN_UP) move(0);
-    if (p & BTN_OK) press();
+    if (p & BTN_OK) { ui_click(); press(); }
     if (p & BTN_CANCEL) back();
     if (input_digit() == 1 && g_view.src == VS_DOC && !is_page()) {
         g_view.hdr ^= 1;

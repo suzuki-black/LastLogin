@@ -20,6 +20,7 @@
 #include "../sys/bgmdrv.h"
 #include "../core/request.h"
 #include "../data/scn_ids.h"
+#include "../sys/pointer.h"
 
 #define AREA_Y   ROW_Y(4)
 #define AREA_H   (ROW_H * 8)
@@ -33,6 +34,7 @@ static void item(u8 i, u8 sel)
     vdp_fill(BOX_X + 8, y, BOX_W - 16, ROW_H, sel ? COL_NAVY : COL_WHITE);
     txt_num(8, y, (u32)(i + 1), sel ? COL_YELLOW : COL_GRAY, sel ? COL_NAVY : COL_WHITE);
     txt_id(10, y, g_popup[i + 1], sel ? COL_WHITE : COL_BLACK, sel ? COL_NAVY : COL_WHITE);
+    if (sel) ptr_to(BOX_X + 96, (u8)(y + 9));
 }
 
 /* 題は 4 行目、選択肢は 5〜11 行目（7 件まで）。箱は 4〜11 行目の中に収める（下は退避してある） */
@@ -43,7 +45,7 @@ static void draw(u8 n)
     vdp_fill(BOX_X, ROW_Y(4), BOX_W, ROW_H * rows, COL_WHITE);
     txt_id(8, ROW_Y(4), g_popup[0], COL_BLUE, COL_WHITE);
     for (i = 0; i < n; i++) item(i, (u8)(i == 0));
-    if (!n) txt_id(40, ROW_Y(5), T_POPUP_OK, COL_GRAY, COL_WHITE);
+    if (!n) { txt_id(40, ROW_Y(5), T_POPUP_OK, COL_GRAY, COL_WHITE); ptr_to(40 * 8 + 16, (u8)(ROW_Y(5) + 9)); }
 }
 
 static void frame(void)
@@ -51,12 +53,13 @@ static void frame(void)
     vdp_wait_vsync();
     input_update();
     psg_tick();
+    ptr_tick();
     g_ui_state = UIS_WAITKEY;
 }
 
 FAR(u8, popup_run, (u8 n))
 {
-    u8 sel = 0, p, d;
+    u8 sel = 0, p, d, tx = g_ptr_tx, ty = g_ptr_ty, hid = g_ptr_hide;
     vdp_copy(AREA_Y, BACKUP_Y, AREA_H);
     draw(n);
     for (;;) {
@@ -73,8 +76,10 @@ FAR(u8, popup_run, (u8 n))
         if (p & BTN_OK) break;
         if (p & BTN_CANCEL) { sel = 0xFF; break; }
     }
-    psg_beep(0x80, 3);
+    ui_click();
     vdp_copy(BACKUP_Y, AREA_Y, AREA_H);
+    g_ptr_tx = tx; g_ptr_ty = ty;                /* ポインタは箱を開く前の場所へ帰る */
+    ptr_hide(hid);
     g_ui_state = UIS_BUSY;
     return (u8)(sel == 0xFF ? 0 : sel + 1);
 }

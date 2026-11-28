@@ -13,6 +13,7 @@
 #include "../sys/psg.h"
 #include "../sys/text.h"
 #include "../sys/vdp.h"
+#include "../sys/pointer.h"
 
 #define COLS    16
 #define GRID_ROW 4
@@ -41,6 +42,7 @@ static void draw_cell(u8 i, u8 on)
     u8 cx = (u8)(8 + (i % COLS) * 3), y = ROW_Y(GRID_ROW + i / COLS);
     u8 bg = on ? COL_NAVY : COL_WHITE;
     vdp_fill((u16)cx * 8 - 8, y, 24, ROW_H, bg);
+    if (on) ptr_to((u16)cx * 8 + 4, (u8)(y + 9));
     if (i == CELL_END) {
         vdp_fill((u16)cx * 8 - 8, y, 48, ROW_H, bg);
         txt_id((u8)(cx - 1), y, T_NAME_END, on ? COL_YELLOW : COL_BLUE, bg);
@@ -99,7 +101,7 @@ FAR(void, name_update, (void))
         draw_name();
     }
     if (!(p & BTN_OK)) return;
-    psg_beep(0x80, 4);
+    ui_click();
     if (g_cursor == CELL_END) {
         if (n) { g_save.night = 1; screen_change(&scr_night); }
         return;

@@ -70,6 +70,7 @@ extern u16 g_chat_frames;     /* 自動リロードまでの数え */
 extern u8 g_view_off;         /* チャットのログをどれだけ古い方へ送って読んでいるか */
 extern u8 g_dial_tried;        /* この夜、一度かけて話し中だった */
 extern u8 g_desk_last, g_desk_frames;   /* デスクトップのダブルクリック（1 回目に押したアイコンと、それからのフレーム） */
+extern u8 g_ptr_x, g_ptr_y, g_ptr_tx, g_ptr_ty, g_ptr_hide, g_ptr_moved;   /* マウスのポインタの演出（sys/pointer.c） */
 extern View g_view;
 extern Marquee g_mq[2];       /* 流れる文字（ui/anim.h） */
 extern u8 g_anim_frames, g_anim_phase;           /* 行を読む画面と一覧の画面（ui/view.h） */

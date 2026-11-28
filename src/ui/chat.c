@@ -20,6 +20,7 @@
 #include "../sys/psg.h"
 #include "../sys/pcm.h"
 #include "../sys/bgmdrv.h"
+#include "../sys/pointer.h"
 
 #define SAY_MIN 1              /* 発言を打つのにかかる分 */
 
@@ -106,7 +107,7 @@ static void ask(void)
 
 static void press(u8 b)
 {
-    psg_beep(0x80, 3);
+    ui_click();
     if (b == BTN_ASK) ask();
     else if (b == BTN_SAY) say();
     else if (b == BTN_RELOAD) reload(RELOAD_MIN);

@@ -24,6 +24,7 @@ u8   bios_getcpu(void);
 #define BIOS_MSXVER   (*(const volatile u8 *)0x002D)
 #define SYS_HIMEM     (*(volatile u16 *)0xFC4A)
 #define SYS_JIFFY     (*(volatile u16 *)0xFC9E)
+#define SYS_RG1SAV    (*(volatile u8 *)0xF3E0)
 #define SYS_RG8SAV    (*(volatile u8 *)0xFFE7)
 #define SYS_RG9SAV    (*(volatile u8 *)0xFFE8)
 #endif

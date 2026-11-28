@@ -7,6 +7,7 @@
 #include "sys/vdp.h"
 #include "sys/bgmdrv.h"
 #include "sys/psg.h"
+#include "sys/pointer.h"
 #include "ui/screen.h"
 #include "ui/savedisk.h"
 #include "core/doc.h"
@@ -27,6 +28,7 @@ void main(void)
     hot_load();              /* RAM で実行するコード（VDP・文字・PCM）を写す（★それらを使う何よりも先に） */
     g_glut_fg = 0xFF;        /* 文字の色の表はまだ作っていない */
     vdp_init_screen7();
+    ptr_init();
     bgm_install();
     psg_init();
     scn_doc_init();

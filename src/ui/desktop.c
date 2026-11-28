@@ -21,6 +21,7 @@
 #include "../sys/text.h"
 #include "../sys/input.h"
 #include "../sys/psg.h"
+#include "../sys/pointer.h"
 
 #define ICONS 6
 #define DOUBLE_FRAMES 30        /* この間に 2 回押したらダブルクリック */
@@ -76,7 +77,7 @@ static void label(u8 i)
     u16 x = slot_x(i);
     u8 cx = (u8)((x + (SLOT_W - w * 8) / 2) / 8);
     vdp_fill(x, y, SLOT_W, ROW_H, COL_TEAL);
-    if (sel) vdp_fill((u16)cx * 8 - 2, y, (u16)w * 8 + 4, ROW_H, COL_NAVY);
+    if (sel) { vdp_fill((u16)cx * 8 - 2, y, (u16)w * 8 + 4, ROW_H, COL_NAVY); ptr_to(x + SLOT_W / 2 + 4, (u8)(slot_y(i) + 14)); }
     txt_id(cx, y, labels[i], ready(i) ? COL_WHITE : COL_GRAY, sel ? COL_NAVY : COL_TEAL);
     if (i == 1 && ready(i) && unread()) txt_id((u8)(cx + w), y, T_LIST_UNREAD, COL_RED, sel ? COL_NAVY : COL_TEAL);
 }
@@ -101,7 +102,7 @@ static void taskbar(void)
 
 static void open(u8 i)
 {
-    psg_beep(0x80, 4);
+    ui_dclick();
     if (!ready(i)) { psg_beep(0x300, 3); return; }
     if (i == TRASH) { popup_msg(T_DESK_TRASH_EMPTY); return; }
     if (targets[i]) screen_change(targets[i]);
@@ -132,7 +133,7 @@ FAR(void, desk_update, (void))
     if (g_desk_last == g_cursor && g_desk_frames <= DOUBLE_FRAMES) { g_desk_last = 0xFF; open(g_cursor); return; }
     g_desk_last = g_cursor;                      /* 1 回目: 選んだだけ */
     g_desk_frames = 0;
-    psg_beep(0x100, 1);
+    ui_click();
 }
 
 FAR(void, desk_draw, (void))

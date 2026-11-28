@@ -17,10 +17,17 @@ def click(S, sr):
     return S.normalize(S.cat(down, up), 0.7)
 
 
+def dclick(S, sr):
+    """ダブルクリック: クリックを 2 回、すばやく（約 0.12 秒の間）"""
+    one = click(S, sr)
+    return S.cat(one, S.silence(sr, 0.07), one)
+
+
 SOUNDS = [
     ("KEY1", 1, key(41, 2400, 180)),
     ("KEY2", 1, key(43, 2900, 210)),
     ("KEY3", 1, key(45, 2100, 160)),
     ("KEY4", 1, key(47, 3300, 240)),
     ("CLICK", 1, click),
+    ("DCLICK", 1, dclick),
 ]

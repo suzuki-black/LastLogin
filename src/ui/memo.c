@@ -19,6 +19,7 @@
 #include "../sys/text.h"
 #include "../sys/input.h"
 #include "../sys/psg.h"
+#include "../sys/pointer.h"
 
 #define PER 5                   /* 1 画面に 5 件（2 行ずつ） */
 static const u16 npc_names[NPC_COUNT] = { NPC_NAME_IDS };
@@ -103,6 +104,7 @@ static void entry(u8 k)
     u8 bg = sel ? COL_NAVY : COL_WHITE;
     vdp_fill(0, y, SCREEN_W, ROW_H * 2, bg);
     if (i == 0xFF) return;
+    if (sel) ptr_to(120, (u8)(y + ROW_H + 9));
     source(&g_save.memo[i], y, bg);
     body(&g_save.memo[i], (u8)(y + ROW_H), sel ? COL_WHITE : COL_BLACK, bg);
 }

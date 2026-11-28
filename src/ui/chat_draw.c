@@ -15,6 +15,7 @@
 #include "../sys/text.h"
 #include "../sys/input.h"
 #include "../sys/pcm.h"
+#include "../sys/pointer.h"
 
 #define TIME_COL 58
 static const u16 npc_names[NPC_COUNT] = { NPC_NAME_IDS };
@@ -127,6 +128,7 @@ void chat_draw_buttons(void)
         if (!sel && fg == COL_WHITE) fg = COL_BLACK;
         vdp_fill((u16)col[i] * 8, y, (u16)wid[i] * 8, ROW_H, bg);
         txt_id((u8)(col[i] + 1), y, ids[i], fg, bg);
+        if (sel) ptr_to((u16)col[i] * 8 + (u16)wid[i] * 4, (u8)(y + 9));
     }
 }
 

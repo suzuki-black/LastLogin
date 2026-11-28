@@ -55,6 +55,7 @@ u16 g_chat_frames;
 u8 g_view_off;
 u8 g_dial_tried;
 u8 g_desk_last, g_desk_frames;
+u8 g_ptr_x, g_ptr_y, g_ptr_tx, g_ptr_ty, g_ptr_hide, g_ptr_moved;
 ScnVm g_vm;
 u8 g_doc_count;
 u8 g_doclist[DOCLIST_MAX];

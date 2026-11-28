@@ -20,6 +20,7 @@
 #include "../sys/text.h"
 #include "../sys/input.h"
 #include "../sys/psg.h"
+#include "../sys/pointer.h"
 
 #define ROWS 11
 static const u16 npc_names[NPC_COUNT] = { NPC_NAME_IDS };
@@ -35,6 +36,7 @@ static void row(RowFn fn, u8 i)
     u8 y = ROW_Y(1 + i), sel = (u8)(i == g_cursor), bg = sel ? COL_NAVY : COL_WHITE;
     vdp_fill(0, y, SCREEN_W, ROW_H, bg);
     if (i < g_view.n) fn(i, y, bg);
+    if (sel && i < g_view.n) ptr_to(120, (u8)(y + 9));
 }
 
 static void draw_list(u16 title, RowFn fn)
@@ -56,7 +58,7 @@ static u8 update_list(RowFn fn)
     if ((p & BTN_UP) && g_cursor) g_cursor--;
     if (old != g_cursor) { row(fn, old); row(fn, g_cursor); }
     if (p & BTN_CANCEL) { screen_change(g_screen_cur == &scr_mail || g_screen_cur == &scr_browser ? &scr_desk : &scr_browser); return 0; }
-    if ((p & BTN_OK) && g_view.n) { psg_beep(0x80, 3); return 1; }
+    if ((p & BTN_OK) && g_view.n) { ui_click(); return 1; }
     return 0;
 }
 
@@ -138,7 +140,6 @@ static u8 g_boards[NPC_MAX + 1];
 
 static void browser_go(u8 i)
 {
-    psg_beep(0x80, 3);
     if (!b_ready(i)) { ui_status(T_DESK_SOON); return; }
     if (i == 0) { screen_change(&scr_chat); return; }
     if (i == 2) { screen_change(&scr_pastlog); return; }
@@ -159,7 +160,7 @@ FAR(void, browser_draw, (void))
 FAR(void, browser_update, (void))
 {
     u8 d = input_digit(), old = g_cursor;
-    if (d >= 1 && d <= B_ITEMS) { g_cursor = (u8)(d - 1); row(browser_row, old); row(browser_row, g_cursor); browser_go(g_cursor); return; }
+    if (d >= 1 && d <= B_ITEMS) { g_cursor = (u8)(d - 1); row(browser_row, old); row(browser_row, g_cursor); ui_click(); browser_go(g_cursor); return; }
     if (update_list(browser_row)) browser_go(g_cursor);
 }
 SCREEN(scr_browser, browser_init, browser_update, browser_draw, 0)
