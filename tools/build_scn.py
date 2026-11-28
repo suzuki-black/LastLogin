@@ -106,11 +106,20 @@ def load_defines(path, prefix):
 
 
 def sj_text(text, where):
-    """本文を Shift-JIS に。{あなた} はハンドルの印 01h、{字:①} は専用の字形の印 02h + 番号"""
+    """本文を Shift-JIS に。{あなた} はハンドルの印 01h、{字:①} は専用の字形の印 02h + 番号。
+    {桁:N} は行の頭から N 桁目まで飛ぶ印 04h + N（ハンドルのように幅の決まらないものの後ろで桁を揃える）、
+    {時刻} はいまの作中の時刻（HH:MM）の印 05h（どちらも結末の文の最終ログインの一覧で使う。src/sys/text.c の put）"""
     out = bytearray()
-    for k, piece in enumerate(re.split(r"(\{あなた\}|\{字:.\})", text)):
+    for k, piece in enumerate(re.split(r"(\{あなた\}|\{字:.\}|\{桁:\d+\}|\{時刻\})", text)):
         if piece == "{あなた}":
             out += b"\x01"
+        elif piece == "{時刻}":
+            out += b"\x05"
+        elif piece.startswith("{桁:"):
+            n = int(piece[3:-1])
+            if not 1 <= n < 64:
+                die(f"{where}: {piece} は 1〜63")
+            out += bytes([4, n])
         elif piece.startswith("{字:"):
             ch = piece[3]
             if ch not in GLYPHS:
@@ -122,15 +131,24 @@ def sj_text(text, where):
 
 
 def sj_width(sj):
-    plain = re.sub(rb"\x02.", b"", sj)
-    return width(plain.replace(b"\x01", b"")) + sj.count(b"\x01") * HANDLE_COLS + 2 * (len(sj) - len(plain)) // 2
+    w = 0
+    for c in chars(sj):
+        if c[0] == 4:
+            w = max(w, c[1])                    # {桁:N}
+        elif c == b"\x01":
+            w += HANDLE_COLS
+        elif c == b"\x05":
+            w += 5                              # {時刻} = HH:MM
+        else:
+            w += 2 if (len(c) == 2) else 1      # 全角・専用の字形は 2 桁
+    return w
 
 
 def chars(sj):
-    """Shift-JIS を 1 字ずつに分ける（専用の字形 02h + 番号は 1 字）"""
+    """Shift-JIS を 1 字ずつに分ける（専用の字形 02h + 番号、桁の印 04h + N は 1 字）"""
     i, out = 0, []
     while i < len(sj):
-        lead = 0x81 <= sj[i] <= 0x9F or 0xE0 <= sj[i] <= 0xFC or sj[i] == 2
+        lead = 0x81 <= sj[i] <= 0x9F or 0xE0 <= sj[i] <= 0xFC or sj[i] in (2, 4)
         n = 2 if lead else 1
         out.append(sj[i:i + n])
         i += n

@@ -71,30 +71,28 @@
 
 # ======================================================================
 @ending WRONG if (v4 == KEIBU || v4 == NATSUME || v4 == MARON) && ev >= 2 && ((to == YUKI && trust(YUKI) >= 6) || (to == MARON && trust(MARON) >= 5 && v4 != MARON))
-*誤認逮捕
+*見当ちがい
 ?(to == YUKI) ゆきうさぎは、{あなた}さんの言葉を信じて、汐見警察署へ行った。
 ?(to == MARON) まろんは、{あなた}さんの言葉を信じて、母と汐見警察署へ行った。
 添えた紙は、どれも本物だった。
 ただ、それが指している先が、違っていた。
 ----
-?(v4 == KEIBU) 年が明けて、市川に住む警備会社のアルバイトの男性が逮捕された。
-?(v4 == KEIBU) 警察官を名乗っていたこと。「署に話しておく」と言いながら、何もしていなかったこと。
-?(v4 == KEIBU) 嘘は本当にあった。だから、疑いは十分に見えた。
-?(v4 == NATSUME) 年が明けて、大阪に住むプログラマの女性が逮捕された。
-?(v4 == NATSUME) ホストを読める。ヘッダを読める。男だと名乗っていた。
-?(v4 == NATSUME) できることが多い人は、やったように見えた。
-?(v4 == MARON) 年が明けて、汐見に住む 19 歳の女性が逮捕された。
-?(v4 == MARON) 兄のパスワードで「シオン」になったこと。部屋で兄のことを聞いて回っていたこと。
-?(v4 == MARON) 家族の中のことだと、警察は考えた。
+年が明けて、1 月のある夜。部屋に、こんな書き込みがあった。
 .
-疑いが晴れるまでに、2 か月かかった。
+?(v4 == KEIBU) 警部＞こないだ、本物の警察の人が家に来ましてな（汗）
+?(v4 == KEIBU) 警部＞事件のことで、いろいろ聞かれちゃいまして。本官、警部ではないと白状したであります（爆）
+?(v4 == NATSUME) ナツメ＞こないだ警察が来た。事件のことで、いろいろ聞かれた
+?(v4 == NATSUME) ナツメ＞ヘッダの読み方を説明したら、感心して帰っていった。以上
+?(v4 == MARON) まろん＞こないだ、警察の人が家に来て、いろいろ聞かれちゃって… (>_<)
+?(v4 == MARON) まろん＞兄のパスワードのことも、全部話しました。母がとなりにいてくれました
+.
+話を聞かれただけで、誰も捕まりはしなかった。
+警察の調べは、そこで行き止まりになった。
 ----
 そのあいだ、本当のことを知っている人は、何も言わなかった。
-?(v4 == KEIBU) 警部は、釈放されたあと、一度だけ部屋に来た。「本官は、もう名乗りません」とだけ書いて、出ていった。
-?(v4 == NATSUME) ナツメは、釈放されたあと、ホームページを閉じた。最後の更新は「以上」の二文字だった。
-?(v4 == MARON) まろんは、釈放されたあと、母と二人で、もう一度、兄を探し始めた。
+ハルは「大変でしたね」とだけ書いた。
 .
-{あなた}さんが指さした先にも、嘘はあった。
+{あなた}さんが指さした先にも、小さな嘘はあった。
 けれど、それは、シオンに起きたことの嘘ではなかった。
 
 # ======================================================================
@@ -243,10 +241,12 @@ Virtual Town は、1999 年 3 月 31 日（水）24 時をもちまして、す�
 ?(v1 == MARON && v2 == HARU && v3 == ACCIDENT && v4 == HARU && to == ONLY && !F_HARU_ALERT && !gone(KEN)) ムギ　　　　　1998/12/21 23:00
 ?(!(v1 == MARON && v2 == HARU && v3 == ACCIDENT && v4 == HARU && to == ONLY && !F_HARU_ALERT && !gone(KEN))) ムギ　　　　　1999/03/31 23:00
 ?(F_HOSPITAL_CALLED && !(v1 == MARON && v2 == HARU && v3 == ACCIDENT && v4 == HARU && to == ONLY && !F_HARU_ALERT && !gone(KEN))) ----
+?(F_HOSPITAL_CALLED && !(v1 == MARON && v2 == HARU && v3 == ACCIDENT && v4 == HARU && to == ONLY && !F_HARU_ALERT && !gone(KEN))) *最終ログイン（つづき）
 ?(F_HOSPITAL_CALLED && !(v1 == MARON && v2 == HARU && v3 == ACCIDENT && v4 == HARU && to == ONLY && !F_HARU_ALERT && !gone(KEN))) まろん　　　　1999/03/31 23:10
 ?(!F_HOSPITAL_CALLED || (v1 == MARON && v2 == HARU && v3 == ACCIDENT && v4 == HARU && to == ONLY && !F_HARU_ALERT && !gone(KEN))) まろん　　　　1998/12/18 23:01
 ?(!F_HOSPITAL_CALLED || (v1 == MARON && v2 == HARU && v3 == ACCIDENT && v4 == HARU && to == ONLY && !F_HARU_ALERT && !gone(KEN))) ----
-{あなた}　1998/12/18
+?(!F_HOSPITAL_CALLED || (v1 == MARON && v2 == HARU && v3 == ACCIDENT && v4 == HARU && to == ONLY && !F_HARU_ALERT && !gone(KEN))) *最終ログイン（つづき）
+{あなた}{桁:14}1998/12/18 {時刻}
 .
 ?(F_HOSPITAL_CALLED && !(v1 == MARON && v2 == HARU && v3 == ACCIDENT && v4 == HARU && to == ONLY && !F_HARU_ALERT && !gone(KEN))) 3 月 31 日の 23 時 58 分、「シオン」は、最後にもう一度だけ、部屋に来た。
 ?(F_HOSPITAL_CALLED && !(v1 == MARON && v2 == HARU && v3 == ACCIDENT && v4 == HARU && to == ONLY && !F_HARU_ALERT && !gone(KEN))) 書き込みは一行だけだった。「こんばんわ～ (^^; ただいま～。それと、さよなら～」
@@ -267,6 +267,9 @@ suzuki-black
 suzuki-black
 .
 *プログラム
+suzuki-black
+.
+*絵
 suzuki-black
 .
 *音楽

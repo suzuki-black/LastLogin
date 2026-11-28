@@ -61,12 +61,29 @@ static const u8 glyphs[1][32] = {
 };
 static const u16 npc_names[NPC_COUNT] = { NPC_NAME_IDS };
 
-/* 01h はプレイヤーのハンドル（シナリオの {あなた}）、02h + 番号は専用の字形、03h は依頼の相手（g_txt_target）の名前 */
+/* 01h はプレイヤーのハンドル（シナリオの {あなた}）、02h + 番号は専用の字形、03h は依頼の相手（g_txt_target）の名前、
+ * 04h + N は行の頭から N 桁目へ飛ぶ（{桁:N}。飛んだところは描かない）、05h はいまの作中の時刻 HH:MM（{時刻}） */
+static u8 left;                     /* txt_draw の行の頭の桁 */
 static u8 put(u8 cx, const char *s, u8 lim)
 {
     while (*s && cx < lim) {
         u8 c = (u8)*s;
         g_gx = (u8)(cx << 2);
+        if (c == 4 && s[1]) {
+            u8 to = (u8)(left + (u8)s[1]);
+            if (cx < to) cx = to;
+            s += 2;
+            continue;
+        }
+        if (c == 5) {
+            char t[6];
+            u8 h = (u8)(g_save.clock / 60), m = (u8)(g_save.clock % 60);
+            t[0] = (char)('0' + h / 10); t[1] = (char)('0' + h % 10); t[2] = ':';
+            t[3] = (char)('0' + m / 10); t[4] = (char)('0' + m % 10); t[5] = 0;
+            s++;
+            cx = put(cx, t, lim);
+            continue;
+        }
         if (c == 1) {
             s++;
             cx = put(cx, g_save.handle, lim);
@@ -107,6 +124,7 @@ u8 txt_draw(u8 cx, u8 y, const char *s, u8 fg, u8 bg)
 {
     set_colors(fg, bg);
     g_gy = y;
+    left = cx;
     return put(cx, s, g_txt_maxcol ? g_txt_maxcol : TEXT_COLS);   /* 枠の中で止める（0 = 画面の右端） */
 }
 
