@@ -14,7 +14,7 @@ def canvas(Image, ImageDraw):
 
 
 def browser(Image, ImageDraw, ImageFont, bg):
-    """WebVoyager: 地球と、それを巡る船の舵（航海 = Voyager）"""
+    """NamiNori（波乗り = ネットサーフィン）: 地球と、波と、船の舵"""
     im, d = canvas(Image, ImageDraw)
     d.ellipse([5, 5, 26, 26], fill=(36, 109, 255), outline=LINE)
     d.polygon([(9, 10), (15, 8), (17, 14), (12, 18), (9, 15)], fill=(36, 182, 73))
@@ -29,7 +29,7 @@ def browser(Image, ImageDraw, ImageFont, bg):
 
 
 def mail(Image, ImageDraw, ImageFont, bg):
-    """PigeonMail: 封筒と、くわえて運ぶ鳩"""
+    """HatoBin: 封筒と、くわえて運ぶ鳩"""
     im, d = canvas(Image, ImageDraw)
     d.rectangle([3, 13, 26, 28], fill=(255, 255, 255), outline=LINE)
     d.line([(3, 13), (14, 22), (26, 13)], fill=LINE)

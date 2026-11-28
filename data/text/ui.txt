@@ -11,7 +11,7 @@ TITLE_TELEHO	テレホタイムです
 TITLE_COPY	(C)2026 suzuki-black
 
 # 作中のブラウザとダイヤラ（名前は自作。実在のソフトを模さない）
-APP_NAME	WebVoyager 3.0
+APP_NAME	NamiNori 3.0
 DIAL_TITLE	ダイヤルアップ接続
 DIAL_TO	接続先：　Virtual Town アクセスポイント
 DIAL_NUMBER	電話番号：03-0123-1998
@@ -66,15 +66,15 @@ NAME_HELP	矢印：選ぶ　SPACE：入れる　ESC：1 字消す
 
 # デスクトップ（仕様 §8）
 DESK_TITLE	デスクトップ
-DESK_1	WebVoyager
-DESK_2	PigeonMail
+DESK_1	NamiNori
+DESK_2	HatoBin
 DESK_3	メモ帳
 DESK_4	人物メモ
 DESK_0	接続中
 DESK_TRASH	ごみ箱
 DESK_TRASH_EMPTY	ごみ箱は空です
 DESK_KEYS	矢印：選ぶ　SPACE 2回：開く
-MAIL_APP	PigeonMail 2.1
+MAIL_APP	HatoBin 2.1
 BROWSER_HOME	ブラウザのホーム
 BROWSER_1	チャット「3丁目・夜ふかし喫茶」
 BROWSER_2	部屋の掲示板

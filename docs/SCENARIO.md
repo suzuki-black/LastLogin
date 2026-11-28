@@ -12,7 +12,7 @@
 
 | 日時（1998 年） | 出来事 | 誰が知っているか |
 |---|---|---|
-| 5 月 | 「シオン」（本名 **杉浦 透**、34 歳・男・会社員、汐見市）が Virtual Town の「3 丁目・夜ふかし喫茶」に、20 歳の女子専門学校生として入り浸り始める。Mac（Performa）を使う | 本人 |
+| 5 月 | 「シオン」（本名 **杉浦 透**、34 歳・男・会社員、汐見市）が Virtual Town の「3 丁目・夜ふかし喫茶」に、20 歳の女子専門学校生として入り浸り始める。Macを使う | 本人 |
 | 6 月 | ハル（28 歳・男・会社員、東京都内）が常連に。シオンと個別にメールし始める | ハル・シオン |
 | 8 月 15 日 | ハルが「Virtual Town 運営事務局」を装ったメールをシオンに送る（差出人 `support@vt-center.ne.jp.example`、本物の運営は `@v-town.or.jp.example`）。「アカウントの確認」と称してパスワードを聞き出す。シオンは疑わずに返信する | ハル（シオンは偽物と気づかない） |
 | 9〜10 月 | シオンが「家の事情」でハルから 10 万円を借りる。お礼にと、銀色の腕時計を着けた手首だけの写真をメールで送る（顔は写っていない） | ハル・シオン |
@@ -47,9 +47,9 @@
 | まろん | 失踪後に来た新入り | シオンの妹・杉浦 真琴 | 6 | 4 | 6 | 6 | 5 | 9 | 2 | 4 | 複数ハンドルを疑われる。**偽シオン 1 人目** |
 
 **ホスト**（ムギが表示を入れた第 7 夜から出る。名前は架空のプロバイダ）:
-シオンとまろん `dial23.shiomi.hoshinet.ne.jp.example`（同じ家）／偽シオン 2 とハル `ppp-112.shinjuku.kumonet.or.jp.example`／
-KEN-1 `p07.chiba.wavenet.ne.jp.example`／ゆきうさぎ `dial05.shiomi.hoshinet.ne.jp.example`（同じ市、別の番号）／
-警部 `ts3.ichikawa.nijinet.ne.jp.example`／ナツメ `isdn-04.osaka.lattice.or.jp.example`（ISDN、入室が速い）／ムギ `cafe.v-town.or.jp.example`
+シオンとまろん `dial23.shiomi.shiominet.ne.jp.example`（同じ家）／偽シオン 2 とハル `ppp-112.shinjuku.kumonet.or.jp.example`／
+KEN-1 `p07.chiba.kazamidori.ne.jp.example`／ゆきうさぎ `dial05.shiomi.shiominet.ne.jp.example`（同じ市、別の番号）／
+警部 `ts3.ichikawa.nijinet.ne.jp.example`／ナツメ `isdn-04.osaka.masume.or.jp.example`（ISDN、入室が速い）／ムギ `cafe.v-town.or.jp.example`
 
 ### 文体の決まり（`tools/lint_scn.py` が見る。偽者の発言は `@as` で区別する）
 
@@ -72,7 +72,7 @@ KEN-1 `p07.chiba.wavenet.ne.jp.example`／ゆきうさぎ `dial05.shiomi.hoshine
 1. こんばんわ～ (^^; 今日もテレホ待ってたよ～
 2. えー、ほんと？ それでそれで？
 3. あたし、こういうの聞くの好きなんだ～
-4. うちの Performa、また爆弾出た～(^^;
+4. うちの Mac、また爆弾出た～(^^;
 5. ハルさんは優しいよね～。誰にでもそうなのかな(笑)
 6. 課題、まだ半分も終わってないの～
 7. 顔とか声とか、関係ないもんね～

@@ -35,7 +35,7 @@ header Received: from ppp-112.shinjuku.kumonet.or.jp.example            # ヘッ
 who SHION                      # 書いた人物（名前の色とホスト）。人物でなければ書かない
 name シオン                    # 表示する名前（なりすましがあるので自由。省略すると who のハンドル）
 date 1998-10-03 23:12
-host dial23.shiomi.hoshinet.ne.jp.example   # 省略すると who の host
+host dial23.shiomi.shiominet.ne.jp.example   # 省略すると who の host
 本文
 @end
 ```
@@ -47,7 +47,7 @@ host dial23.shiomi.hoshinet.ne.jp.example   # 省略すると who の host
 ```
 @page SHION TOP from=2         # サイト（人物の id）とページの名前。from = この内容が見える最初の夜
 title シオンのお部屋            # ページの題（アドレス欄の横）
-url http://www.hoshinet.ne.jp.example/~shion/      # アドレス欄
+url http://www.shiominet.ne.jp.example/~shion/      # アドレス欄
 bg 15                          # 地の色（config.h の COL_*）。書かなければ白（当時のブラウザの既定）
 bgm SHION                      # 開いたら鳴らす曲（data/bgm の名前。無ければ書かない）
 counter 1234 +12               # アクセスカウンタの初めの値と、1 夜ごとに増える数
@@ -89,6 +89,6 @@ open people        # 人物メモ
 
 作中の URL・メールアドレス・リモートホストは、**末尾を必ず `.example` にする**（RFC 2606 / 6761 で予約された架空用。
 実在の組織と重ならず、将来だれかが取得することもない）。当時らしさは、その前の部分で出す:
-`www.hoshinet.ne.jp.example/~shion_t/`、`dial23.shiomi.hoshinet.ne.jp.example`、`haru-k@kumonet.or.jp.example`。
+`www.shiominet.ne.jp.example/~shion_t/`、`dial23.shiomi.shiominet.ne.jp.example`、`haru-k@kumonet.or.jp.example`。
 `.jp` や `.com` などで終わる名前は、それらしく作った架空の名前でも使わない（実在する・将来取得される恐れがあるため）。
 どうしても別の形が要るときは、書く前に作者に相談する。

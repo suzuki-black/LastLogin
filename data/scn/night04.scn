@@ -46,6 +46,16 @@ chat MUGI ナツメさん、いらっしゃい
 chat YUKI ナツメさん、シオンちゃんから何か聞いてない？
 chat NATSUME 聞いてない。土曜から 2 日。騒ぐほどじゃない @hint(NATSUME, REASON)
 
+# 筋には関係しない雑談: ナツメは出張先の駅の灰色の公衆電話（ISDN の差し込み口がある）から入っている（DECISIONS #44）
+@at 23:13
+chat MUGI ナツメさん、今日はいつもより入ってくるの遅かったね
+chat NATSUME 出張先。ホテルの部屋の電話が古くてモデムをつなげない。駅のグレ電から入ってる
+chat YUKI グレ電って…？
+chat NATSUME 灰色の公衆電話。下にデジタル用の差し込み口がある。ISDN でノートをそのままつなげる
+chat KEIBU 公衆電話からネットとは、本官も張り込みのときに使いたいですな（爆）
+chat NATSUME テレホーダイが効かないから高い。テレカの度数が減ってくのが見える
+chat MUGI 寒いのにおつかれさま～ 風邪ひかないでね(^o^)
+
 @at 23:14
 chat KEIBU ナツメ君、この前言われてから、本官は（爆）を控えるよう努力しておるのです（爆）
 chat NATSUME 控えてない
@@ -105,7 +115,7 @@ chat KEIBU 本官も明日は朝から署で書類仕事なので、失礼する
 leave KEIBU
 
 @at 23:48
-chat NATSUME 落ちる
+chat NATSUME 落ちる。テレカの残り 3 度
 chat YUKI ナツメさん、シオンちゃんのこと、何か分かったら…
 chat NATSUME 分かることがあればね
 leave NATSUME

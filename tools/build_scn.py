@@ -124,7 +124,7 @@ def chars(sj):
 
 
 def wrap(sj, limit, where, max_rows=4):
-    """limit 桁で折り返す。半角英数字の語（Performa など）は途中で切らず、行頭に句読点・閉じ括弧が来ないよう 1 字前で折る"""
+    """limit 桁で折り返す。半角英数字の語（Windows など）は途中で切らず、行頭に句読点・閉じ括弧が来ないよう 1 字前で折る"""
     rows, cur = [], []
     for c in chars(sj):
         if sj_width(b"".join(cur + [c])) > limit:

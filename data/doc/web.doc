@@ -10,7 +10,7 @@
 status ようこそ シオンのお部屋へ～ 今日も来てくれてありがと～ (^^;
 # 曲の趣味: オルゴール風のゆったりした三拍子のワルツ。高音の澄んだ音色で、少し寂しげな短調が混ざる（やさしく見せているが、どこか秘密がある）
 title シオンのお部屋
-url http://www.hoshinet.ne.jp.example/~shion_t/
+url http://www.shiominet.ne.jp.example/~shion_t/
 bg 15
 bgm SHION
 counter 4702 +9
@@ -44,7 +44,7 @@ center 3 リンクフリーです。バナーは工事中(^^;
 
 @page SHION PROFILE from=2
 title シオンのお部屋 - プロフィール
-url http://www.hoshinet.ne.jp.example/~shion_t/profile.html
+url http://www.shiominet.ne.jp.example/~shion_t/profile.html
 bg 15
 bgm SHION
 counter 1380 +3
@@ -56,8 +56,8 @@ left 13 とし: 20歳
 left 13 しごと: 専門学校生（デザインの勉強をしています）
 clue C_SHION_CLAIM
 left 13 すきなもの: お花、ケーキ、夜ふかし
-left 13 にがてなもの: 早起き、Performa の爆弾マーク(^^;
-left 13 パソコン: Mac（Performa）
+left 13 にがてなもの: 早起き、Mac の爆弾マーク(^^;
+left 13 パソコン: Mac
 
 left 6 写真は恥ずかしいので載せません(^^;
 clue C_SHION_NOPHOTO
@@ -68,7 +68,7 @@ link TOP ・トップへもどる
 
 @page SHION DIARY from=2
 title シオンのお部屋 - にっき
-url http://www.hoshinet.ne.jp.example/~shion_t/diary.html
+url http://www.shiominet.ne.jp.example/~shion_t/diary.html
 bg 15
 bgm SHION
 counter 2215 +5
@@ -84,7 +84,7 @@ left 0 駅前のケーキ屋さんで、モンブランを買ったよ～。
 left 0 ゆきちゃんも好きなんだって。同じ町の人がいるって、うれしいね(^^;
 
 left 13 ■11月3日
-left 0 Performa がまた爆弾。描きかけの絵が消えた～(;_;)
+left 0 Mac がまた爆弾。描きかけの絵が消えた～(;_;)
 left 0 こまめに保存しなきゃ…
 
 link TOP ・トップへもどる
@@ -93,7 +93,7 @@ link TOP ・トップへもどる
 @page SHION DIARY from=3
 status にっき更新しました～ (^^;
 title シオンのお部屋 - にっき
-url http://www.hoshinet.ne.jp.example/~shion_t/diary.html
+url http://www.shiominet.ne.jp.example/~shion_t/diary.html
 bg 15
 bgm SHION
 counter 2225 +5
@@ -141,7 +141,7 @@ left 1 ＜リンク＞
 link SITE:MUGI ・夜ふかし喫茶
 link SITE:SHION ・シオンのお部屋
 
-right 3 推奨環境: 800×600 以上、WebVoyager 3 以降
+right 3 推奨環境: 800×600 以上、NamiNori 3 以降
 right 3 リンクはご自由にどうぞ。
 @end
 
@@ -219,7 +219,7 @@ link TOP ・トップへ
 status KEN-1のページにようこそ！！ キリ番5000を踏むのは君だ！！ ★★★
 # 曲の趣味: テンポの速いロック調。勢いだけで突っ走るドラムとベース、ちょっと調子っぱずれな主旋律（考える前に走る）
 title ★KEN-1のページ★
-url http://www.wavenet.ne.jp.example/~ken-1/
+url http://www.kazamidori.ne.jp.example/~ken-1/
 bg 8
 bgm KEN
 counter 4890 +15
@@ -251,7 +251,7 @@ right 2 リンクフリーっす！！
 @page KEN DIARY from=2
 status 日記っす！！ 毎日書くっす！！（たぶん）
 title ★KEN-1のページ★ 日記
-url http://www.wavenet.ne.jp.example/~ken-1/diary.html
+url http://www.kazamidori.ne.jp.example/~ken-1/diary.html
 bg 8
 bgm KEN
 counter 1990 +6
@@ -282,7 +282,7 @@ link TOP ・トップへ
 @page YUKI TOP from=2
 # 曲の趣味: やわらかいフルートとハープの小品。ゆっくりで音数が少なく、ところどころ不安げに止まる（おっとりして、怖がり）
 title ゆきうさぎの小部屋
-url http://www.hoshinet.ne.jp.example/~yukiusagi/
+url http://www.shiominet.ne.jp.example/~yukiusagi/
 bg 4
 bgm YUKI
 counter 3150 +7
@@ -307,7 +307,7 @@ center 3 このページはリンクフリーです(*^_^*)
 
 @page YUKI PROFILE from=2
 title ゆきうさぎの小部屋 - ゆきうさぎのこと
-url http://www.hoshinet.ne.jp.example/~yukiusagi/profile.html
+url http://www.shiominet.ne.jp.example/~yukiusagi/profile.html
 bg 4
 bgm YUKI
 counter 980 +2
@@ -325,7 +325,7 @@ link TOP ・もどる
 
 @page YUKI DIARY from=2
 title ゆきうさぎの小部屋 - にっき
-url http://www.hoshinet.ne.jp.example/~yukiusagi/diary.html
+url http://www.shiominet.ne.jp.example/~yukiusagi/diary.html
 bg 4
 bgm YUKI
 counter 1720 +5
@@ -406,7 +406,7 @@ link TOP ・トップへ
 
 @page NATSUME TOP from=2
 title natsume
-url http://www.lattice.or.jp.example/~natsume/
+url http://www.masume.or.jp.example/~natsume/
 bg 0
 counter 1504 +2
 updated 1998-10-29
@@ -428,7 +428,7 @@ left 3 リンクは好きに。メールは用件だけ
 
 @page NATSUME MEMO from=2
 title natsume / memo
-url http://www.lattice.or.jp.example/~natsume/memo.html
+url http://www.masume.or.jp.example/~natsume/memo.html
 bg 0
 counter 640 +1
 updated 1998-10-29
