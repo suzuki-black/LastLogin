@@ -66,16 +66,22 @@ NAME_HELP	矢印：選ぶ　SPACE：入れる　ESC：1 字消す
 
 # デスクトップ（仕様 §8）
 DESK_TITLE	デスクトップ
-DESK_1	チャット「3丁目・夜ふかし喫茶」
-DESK_2	メール
-DESK_3	掲示板
-DESK_4	ブックマーク
-DESK_5	メモ帳
-DESK_6	人物メモ
-DESK_7	過去ログ
-DESK_0	切断
+DESK_1	WebVoyager
+DESK_2	PigeonMail
+DESK_3	メモ帳
+DESK_4	人物メモ
+DESK_0	接続中
+DESK_TRASH	ごみ箱
+DESK_TRASH_EMPTY	ごみ箱は空です
+DESK_KEYS	矢印：選ぶ　SPACE 2回：開く
+MAIL_APP	PigeonMail 2.1
+BROWSER_HOME	ブラウザのホーム
+BROWSER_1	チャット「3丁目・夜ふかし喫茶」
+BROWSER_2	部屋の掲示板
+BROWSER_3	チャットの過去ログ
+BROWSER_4	ブックマーク
+BROWSER_HELP	数字キー、または↑↓と SPACE で選ぶ　ESC：ブラウザを閉じる
 DESK_SOON	（まだ使えません）
-DESK_HELP	数字キー、または↑↓と SPACE で選ぶ
 
 # 切断と保存
 YES	はい
@@ -88,7 +94,7 @@ DISC_NODISK	ディスクが無いので、保存しませんでした
 POPUP_OK	SPACE：OK
 
 # チャット（仕様 §8.1）
-CHAT_URL	http://www.v-town.or.jp/3cho/cafe.cgi
+CHAT_URL	http://v-town.or.jp.example/3cho/cafe.cgi
 CHAT_ROOM	◆３丁目・夜ふかし喫茶◆　～夜ふかしさんの溜まり場～
 CHAT_SAY_LABEL	発言：
 CHAT_BTN_SAY	発言
@@ -128,7 +134,7 @@ VIEW_BBS	掲示板
 VIEW_LOG	過去ログ
 
 # 一覧の画面
-LIST_HELP	↑↓：選ぶ　SPACE：開く　ESC：デスクトップ
+LIST_HELP	↑↓：選ぶ　SPACE：開く　ESC：戻る
 LIST_EMPTY	（まだ何もありません）
 LIST_UNREAD	＊
 MAIL_TITLE	受信箱

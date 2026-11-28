@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
-/* lists.c — 情報源の一覧: メールの受信箱、掲示板、ブックマーク、過去ログの夜。選ぶと行を読む画面（view.c）へ。
+/* lists.c — ブラウザのホーム（チャット・部屋の掲示板・過去ログ・ブックマーク）と、一覧の画面（メールソフトの受信箱、
+ * ブックマーク、過去ログの夜）。選ぶと行を読む画面（view.c）へ。ゲストブックは各人のサイトのリンクから入る（DECISIONS #37）。
  * 一覧の中身は g_view.list に入れ、カーソルは g_cursor */
 #include <string.h>
 #include "screen.h"
@@ -29,7 +30,7 @@ typedef void (*RowFn)(u8 i, u8 y, u8 bg);
 
 static void row(RowFn fn, u8 i)
 {
-    u8 y = ROW_Y(1 + i), sel = (u8)(i == g_cursor), bg = sel ? COL_NAVY : COL_CREAM;
+    u8 y = ROW_Y(1 + i), sel = (u8)(i == g_cursor), bg = sel ? COL_NAVY : COL_WHITE;
     vdp_fill(0, y, SCREEN_W, ROW_H, bg);
     if (i < g_view.n) fn(i, y, bg);
 }
@@ -37,12 +38,13 @@ static void row(RowFn fn, u8 i)
 static void draw_list(u16 title, RowFn fn)
 {
     u8 i;
-    ui_clear(COL_CREAM);
+    ui_clear(COL_WHITE);
     ui_frame(T_APP_NAME, title);
-    if (!g_view.n) ui_row_at(2, 4, T_LIST_EMPTY, COL_GRAY, COL_CREAM);
+    if (!g_view.n) ui_row_at(2, 4, T_LIST_EMPTY, COL_GRAY, COL_WHITE);
     for (i = 0; i < g_view.n && i < ROWS; i++) row(fn, i);
     ui_status(T_LIST_HELP);
 }
+
 
 /* 動かして、選んだら 1 を返す */
 static u8 update_list(RowFn fn)
@@ -51,7 +53,7 @@ static u8 update_list(RowFn fn)
     if ((p & BTN_DOWN) && g_cursor + 1 < g_view.n && g_cursor + 1 < ROWS) g_cursor++;
     if ((p & BTN_UP) && g_cursor) g_cursor--;
     if (old != g_cursor) { row(fn, old); row(fn, g_cursor); }
-    if (p & BTN_CANCEL) { screen_change(&scr_desk); return 0; }
+    if (p & BTN_CANCEL) { screen_change(g_screen_cur == &scr_mail || g_screen_cur == &scr_browser ? &scr_desk : &scr_browser); return 0; }
     if ((p & BTN_OK) && g_view.n) { psg_beep(0x80, 3); return 1; }
     return 0;
 }
@@ -81,7 +83,11 @@ FAR(void, mail_init, (void))
     memcpy(g_view.list, g_doclist, g_view.n);
     g_view.src = VS_DOC;
 }
-FAR(void, mail_draw, (void)) { draw_list(T_MAIL_TITLE, mail_row); }
+FAR(void, mail_draw, (void))
+{
+    draw_list(T_MAIL_TITLE, mail_row);
+    ui_frame(T_MAIL_APP, T_MAIL_TITLE);                    /* ブラウザでなくメールソフト */
+}
 FAR(void, mail_update, (void))
 {
     if (!update_list(mail_row)) return;
@@ -93,42 +99,49 @@ FAR(void, mail_update, (void))
 }
 SCREEN(scr_mail, mail_init, mail_update, mail_draw, 0)
 
-/* ---- 掲示板: 部屋の掲示板と、ブックマークにある人のゲストブック ---- */
+/* ---- ブラウザのホーム ---- */
+#define B_ITEMS 4
+static const u16 b_labels[B_ITEMS] = { T_BROWSER_1, T_BROWSER_2, T_BROWSER_3, T_BROWSER_4 };
+static const u8 b_needs[B_ITEMS] = { 0, OPEN_BBS, OPEN_LOG, OPEN_WEB };
+
+static u8 b_ready(u8 i) { return (u8)(!b_needs[i] || (g_save.opened & (1 << b_needs[i]))); }
+
+static void browser_row(u8 i, u8 y, u8 bg)
+{
+    u8 sel = (u8)(bg == COL_NAVY);
+    txt_num(3, y, (u32)(i + 1), sel ? COL_YELLOW : COL_BLUE, bg);
+    txt_id(6, y, b_labels[i], b_ready(i) ? (sel ? COL_WHITE : COL_BLACK) : COL_GRAY, bg);
+}
+
 static u8 g_boards[NPC_MAX + 1];
 
-static void bbs_row(u8 i, u8 y, u8 bg)
+static void browser_go(u8 i)
 {
-    u8 b = g_boards[i], fg = bg == COL_NAVY ? COL_WHITE : COL_BLACK, cx, n, k, fresh = 0;
-    n = doc_list_tmp(DK_POST, b);
-    for (k = 0; k < n; k++) if (!seen(g_doclist[k])) fresh = 1;
-    if (fresh) txt_id(1, y, T_LIST_UNREAD, COL_RED, bg);
-    if (!b) cx = txt_id(3, y, T_BBS_ROOM, fg, bg);
-    else cx = txt_id(who_name(b, 3, y, bg), y, T_BBS_GUEST, fg, bg);
-    cx = txt_num((u8)(cx + 2), y, n, COL_GRAY, bg);
-    txt_id(cx, y, T_BBS_POSTS, COL_GRAY, bg);
-}
-
-FAR(void, bbs_init, (void))
-{
-    u8 k;
-    g_view.n = 0;
-    g_boards[g_view.n++] = 0;
-    for (k = 1; k <= NPC_COUNT; k++)                 /* ゲストブックは、書き込みがあるものだけ（ムギは部屋の掲示板を持つ） */
-        if ((g_save.sites & (1 << (k - 1))) && doc_list_tmp(DK_POST, k)) g_boards[g_view.n++] = k;
-}
-FAR(void, bbs_draw, (void)) { draw_list(T_BBS_TITLE, bbs_row); }
-FAR(void, bbs_update, (void))
-{
-    u8 b;
-    if (!update_list(bbs_row)) return;
-    b = g_boards[g_cursor];
-    g_view.src = VS_BOARD;
-    g_view.n = doc_list_tmp(DK_POST, b);
+    psg_beep(0x80, 3);
+    if (!b_ready(i)) { ui_status(T_DESK_SOON); return; }
+    if (i == 0) { screen_change(&scr_chat); return; }
+    if (i == 2) { screen_change(&scr_pastlog); return; }
+    if (i == 3) { screen_change(&scr_web); return; }
+    g_view.src = VS_BOARD;                                 /* 部屋の掲示板 */
+    g_view.n = doc_list_tmp(DK_POST, 0);
     memcpy(g_view.list, g_doclist, g_view.n);
-    g_view.back = VB_BBS;
+    g_view.back = VB_BROWSER;
     view_open();
 }
-SCREEN(scr_bbs, bbs_init, bbs_update, bbs_draw, 0)
+
+FAR(void, browser_init, (void)) { g_view.n = B_ITEMS; }
+FAR(void, browser_draw, (void))
+{
+    draw_list(T_BROWSER_HOME, browser_row);
+    ui_status(T_BROWSER_HELP);
+}
+FAR(void, browser_update, (void))
+{
+    u8 d = input_digit(), old = g_cursor;
+    if (d >= 1 && d <= B_ITEMS) { g_cursor = (u8)(d - 1); row(browser_row, old); row(browser_row, g_cursor); browser_go(g_cursor); return; }
+    if (update_list(browser_row)) browser_go(g_cursor);
+}
+SCREEN(scr_browser, browser_init, browser_update, browser_draw, 0)
 
 /* ---- ブックマーク ---- */
 static void web_row(u8 i, u8 y, u8 bg)

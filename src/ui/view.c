@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: MIT */
 /* view.c — 行を読む画面。行は「出どころ」（文書 1 つ / 掲示板の書き込みの列 / 過去ログ）から 1 行ずつ取り出して描き、
  * RAM には持たない。カーソルの行を SPACE で、リンクならたどり、文の行ならメモ帳へ写す（仕様 §8.2: 出典つき）。
- * ホームページは上から 1 行ずつ現れ（回線の速さの再現, 仕様 §8.3）、SPACE で文字だけ先に出せる */
+ * ホームページは上から 1 行ずつ現れ（回線の速さの再現, 仕様 §8.3）、SPACE で文字だけ先に出せる。
+ * ページの画像・流れる文字・ステータスバーの文は ui/anim.c が動かす */
 #include "view.h"
 #include "screen.h"
 #include "common.h"
 #include "popup.h"
+#include "anim.h"
 #include "../far.h"
 #include "../ram.h"
 #include "../config.h"
@@ -102,7 +104,7 @@ static void get(u16 k, VRow *v)
 /* ---- 描画 ---- */
 /* 地の色が暗いページ（紺・茶など）では、リンクや見出しの文字を明るい色にする */
 static u8 dark(u8 bg) { return (u8)(bg == COL_BLACK || bg == COL_NAVY || bg == COL_DGRAY || bg == COL_BROWN ||
-                                     bg == COL_DGREEN || bg == COL_BLUE || bg == COL_PURPLE || bg == COL_RED); }
+                                     bg == COL_TEAL || bg == COL_BLUE || bg == COL_PURPLE || bg == COL_RED); }
 static u8 ink(u8 bg) { return dark(bg) ? COL_WHITE : COL_BLACK; }
 static u8 link_ink(u8 bg) { return dark(bg) ? COL_CYAN : COL_BLUE; }
 
@@ -157,6 +159,17 @@ static void draw_meta(const VRow *v, u8 y, u8 bg)
     }
 }
 
+/* ページの中の流れる文字を、この行で流し始める */
+static void marquee_at(const VRow *v, u8 y)
+{
+    Marquee *m = &g_mq[MQ_PAGE];
+    m->text = v->d.text;
+    m->dy = y;
+    m->fg = v->d.color;
+    m->bg = g_view.bg;
+    anim_start(MQ_PAGE);
+}
+
 static void draw_row(u8 i, u16 k, u8 sel)
 {
     VRow v;
@@ -165,6 +178,8 @@ static void draw_row(u8 i, u16 k, u8 sel)
     get(k, &v);
     switch (v.kind) {
     case VK_TEXT:
+        if (v.d.attr & DA_IMAGE) { g_gx = v.d.col; g_gy = y; anim_image(v.d.arg, (u8)v.d.text); break; }
+        if (v.d.attr & DA_MARQUEE) { marquee_at(&v, y); break; }
         if (v.d.text) {
             u8 fg = v.d.attr & (DA_LINK | DA_GUEST | DA_SITE) ? link_ink(bg) : v.d.color;
             txt_id(v.d.col, y, v.d.text, sel ? COL_WHITE : fg, bg);
@@ -194,11 +209,25 @@ static void draw_rows(u8 slow)
 
 static u8 is_page(void) { return (u8)(g_view.src == VS_DOC && doc_byte(g_view.doc, DH_KIND) == DK_PAGE); }
 
+/* 見えている行を見直す: 流れる文字の行の位置が変わったら流し直す。絵を差し替える時は画像の段を描き直す */
+static void rescan(u8 images_only)
+{
+    VRow v;
+    u8 i;
+    if (!images_only) g_mq[MQ_PAGE].on = 0;
+    for (i = 0; i < ROWS; i++) {
+        get((u16)(g_view.top + i), &v);
+        if (v.kind != VK_TEXT) continue;
+        if ((v.d.attr & DA_IMAGE) && images_only) { g_gx = v.d.col; g_gy = ROW_Y(1 + i); anim_image(v.d.arg, (u8)v.d.text); }
+        if ((v.d.attr & DA_MARQUEE) && !images_only) marquee_at(&v, ROW_Y(1 + i));
+    }
+}
+
 static void frame(void)
 {
     u16 addr = g_view.src == VS_LOG ? T_VIEW_LOG : g_view.src == VS_BOARD ? T_VIEW_BBS :
                is_page() ? doc_word(g_view.doc, DH_META) : T_VIEW_MAIL;
-    ui_frame(is_page() ? doc_word(g_view.doc, DH_TITLE) : T_APP_NAME, addr);
+    ui_frame(is_page() ? doc_word(g_view.doc, DH_TITLE) : g_view.src == VS_DOC ? T_MAIL_APP : T_APP_NAME, addr);
 }
 
 /* ---- 開く ---- */
@@ -207,9 +236,10 @@ static void mark_seen(u8 d) { g_save.doc_seen[d >> 3] |= (u8)(1 << (d & 7)); }
 FAR(void, view_open, (void))
 {
     u8 i;
+    anim_stop();
     g_view.top = g_view.cur = 0;
     g_view.total = total();
-    g_view.bg = is_page() ? doc_byte(g_view.doc, DH_BG) : COL_CREAM;
+    g_view.bg = is_page() ? doc_byte(g_view.doc, DH_BG) : COL_WHITE;
     if (g_view.src == VS_DOC) mark_seen(g_view.doc);
     for (i = 0; i < g_view.n && g_view.src == VS_BOARD; i++) mark_seen(g_view.list[i]);
     if (is_page()) {
@@ -243,7 +273,9 @@ static void copy(const VRow *v)
 static void follow(const VRow *v)
 {
     u8 d;
-    if (v->d.attr & DA_GUEST) {
+    if (v->d.attr & DA_GUEST) {                          /* ゲストブック: 閉じたらこのページへ戻る */
+        g_view.ret = g_view.doc;
+        g_view.back = VB_PAGE;
         g_view.src = VS_BOARD;
         g_view.n = doc_list(DK_POST, v->d.arg, g_view.list, VIEW_LIST_MAX);
         bgm_play(0);
@@ -290,18 +322,28 @@ static void move(u8 down)
         ui_shift_end(y);
         draw_row((u8)(g_view.cur - g_view.top), g_view.cur, 1);
     }
+    if (is_page()) rescan(0);
 }
 
 static void back(void)
 {
-    static const Screen * const to[5] = { &scr_desk, &scr_mail, &scr_bbs, &scr_web, &scr_pastlog };
+    static const Screen * const to[5] = { &scr_browser, &scr_mail, 0, &scr_web, &scr_pastlog };
     if (is_page()) bgm_play(0);
+    anim_stop();
+    if (g_view.back == VB_PAGE) {
+        g_view.src = VS_DOC;
+        g_view.doc = g_view.ret;
+        g_view.back = VB_WEB;
+        view_open();
+        return;
+    }
     screen_change(to[g_view.back]);
 }
 
 FAR(void, view_update, (void))
 {
     u8 p = input_pressed();
+    if (is_page() && anim_tick()) rescan(1);
     if (p & BTN_DOWN) move(1);
     if (p & BTN_UP) move(0);
     if (p & BTN_OK) press();
@@ -320,7 +362,16 @@ FAR(void, view_draw, (void))
     frame();
     ui_status(g_view.src == VS_DOC && !is_page() ? T_VIEW_HELP_MAIL : is_page() ? T_VIEW_LOADING : T_VIEW_HELP);
     draw_rows(is_page());
-    if (is_page()) ui_status(T_VIEW_HELP);
+    if (!is_page()) return;
+    ui_status(T_VIEW_HELP);
+    if (doc_word(g_view.doc, DH_STATUS)) {             /* ステータスバーに文を流すページ */
+        Marquee *m = &g_mq[MQ_STATUS];
+        m->text = doc_word(g_view.doc, DH_STATUS);
+        m->dy = ROW_Y(12);
+        m->fg = COL_WHITE;
+        m->bg = COL_DGRAY;
+        anim_start(MQ_STATUS);
+    }
 }
 
 SCREEN(scr_view, 0, view_update, view_draw, 0)

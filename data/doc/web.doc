@@ -7,15 +7,19 @@
 # ===================== シオン =====================
 
 @page SHION TOP from=2
+status ようこそ シオンのお部屋へ～ 今日も来てくれてありがと～ (^^;
 # 曲の趣味: オルゴール風のゆったりした三拍子のワルツ。高音の澄んだ音色で、少し寂しげな短調が混ざる（やさしく見せているが、どこか秘密がある）
 title シオンのお部屋
-url http://www.hoshinet.ne.jp/~shion_t/
+url http://www.hoshinet.ne.jp.example/~shion_t/
 bg 15
 bgm SHION
 counter 4702 +9
 updated 1998-11-22
 center 14 ようこそ！ シオンのお部屋へ
 center 13 ～ since 1998.9 ～
+image SHION
+image LINE_RAINBOW
+marquee 14 ＊ 来てくれてありがとう～ ゆっくりしていってね～ (^^; ＊
 
 center 6 キリ番を踏んだ方は、ゲストブックで教えてね～
 
@@ -25,6 +29,7 @@ left 13 描いた絵や、毎日のことを、ゆるゆる載せていきます
 link PROFILE ・プロフィール
 link DIARY ・にっき
 left 3 ・ギャラリー（工事中です～）
+image KOJICHU left
 link GUEST ・ゲストブック
 
 left 13 ＜リンク＞
@@ -39,7 +44,7 @@ center 3 リンクフリーです。バナーは工事中(^^;
 
 @page SHION PROFILE from=2
 title シオンのお部屋 - プロフィール
-url http://www.hoshinet.ne.jp/~shion_t/profile.html
+url http://www.hoshinet.ne.jp.example/~shion_t/profile.html
 bg 15
 bgm SHION
 counter 1380 +3
@@ -63,7 +68,7 @@ link TOP ・トップへもどる
 
 @page SHION DIARY from=2
 title シオンのお部屋 - にっき
-url http://www.hoshinet.ne.jp/~shion_t/diary.html
+url http://www.hoshinet.ne.jp.example/~shion_t/diary.html
 bg 15
 bgm SHION
 counter 2215 +5
@@ -86,8 +91,9 @@ link TOP ・トップへもどる
 @end
 
 @page SHION DIARY from=3
+status にっき更新しました～ (^^;
 title シオンのお部屋 - にっき
-url http://www.hoshinet.ne.jp/~shion_t/diary.html
+url http://www.hoshinet.ne.jp.example/~shion_t/diary.html
 bg 15
 bgm SHION
 counter 2225 +5
@@ -115,13 +121,14 @@ link TOP ・トップへもどる
 @page HARU TOP from=2
 # 曲の趣味: 落ち着いたジャズ風のピアノ。ゆっくりしたテンポで端正、ただし和音の低いところに不安げな音が一つ残る（整っていて、底に何かある）
 title ハルの書斎
-url http://www.kumonet.or.jp/~haru-k/
+url http://www.kumonet.or.jp.example/~haru-k/
 bg 4
 bgm HARU
 counter 8120 +11
 updated 1998-11-21
 center 1 ハルの書斎
 center 3 Welcome to Haru's Study
+image HARU
 
 left 1 ようこそ。ハルのページです。
 left 1 読んだ本の感想と、ときどきの日記を置いています。
@@ -140,7 +147,7 @@ right 3 リンクはご自由にどうぞ。
 
 @page HARU PROFILE from=2
 title ハルの書斎 - 自己紹介
-url http://www.kumonet.or.jp/~haru-k/profile.html
+url http://www.kumonet.or.jp.example/~haru-k/profile.html
 bg 4
 bgm HARU
 counter 2040 +3
@@ -162,7 +169,7 @@ link TOP ・トップへ
 
 @page HARU DIARY from=2
 title ハルの書斎 - 日記と読書メモ
-url http://www.kumonet.or.jp/~haru-k/diary.html
+url http://www.kumonet.or.jp.example/~haru-k/diary.html
 bg 4
 bgm HARU
 counter 3310 +4
@@ -185,7 +192,7 @@ link TOP ・トップへ
 
 @page HARU DIARY from=4
 title ハルの書斎 - 日記と読書メモ
-url http://www.kumonet.or.jp/~haru-k/diary.html
+url http://www.kumonet.or.jp.example/~haru-k/diary.html
 bg 4
 bgm HARU
 counter 3330 +4
@@ -209,20 +216,25 @@ link TOP ・トップへ
 # ===================== KEN-1 =====================
 
 @page KEN TOP from=2
+status KEN-1のページにようこそ！！ キリ番5000を踏むのは君だ！！ ★★★
 # 曲の趣味: テンポの速いロック調。勢いだけで突っ走るドラムとベース、ちょっと調子っぱずれな主旋律（考える前に走る）
 title ★KEN-1のページ★
-url http://www.wavenet.ne.jp/~ken-1/
+url http://www.wavenet.ne.jp.example/~ken-1/
 bg 8
 bgm KEN
 counter 4890 +15
 updated 1998-11-20
 center 5 ★★★ KEN-1のページへようこそ！！ ★★★
+image KEN
 center 12 大学生KEN-1の熱いページっす！！
+marquee 5 ★★★ 日記を更新したっす！！ 見てってください！！ ★★★
+image LINE_RAINBOW
 
 center 5 キリ番 5000 を踏んだ人は、ゲストブックで報告してください！！
 
 link DIARY ・日記っす！！
 left 2 ・自転車のページ（工事中っす！！）
+image KOJICHU left
 link GUEST ・ゲストブック
 
 left 12 ＜リンク＞
@@ -237,13 +249,15 @@ right 2 リンクフリーっす！！
 @end
 
 @page KEN DIARY from=2
+status 日記っす！！ 毎日書くっす！！（たぶん）
 title ★KEN-1のページ★ 日記
-url http://www.wavenet.ne.jp/~ken-1/diary.html
+url http://www.wavenet.ne.jp.example/~ken-1/diary.html
 bg 8
 bgm KEN
 counter 1990 +6
 updated 1998-11-20
 center 5 ★日記っす！！★
+image NEW left
 
 left 12 ●11月20日
 left 0 夜ふかし喫茶に新しい人が来たっす！！ にぎやかでよかったっす！！
@@ -268,12 +282,14 @@ link TOP ・トップへ
 @page YUKI TOP from=2
 # 曲の趣味: やわらかいフルートとハープの小品。ゆっくりで音数が少なく、ところどころ不安げに止まる（おっとりして、怖がり）
 title ゆきうさぎの小部屋
-url http://www.hoshinet.ne.jp/~yukiusagi/
+url http://www.hoshinet.ne.jp.example/~yukiusagi/
 bg 4
 bgm YUKI
 counter 3150 +7
 updated 1998-11-22
 center 14 ゆきうさぎの小部屋へようこそ (*^_^*)
+image YUKI
+image LINE_DOTS
 
 left 12 ゆきうさぎです。汐見市に住んでいる OL です。
 left 12 うさぎと、甘いものと、町の小さなことを書いています。
@@ -291,7 +307,7 @@ center 3 このページはリンクフリーです(*^_^*)
 
 @page YUKI PROFILE from=2
 title ゆきうさぎの小部屋 - ゆきうさぎのこと
-url http://www.hoshinet.ne.jp/~yukiusagi/profile.html
+url http://www.hoshinet.ne.jp.example/~yukiusagi/profile.html
 bg 4
 bgm YUKI
 counter 980 +2
@@ -309,7 +325,7 @@ link TOP ・もどる
 
 @page YUKI DIARY from=2
 title ゆきうさぎの小部屋 - にっき
-url http://www.hoshinet.ne.jp/~yukiusagi/diary.html
+url http://www.hoshinet.ne.jp.example/~yukiusagi/diary.html
 bg 4
 bgm YUKI
 counter 1720 +5
@@ -336,14 +352,17 @@ link TOP ・もどる
 # ===================== 警部 =====================
 
 @page KEIBU TOP from=2
+status 警部の部屋 本日も異常なしであります（爆）
 # 曲の趣味: 勇ましい行進曲風。ただしテンポが妙にゆるく、ところどころ音を外す（威勢はいいが、中身がついてこない）
 title 警部の部屋（爆）
-url http://www.nijinet.ne.jp/~keibu/
+url http://www.nijinet.ne.jp.example/~keibu/
 bg 1
 bgm KEIBU
 counter 2560 +6
 updated 1998-11-18
 center 8 警部の部屋へ ようこそであります（爆）
+image KEIBU
+marquee 8 本日も地域の平和を守っております（爆） 異常なし！
 
 left 4 現職の警察官である本官が、日々の勤務の様子をお伝えします。
 left 4 守秘義務がありますので、詳しいことは書けません（爆）
@@ -360,7 +379,7 @@ center 3 本ページの内容は、本官の個人的なものであります�
 
 @page KEIBU DAY from=2
 title 警部の部屋（爆） - 本官の一日
-url http://www.nijinet.ne.jp/~keibu/day.html
+url http://www.nijinet.ne.jp.example/~keibu/day.html
 bg 1
 bgm KEIBU
 counter 1180 +4
@@ -387,7 +406,7 @@ link TOP ・トップへ
 
 @page NATSUME TOP from=2
 title natsume
-url http://www.lattice.or.jp/~natsume/
+url http://www.lattice.or.jp.example/~natsume/
 bg 0
 counter 1504 +2
 updated 1998-10-29
@@ -409,7 +428,7 @@ left 3 リンクは好きに。メールは用件だけ
 
 @page NATSUME MEMO from=2
 title natsume / memo
-url http://www.lattice.or.jp/~natsume/memo.html
+url http://www.lattice.or.jp.example/~natsume/memo.html
 bg 0
 counter 640 +1
 updated 1998-10-29
@@ -428,12 +447,14 @@ link TOP > top
 
 @page MUGI TOP from=2
 title 3丁目・夜ふかし喫茶
-url http://cafe.v-town.or.jp/3chome/
+url http://cafe.v-town.or.jp.example/3chome/
 bg 6
 counter 12040 +20
 updated 1998-11-21
 center 15 Virtual Town 3丁目
 center 8 ～ 夜ふかし喫茶 ～
+image MUGI
+marquee 15 いらっしゃいませ～ 今夜もゆっくりしていってね (^o^)
 
 center 15 いらっしゃいませ(^o^)
 center 15 夜ふかしさんのための、ゆるいおしゃべりの部屋です。
@@ -448,7 +469,7 @@ center 4 リンクフリーです(^o^)
 
 @page MUGI RULE from=2
 title 3丁目・夜ふかし喫茶 - 部屋の決まり
-url http://cafe.v-town.or.jp/3chome/rule.html
+url http://cafe.v-town.or.jp.example/3chome/rule.html
 bg 6
 counter 3020 +5
 updated 1998-09-01
@@ -468,7 +489,7 @@ link TOP ・入口へもどる
 
 @page MUGI LINKS from=2
 title 3丁目・夜ふかし喫茶 - 常連さんのお部屋
-url http://cafe.v-town.or.jp/3chome/links.html
+url http://cafe.v-town.or.jp.example/3chome/links.html
 bg 6
 counter 4410 +8
 updated 1998-11-12

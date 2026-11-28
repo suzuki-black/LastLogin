@@ -36,7 +36,7 @@
 #define COL_ORANGE  7
 #define COL_YELLOW  8
 #define COL_GREEN   9
-#define COL_DGREEN  10
+#define COL_TEAL    10          /* 青緑（デスクトップの壁紙。ハルの名前の色にも） */
 #define COL_CYAN    11
 #define COL_BLUE    12
 #define COL_PURPLE  13

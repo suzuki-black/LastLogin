@@ -7,10 +7,12 @@ tools/build_scn.py から呼ばれ、文字列の表・条件・手がかりの�
   [0] 種類 1=メール 2=書き込み 3=ページ  [1] 人物（0 = 人物でない）  [2] 組（掲示板 / サイトの人物）
   [3] 番号（書き込みの No. / サイトの中のページ）  [4] 見え始める夜  [5,6] その夜の分  [7,8] 条件の位置（0 = 無し）
   [9,10] 題  [11,12] 付記 1（メール・書き込みの日時 / ページのアドレス）  [13,14] 付記 2（差出人・ホスト・最終更新日）
-  [15..18] カウンタ  [19] 1 夜ごとの増え方  [20] 曲  [21] 地の色  [22,23] 行の数
+  [15..18] カウンタ  [19] 1 夜ごとの増え方  [20] 曲  [21] 地の色  [22,23] ステータスバーに流す文（0 = 無し）
+  [24,25] 行の数
   続いて行 × 行の数: [文字列 u16][色][桁][属性][引数]
-属性: ビット 0〜1 揃え（描くときは使わない。桁に計算済み）/ 2 ページへのリンク（引数 = ページ）/ 3 手がかり（引数）/
-      4 ゲストブックへ / 5 別のサイトへ（引数 = 人物）/ 6 メールのヘッダ（ヘッダを出すときだけ見える）
+属性: ビット 1 画像の 1 段（文字列の欄 = 何段目、引数 = 画像の番号、桁 = 左端）/ 2 ページへのリンク（引数 = ページ）/
+      3 手がかり（引数）/ 4 ゲストブックへ / 5 別のサイトへ（引数 = 人物）/ 6 メールのヘッダ（ヘッダを出すときだけ見える）/
+      7 流れる文字（右から左へ）
 """
 import datetime
 import re
@@ -18,7 +20,7 @@ import sys
 from pathlib import Path
 
 KIND = {"mail": 1, "post": 2, "page": 3}
-A_LINK, A_CLUE, A_GUEST, A_SITE, A_HEADER = 4, 8, 16, 32, 64
+A_IMAGE, A_LINK, A_CLUE, A_GUEST, A_SITE, A_HEADER, A_MARQUEE = 2, 4, 8, 16, 32, 64, 128
 DOC_COLS = 62
 POST_INDENT = 2
 WDAY = "月火水木金土日"
@@ -110,13 +112,13 @@ def read_docs(folder):
 HEAD_WORDS = {
     "mail": {"from", "from_name", "to", "date", "subject", "header", "if", "attach"},
     "post": {"who", "name", "date", "host", "if"},
-    "page": {"title", "url", "bg", "bgm", "counter", "updated", "if"},
+    "page": {"title", "url", "bg", "bgm", "counter", "updated", "status", "if"},
 }
 
 
 class DocBuilder:
-    def __init__(self, b, npcs, cal):
-        self.b, self.npcs, self.cal = b, npcs, cal
+    def __init__(self, b, npcs, cal, art):
+        self.b, self.npcs, self.cal, self.art = b, npcs, cal, art
         self.npc_no = b.npc_no
 
     def npc(self, k, where):
@@ -183,9 +185,23 @@ class DocBuilder:
                 sj = sj_text(text, where)
                 rows.append([sj, COL_BLUE, max(0, (64 - sj_width(sj)) // 2), attr, arg])
                 continue
+            m = re.fullmatch(r"image\s+(\w+)(?:\s+(left|center|right))?", s)
+            if m:
+                img, wcols, n = self.art.use(m.group(1), d.bg, where)
+                align = m.group(2) or "center"
+                col = 1 if align == "left" else (64 - wcols) // 2 if align == "center" else max(1, 63 - wcols)
+                rows += [[k, 0, col, A_IMAGE, img] for k in range(n)]
+                continue
+            m = re.fullmatch(r"marquee\s+(\d+)\s+(.+)", s)
+            if m:
+                sj = sj_text(m.group(2), where)
+                if sj_width(sj) > 64:
+                    die(f"{where}: 流れる文字は 64 桁まで")
+                rows.append([sj, int(m.group(1)) & 15, 0, A_MARQUEE, 0])
+                continue
             m = re.fullmatch(r"(left|center|right)\s+(\d+)\s+(.*)", s)
             if not m:
-                die(f"{where}: ページの行は left/center/right 色 本文、link、clue のどれか")
+                die(f"{where}: ページの行は left/center/right 色 本文、image、marquee、link、clue のどれか")
             align, color, text = m.group(1), int(m.group(2)), m.group(3)
             for r in self.text_rows(text, DOC_COLS, where):
                 w = sj_width(r)
@@ -238,6 +254,8 @@ class DocBuilder:
         for d in docs:
             out.append(self.one(d, pages))
         self.number_posts(out)
+        self.check_guestbooks(out)
+        self.write_test_hints(out)
         out.sort(key=lambda r: (r["kind"], r["dt"]))
         return out
 
@@ -246,7 +264,7 @@ class DocBuilder:
         body = self.split(d)
         f = d.fields
         rec = {"kind": KIND[d.kind], "name": d.name.split()[0] if d.kind != "post" else d.name.split()[1],
-               "who": 0, "group": d.group, "page": d.page, "counter": 0, "cinc": 0, "bgm": 0, "bg": 15}
+               "who": 0, "group": d.group, "page": d.page, "counter": 0, "cinc": 0, "bgm": 0, "bg": 4, "status": ""}
         cond = self.b.cond(f["if"][0], f["if"][1]) if "if" in f else b""
         if d.kind == "mail":
             who, dt, vis, subj, meta, frm, hdr = self.head_mail(d)
@@ -270,16 +288,38 @@ class DocBuilder:
             bgm = f.get("bgm", ("", ""))[0].upper()
             if bgm and bgm not in self.b.bgm:
                 die(f"{d.where}: 曲 '{bgm}' が data/bgm に無い")
+            d.bg = int(f.get("bg", ("4", ""))[0]) & 15         # 指定が無ければ白（当時のブラウザの既定。DECISIONS #39）
             rows = self.page_rows(d, body, pages)
             rec.update(dt=self.cal.night_dt(d.from_night, 0) if d.from_night <= len(self.cal.nights) else datetime.datetime.max,
                        vis=vis, title=f.get("title", ("", ""))[0], meta=f.get("url", ("", ""))[0],
                        meta2=("最終更新日：" + f["updated"][0].replace("-", "/")) if "updated" in f else "",
                        counter=int(cnt.group(1)), cinc=int(cnt.group(2) or 0), bgm=self.b.bgm.get(bgm, 0),
-                       bg=int(f.get("bg", ("15", ""))[0]) & 15, who=d.group)
+                       bg=d.bg, who=d.group, status=f.get("status", ("", ""))[0])
         rec["cond"], rec["rows"], rec["where"] = cond, rows, d.where
         if len(rows) > 400:
             die(f"{d.where}: 行が多すぎる（{len(rows)}）")
         return rec
+
+    def check_guestbooks(self, recs):
+        """ゲストブックへは各人のサイトのリンクからだけ入る（DECISIONS #37）。書き込みのある人のサイトにはリンクが要る"""
+        linked = {r["group"] for r in recs if r["kind"] == 3 for row in r["rows"] if row[3] & A_GUEST}
+        for g in sorted({r["group"] for r in recs if r["kind"] == 2 and r["group"]}):
+            if g not in linked:
+                die(f"{list(self.npcs)[g - 1]} のゲストブックに書き込みがあるのに、サイトに link GUEST が無い")
+
+    @staticmethod
+    def write_test_hints(recs):
+        """自動試験（openmsx/check.tcl）用: 各サイトのトップの版ごとに、ゲストブックへのリンクが画面で何行目か。
+        閲覧画面はページの前にカウンタ・最終更新日・空行の 3 行を置く（src/ui/view.c の lead）"""
+        lines = []
+        for r in recs:
+            if r["kind"] != 3 or r["page"] != 0:
+                continue
+            for k, row in enumerate(r["rows"]):
+                if row[3] & A_GUEST:
+                    lines.append(f"set ::GUEST_ROW({r['group']},{r['vis'][0]}) {3 + k}")
+                    break
+        Path("build/guest_rows.tcl").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     @staticmethod
     def number_posts(recs):
@@ -297,9 +337,11 @@ class DocBuilder:
         head += tid(r["title"]).to_bytes(2, "little") + tid(r["meta"]).to_bytes(2, "little")
         head += tid(r["meta2"]).to_bytes(2, "little")
         head += r["counter"].to_bytes(4, "little") + bytes([r["cinc"], r["bgm"], r["bg"]])
-        head += len(r["rows"]).to_bytes(2, "little")
-        rows = b"".join(t.add(s).to_bytes(2, "little") + bytes([c, col, a, g]) if s else
-                        b"\0\0" + bytes([c, col, a, g]) for s, c, col, a, g in r["rows"])
+        head += tid(r["status"]).to_bytes(2, "little") + len(r["rows"]).to_bytes(2, "little")
+
+        def cell(s):                          # 文字列の id。画像の段は段の番号をそのまま
+            return s.to_bytes(2, "little") if isinstance(s, int) else t.add(s).to_bytes(2, "little") if s else b"\0\0"
+        rows = b"".join(cell(s) + bytes([c, col, a, g]) for s, c, col, a, g in r["rows"])
         out = head + rows
         if r["cond"]:
             out[7:9] = len(out).to_bytes(2, "little")

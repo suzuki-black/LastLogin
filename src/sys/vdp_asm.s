@@ -19,6 +19,9 @@ GLUT_LO  = 0xE0
 	.globl	_vdp_pal1
 	.globl	_vdp_glyph16
 	.globl	_vdp_glyph8
+	.globl	_vdp_rect
+	.globl	_g_rect_w
+	.globl	_g_rect_h
 	.globl	_g_gx
 	.globl	_g_gy
 	.globl	_g_gpage
@@ -216,6 +219,25 @@ _vdp_glyph8:
 	dec	d
 	jr	nz, 3$
 	pop	ix
+	ret
+
+; void vdp_rect(const u8 *src)   HL -> g_rect_w バイト × g_rect_h 行（4bpp。画像の 1 段）を (g_gpage, g_gy, g_gx) へ
+_vdp_rect:
+	ex	de, hl
+	call	glyph_begin
+	ld	a, (_g_rect_h)
+7$:	push	af
+	call	setrow
+	ex	de, hl
+	ld	a, (_g_rect_w)
+	ld	b, a
+	ld	c, #VDP_DATA
+	otir
+	ex	de, hl
+	ei
+	pop	af
+	dec	a
+	jr	nz, 7$
 	ret
 
 	.area	_DATA

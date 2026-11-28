@@ -33,6 +33,7 @@ proc ok {cond msg} {
 }
 proc meas {i} { rd16 [expr {$::A_MEAS + 2*$i}] }
 source [file join [file dirname $::env(MAP)] save_offsets.tcl]
+source [file join [file dirname $::env(MAP)] guest_rows.tcl]
 proc save_count {} { rd16 [expr {$::A_SAVE + $::O(save_count)}] }
 proc key {row mask} {
     keymatrixdown $row $mask
@@ -157,7 +158,9 @@ proc night_loop {} {
     set st [debug read memory $::A_UIS]
     if {$st == 1} {
         set ::waits 0
-        if {[rd16 [sym _g_screen_cur]] != [sym _scr_chat]} { key 7 0x04 ; after time 0.3 night_loop ; return }
+        set cur [rd16 [sym _g_screen_cur]]
+        if {$cur == [sym _scr_desk] || $cur == [sym _scr_browser]} { digit 1 ; after time 0.3 night_loop ; return }
+        if {$cur != [sym _scr_chat]} { key 7 0x04 ; after time 0.3 night_loop ; return }
         if {[debug read memory [sym _g_chat_can_say]]} { digit 1 } else { digit 2 ; incr ::reloads }
     } elseif {$st == 2} {
         incr ::waits
@@ -238,7 +241,7 @@ proc wait_connected {then {n 150}} {
     after time 0.2 [list wait_connected $then [expr {$n - 1}]]
 }
 proc en_connected {} { key 8 0x01 ; wait_screen _scr_desk en_desk }
-proc en_desk {} { digit 1 ; wait_screen _scr_chat {play_night $::en_n $::en_then} }
+proc en_desk {} { digit 1 ; wait_screen _scr_browser {digit 1 ; wait_screen _scr_chat {play_night $::en_n $::en_then}} }
 proc night2_done {} { say "     第 2 夜: リロード $::reloads 回" ; wait_screen _scr_night {enter_night 3 night3_done} }
 proc night3_done {} { say "     第 3 夜: リロード $::reloads 回" ; wait_screen _scr_night night4_start }
 
@@ -254,31 +257,21 @@ proc n4_mail {} {
     shot n4_mail ; key 8 0x01 ; wait_screen _scr_view n4_mail_open
 }
 proc n4_mail_open {} { shot n4_mail_open ; digit 1 ; after time 1.5 {shot n4_mail_hdr ; key 7 0x04 ; wait_screen _scr_mail {key 7 0x04 ; wait_screen _scr_desk n4_bbs}} }
-proc n4_bbs {} { digit 3 ; wait_screen _scr_bbs n4_bbs_list }
-proc n4_bbs_list {} {
-    set ::boards [debug read memory [expr {[sym _g_view] + 3}]]
-    shot n4_bbs ; set ::board_i 0 ; n4_board
-}
-# 掲示板を 1 つずつ開く（カーソルを i 回下げて SPACE）
-proc n4_board {} {
-    if {$::board_i >= $::boards} { key 7 0x04 ; wait_screen _scr_desk n4_web ; return }
-    for {set k 0} {$k < $::board_i} {incr k} { after time [expr {$k * 0.25}] {key 8 0x40} }
-    after time [expr {$::board_i * 0.25 + 0.4}] {key 8 0x01}
-    after time [expr {$::board_i * 0.25 + 0.6}] {wait_screen _scr_view n4_board_open}
-}
-proc n4_board_open {} {
-    set total [rd16 [expr {[sym _g_view] + 11}]]
-    if {$total > 0} { incr ::boards_ok }
-    shot n4_board$::board_i
-    incr ::board_i
+# ブラウザ → 部屋の掲示板
+proc n4_bbs {} { digit 1 ; wait_screen _scr_browser {shot n4_browser ; digit 2 ; wait_screen _scr_view n4_room} }
+proc n4_room {} {
+    ok {[rd16 [expr {[sym _g_view] + 12}]] > 0} "第 4 夜: 部屋の掲示板を読める"
+    shot n4_room
     key 7 0x04
-    wait_screen _scr_bbs n4_board
+    wait_screen _scr_browser n4_web
 }
-proc n4_web {} {
-    ok {$::boards_ok == $::boards && $::boards >= 7} "第 4 夜: 掲示板を全部読める（$::boards_ok / $::boards）"
-    digit 4 ; wait_screen _scr_web n4_web_list
+proc n4_web {} { digit 4 ; wait_screen _scr_web n4_web_list }
+proc n4_web_list {} {
+    set ::sites [debug read memory [expr {[sym _g_view] + 3}]]
+    set ::site_order {}                                    ;# ブックマークの並び（人物の番号の順。ui/lists.c の web_init）
+    for {set k 1} {$k <= 8} {incr k} { if {[rd_save sites] & (1 << ($k - 1))} { lappend ::site_order $k } }
+    shot n4_web ; set ::site_i 0 ; n4_site
 }
-proc n4_web_list {} { set ::sites [debug read memory [expr {[sym _g_view] + 3}]] ; shot n4_web ; set ::site_i 0 ; n4_site }
 proc n4_site {} {
     if {$::site_i >= $::sites} { n4_web_done ; return }
     for {set k 0} {$k < $::site_i} {incr k} { after time [expr {$k * 0.25}] {key 8 0x40} }
@@ -286,14 +279,48 @@ proc n4_site {} {
     after time [expr {$::site_i * 0.25 + 0.6}] {wait_screen _scr_view n4_site_open}
 }
 proc n4_site_open {} {
-    if {[rd16 [expr {[sym _g_view] + 11}]] > 3} { incr ::sites_ok }
+    if {[rd16 [expr {[sym _g_view] + 12}]] > 3} { incr ::sites_ok }
     shot n4_site$::site_i
-    incr ::site_i
-    key 7 0x04
-    wait_screen _scr_web n4_site
+    after time 1.0 {shot n4_site${::site_i}_b ; n4_guest}
 }
+# そのページのゲストブックへのリンク（build/guest_rows.tcl: ビルドが出した行の番号）へ行ってたどり、
+# 閉じたら元のページへ戻ることを確かめる
+proc guest_row {site} {
+    set best -1 ; set row -1
+    foreach key [array names ::GUEST_ROW "$site,*"] {
+        set from [lindex [split $key ,] 1]
+        if {$from <= 4 && $from > $best} { set best $from ; set row $::GUEST_ROW($key) }
+    }
+    return $row
+}
+proc n4_guest {} {
+    set ::site_doc [debug read memory [expr {[sym _g_view] + 1}]]
+    set row [guest_row [lindex $::site_order $::site_i]]
+    if {$row < 0} { n4_next_site ; return }
+    # キーを続けて押すと、送りの描画の間に押して離したキーを取りこぼす。カーソルの位置を直接書いて描き直させる
+    set v [sym _g_view]
+    set top [expr {$row > 10 ? $row - 10 : 0}]
+    debug write memory [expr {$v + 8}] [expr {$top & 255}]
+    debug write memory [expr {$v + 9}] 0
+    debug write memory [expr {$v + 10}] [expr {$row & 255}]
+    debug write memory [expr {$v + 11}] 0
+    debug write memory [sym _g_dirty] 1
+    after time 1.0 {wait_screen _scr_view {key 8 0x01 ; after time 3.0 n4_guest_open}}
+}
+proc n4_guest_open {} {
+    if {[debug read memory [sym _g_view]] != 1} { n4_next_site ; return }
+    incr ::guests_ok
+    shot n4_guest$::site_i
+    key 7 0x04                                            ;# 閉じるとページへ戻る
+    after time 3.0 {
+        if {[debug read memory [sym _g_view]] == 0 && [debug read memory [expr {[sym _g_view] + 1}]] == $::site_doc} { incr ::guest_back }
+        n4_next_site
+    }
+}
+proc n4_next_site {} { incr ::site_i ; key 7 0x04 ; wait_screen _scr_web n4_site }
 proc n4_web_done {} {
     ok {$::sites_ok == $::sites && $::sites == 7} "第 4 夜: 全員のホームページを読める（$::sites_ok / $::sites）"
+    say "     ゲストブック: サイトのリンクから $::guests_ok 件、閉じて元のページへ $::guest_back 件"
     key 8 0x01                                            ;# 最後に開いたサイトをもう一度開き、文の行をメモ帳へ
     wait_screen _scr_view n4_copy
 }
@@ -304,26 +331,30 @@ proc n4_copy {} {
     after time 1.3 {key 8 0x01}                           ;# 文の行なら「メモ帳に写す」
     after time 2.0 {digit 1}                              ;# はい（リンクなら箱が出ず、何も起きない）
     after time 2.8 {key 8 0x01}                           ;# 「写しました」を閉じる
-    after time 3.5 {key 7 0x04 ; wait_screen _scr_web {key 7 0x04 ; wait_screen _scr_desk n4_log}}
+    after time 3.5 {key 7 0x04 ; wait_screen _scr_web {key 7 0x04 ; wait_screen _scr_browser n4_log}}
 }
-proc n4_log {} { digit 7 ; wait_screen _scr_pastlog {shot n4_logs ; key 8 0x01 ; wait_screen _scr_view n4_log_open} }
+proc n4_log {} { digit 3 ; wait_screen _scr_pastlog {shot n4_logs ; key 8 0x01 ; wait_screen _scr_view n4_log_open} }
 proc n4_log_open {} {
     shot n4_log
     after time 0.2 {key 8 0x40}
     after time 0.6 {key 8 0x01}                           ;# 2 行目をメモ帳へ
     after time 1.3 {digit 1}
     after time 2.1 {key 8 0x01}
-    after time 2.8 {key 7 0x04 ; wait_screen _scr_pastlog {key 7 0x04 ; wait_screen _scr_desk n4_memo}}
+    after time 2.8 {key 7 0x04 ; wait_screen _scr_pastlog {key 7 0x04 ; wait_screen _scr_browser {key 7 0x04 ; wait_screen _scr_desk n4_memo}}}
 }
-proc n4_memo {} { digit 5 ; wait_screen _scr_memo {shot n4_memo ; ok {[memo_count] >= 1} "メモ帳に出典つきで残る（[memo_count] 件）" ; key 7 0x04 ; wait_screen _scr_desk n4_people} }
-proc n4_people {} { digit 6 ; wait_screen _scr_people {key 8 0x01 ; after time 1.0 {shot n4_people ; finish}} }
+proc n4_memo {} { digit 3 ; wait_screen _scr_memo {shot n4_memo ; ok {[memo_count] >= 1} "メモ帳に出典つきで残る（[memo_count] 件）" ; key 7 0x04 ; wait_screen _scr_desk n4_people} }
+proc n4_people {} {
+    digit 4
+    wait_screen _scr_people {key 8 0x01 ; after time 1.0 {shot n4_people ; ok {$::guests_ok == 6 && $::guest_back == $::guests_ok} "ゲストブックは各人のサイトから入り、閉じると元のページへ（$::guests_ok 件）" ; finish}}
+}
 proc memo_count {} {
     set n 0
     for {set i 0} {$i < 48} {incr i} { if {[debug read memory [expr {$::A_SAVE + $::O(memo) + $i * 4}]]} { incr n } }
     return $n
 }
-set ::boards_ok 0
 set ::sites_ok 0
+set ::guests_ok 0
+set ::guest_back 0
 
 proc phase_nodisk {} {
     ok {[debug read memory $::A_STAT] == 3} "ディスク無しで起動（status [debug read memory $::A_STAT]）"

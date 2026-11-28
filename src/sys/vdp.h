@@ -20,6 +20,7 @@ void vdp_pal1(u8 index, const u8 *pal);
  * ページ 1 に描くときは待たない（ページ 1 を触るコマンドが走っていないことは呼ぶ側が保証する） */
 void vdp_glyph16(void);                    /* g_kraw（漢字 ROM の 32 バイト）*/
 void vdp_glyph8(const u8 *bits);           /* 8x8 の字形を縦 2 倍にして 8x16 */
+void vdp_rect(const u8 *src);              /* g_rect_w バイト × g_rect_h 行をそのまま（画像） */
 
 /* vdp.c */
 void vdp_init_screen7(void);
@@ -27,6 +28,8 @@ void vdp_fill(u16 x, u16 y, u16 w, u16 h, u8 color);       /* x と w は偶数 
 void vdp_scroll_down(u16 y0, u16 y1, u8 n);                /* [y0, y1) を n ドット下へ（画面の幅いっぱい） */
 void vdp_scroll_up(u16 y0, u16 y1, u8 n);
 void vdp_copy(u16 sy, u16 dy, u16 h);                      /* 幅いっぱいの帯を写す（表と裏の間も） */
+void vdp_lmmm_timp(u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h);  /* 色 0 を飛ばして写す（アイコン） */
+void vdp_hmmm(u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h); /* 矩形を写す（x と w は偶数。流れる文字） */
 void vdp_wait_vsync(void);
 
 #define VDP_PAGE1 256

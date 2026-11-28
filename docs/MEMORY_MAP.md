@@ -33,10 +33,11 @@
 | 7 | 6000h コード | UI_DESK | code: src/ui/popup.c src/ui/desktop.c src/ui/nightcard.c src/ui/name.c | 選択の箱・切断と保存・デスクトップ・夜の扉・ハンドル入力 |
 | 8 | 6000h コード | UI_VIEW | code: src/core/doc.c src/core/replay.c src/ui/view.c src/ui/memo.c | 文書の判定（別のバンクからは中継で）、過去ログの再生、行を読む画面、メモ帳 |
 | 9 | 6000h コード | UI_INFO | code: src/ui/lists.c src/ui/people.c | 受信箱・掲示板・ブックマーク・過去ログの一覧、人物メモ |
-| 10-21 | 6000h コード | - | - | コード（予備） |
+| 10 | 6000h コード | UI_ANIM | code: src/ui/anim.c | ページの飾りの動き（流れる文字・画像） |
+| 11-21 | 6000h コード | - | - | コード（予備） |
 | 22-27 | 8000h データA | SCN | build/scn{n}.bin | シナリオのバイトコードと表（Phase 1） |
 | 28-67 | A000h データB | TEXT | build/text{n}.dat | 文字列の目次と本体（続いていること。text.c は TEXT0 + n を開く） |
 | 68-107 | A000h データB | PCM | build/pcm{n}.bin | PCM の素材（tools/gen_pcm.py。続けて詰め、ページをまたぐ） |
 | 108-110 | 8000h データA | BGMDATA | build/bgm{n}.bin | OPLL の曲データ（割り込みから窓 A に載せて読む。tools/mml.py） |
-| 111-122 | 8000h データA | ART | build/art{n}.bin | 絵（アイコン・壁紙・タイトル。Phase 2 以降） |
+| 111-122 | A000h データB | ART | build/art{n}.bin | ホームページの画像（tools/build_art.py。地の色ごと。ART0 の先頭に目次） |
 | 123-127 | - | - | - | 空き |

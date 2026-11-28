@@ -95,7 +95,7 @@ static u8 count(void) { u8 n = 0, i; for (i = 0; i < MEMO_MAX; i++) if (g_save.m
 static void entry(u8 k)
 {
     u8 i = nth((u8)(g_view.top + k)), y = ROW_Y(1 + k * 2), sel = (u8)(g_view.top + k == g_view.cur);
-    u8 bg = sel ? COL_NAVY : COL_CREAM;
+    u8 bg = sel ? COL_NAVY : COL_WHITE;
     vdp_fill(0, y, SCREEN_W, ROW_H * 2, bg);
     if (i == 0xFF) return;
     source(&g_save.memo[i], y, bg);
@@ -108,9 +108,9 @@ FAR(void, memo_init, (void)) { g_view.top = g_view.cur = 0; g_view.total = count
 
 FAR(void, memo_draw, (void))
 {
-    ui_clear(COL_CREAM);
+    ui_clear(COL_WHITE);
     ui_frame(T_APP_NAME, T_MEMO_TITLE);
-    if (!g_view.total) ui_row_at(2, 4, T_LIST_EMPTY, COL_GRAY, COL_CREAM);
+    if (!g_view.total) ui_row_at(2, 4, T_LIST_EMPTY, COL_GRAY, COL_WHITE);
     else draw_entries();
     ui_status(T_MEMO_HELP);
 }

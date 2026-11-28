@@ -42,7 +42,7 @@ static u8 *field(u8 npc, u8 c)
 /* 同一人物の欄: 0 = －、1 = いない、2.. = 人物（値 - 1） */
 static void draw_value(u8 npc, u8 c, u8 y, u8 sel)
 {
-    u8 v = *field(npc, c), bg = sel ? COL_NAVY : COL_CREAM, fg = sel ? COL_WHITE : COL_BLACK;
+    u8 v = *field(npc, c), bg = sel ? COL_NAVY : COL_WHITE, fg = sel ? COL_WHITE : COL_BLACK;
     u8 x = col_x[c];
     vdp_fill((u16)x * 8, y, (u16)((c + 1 < COLS ? col_x[c + 1] : 63) - x) * 8, ROW_H, bg);
     if (c == 3) {
@@ -56,8 +56,8 @@ static void draw_value(u8 npc, u8 c, u8 y, u8 sel)
 static void draw_person(u8 i)
 {
     u8 npc = g_rows[i], y = ROW_Y(2 + i), c;
-    vdp_fill(0, y, SCREEN_W, ROW_H, COL_CREAM);
-    txt_id(1, y, npc_names[npc - 1], npc_colors[npc - 1], COL_CREAM);
+    vdp_fill(0, y, SCREEN_W, ROW_H, COL_WHITE);
+    txt_id(1, y, npc_names[npc - 1], npc_colors[npc - 1], COL_WHITE);
     for (c = 0; c < COLS; c++) draw_value(npc, c, y, (u8)(i == g_cursor && c == g_step));
 }
 
@@ -71,10 +71,10 @@ FAR(void, people_init, (void))
 FAR(void, people_draw, (void))
 {
     u8 c, i;
-    ui_clear(COL_CREAM);
+    ui_clear(COL_WHITE);
     ui_frame(T_APP_NAME, T_PEOPLE_TITLE);
-    for (c = 0; c < COLS; c++) txt_id(col_x[c], ROW_Y(1), heads[c], COL_GRAY, COL_CREAM);
-    if (!g_nrows) ui_row_at(3, 4, T_LIST_EMPTY, COL_GRAY, COL_CREAM);
+    for (c = 0; c < COLS; c++) txt_id(col_x[c], ROW_Y(1), heads[c], COL_GRAY, COL_WHITE);
+    if (!g_nrows) ui_row_at(3, 4, T_LIST_EMPTY, COL_GRAY, COL_WHITE);
     for (i = 0; i < g_nrows; i++) draw_person(i);
     ui_status(T_PEOPLE_HELP);
 }

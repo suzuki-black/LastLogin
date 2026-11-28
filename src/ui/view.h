@@ -7,14 +7,14 @@
 #define VS_DOC   0          /* 1 つの文書（メール・ページ） */
 #define VS_BOARD 1          /* 掲示板（g_view.list の書き込みを新しい順に） */
 #define VS_LOG   2          /* 過去ログ（g_view.doc = 夜） */
-#define VB_DESK  0          /* 閉じたら戻る画面 */
-#define VB_MAIL  1
-#define VB_BBS   2
-#define VB_WEB   3
-#define VB_LOG   4
+#define VB_BROWSER 0        /* 閉じたら戻る画面: ブラウザのホーム */
+#define VB_MAIL  1          /* メールソフトの受信箱 */
+#define VB_PAGE  2          /* ゲストブックを開く前のページ（g_view.ret） */
+#define VB_WEB   3          /* ブックマーク */
+#define VB_LOG   4          /* 過去ログの夜 */
 #define VIEW_LIST_MAX 40
 typedef struct {
-    u8  src, doc, hdr, n, back, bg, site;
+    u8  src, doc, hdr, n, back, bg, site, ret;
     u16 top, cur, total;
     u8  list[VIEW_LIST_MAX];
 } View;

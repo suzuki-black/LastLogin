@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_data import encode, width, pack, PAGE_BODY  # noqa: E402
 from scn_expr import ExprMixin  # noqa: E402
 
+ART_PAGES = 12            # docs/MEMORY_MAP.md の ART
 TEXT_COLS = 57            # 時刻（58 桁目から）の手前まで
 HANDLE_COLS = 8           # {あなた} の幅
 NIGHT_DEFAULT_END = 26 * 60
@@ -413,8 +414,14 @@ def main(out_h, max_pages, text_pages):
     docs = []
     if Path("data/doc").is_dir():
         from build_doc import Calendar, DocBuilder, read_docs
-        db = DocBuilder(b, npcs, Calendar(b.nights))
+        from build_art import Art
+        art = Art("data/art")
+        art.fixed()
+        art.write_ids("src/data/art_ids.h")
+        db = DocBuilder(b, npcs, Calendar(b.nights), art)
         docs = [db.blob(r) for r in db.build(read_docs("data/doc"))]
+        nimg, apages, abytes = art.write(ART_PAGES)
+        print(f"build_art: 画像 {nimg}（地の色ごと）, {abytes} B = {apages} / {ART_PAGES} ページ")
     if len(docs) > 255:
         die(f"文書が {len(docs)} 個で、255 個を超えた（メモ帳が 1 バイトで指す）")
     # SCN0 の先頭: [夜の数][{ページ, 位置} × 夜][文書の数 u16][{ページ, 位置} × 文書]

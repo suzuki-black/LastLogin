@@ -92,7 +92,7 @@ static void press(u8 b)
     psg_beep(0x80, 3);
     if (b == BTN_SAY) say();
     else if (b == BTN_RELOAD) reload(RELOAD_MIN);
-    else if (b == BTN_LEAVE) screen_change(&scr_desk);
+    else if (b == BTN_LEAVE) screen_change(&scr_browser);
     else { g_chat_auto ^= 1; g_chat_frames = 0; chat_draw_buttons(); ui_netstatus(); }
 }
 
@@ -116,7 +116,7 @@ FAR(void, chat_update, (void))
     if ((p & BTN_UP) && g_view_off) { g_view_off--; chat_scroll(0); }
     if (d >= 1 && d <= 4) { g_cursor = (u8)(d - 1); chat_draw_buttons(); press(g_cursor); return; }
     if (p & BTN_OK) { press(g_cursor); return; }
-    if (p & BTN_CANCEL) { screen_change(&scr_desk); return; }
+    if (p & BTN_CANCEL) { screen_change(&scr_browser); return; }
     if (g_chat_auto && ++g_chat_frames >= AUTO_RELOAD_FRAMES) reload(RELOAD_MIN);
 }
 

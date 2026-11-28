@@ -9,11 +9,13 @@
 #define DK_MAIL 1
 #define DK_POST 2
 #define DK_PAGE 3
+#define DA_IMAGE  2         /* 画像の 1 段（text = 何段目、arg = 画像、col = 左端の桁） */
 #define DA_LINK   4         /* ページへのリンク（arg = ページ） */
 #define DA_CLUE   8         /* 出したら手がかり（arg） */
 #define DA_GUEST  16        /* そのサイトのゲストブックへ */
 #define DA_SITE   32        /* 別のサイトへ（arg = 人物） */
 #define DA_HEADER 64        /* メールのヘッダ（ヘッダを出すときだけ） */
+#define DA_MARQUEE 128      /* 右から左へ流れる文字 */
 #define DOC_NONE  0xFF
 
 /* 文書の見出し（build_doc.py の並びのとおり） */
@@ -31,8 +33,9 @@
 #define DH_CINC 19
 #define DH_BGM 20
 #define DH_BG 21
-#define DH_NROWS 22
-#define DH_SIZE 24
+#define DH_STATUS 22        /* ステータスバーに流す文（0 = 無し） */
+#define DH_NROWS 24
+#define DH_SIZE 26
 
 typedef struct { u16 text; u8 color, col, attr, arg; } DocRow;
 

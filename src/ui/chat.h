@@ -11,7 +11,7 @@
 #define BTN_RELOAD 1
 #define BTN_LEAVE  2
 #define BTN_AUTO   3
-#define CHAT_BG    COL_CREAM
+#define CHAT_BG    COL_WHITE
 
 void chat_draw_all(void);
 void chat_draw_log(void);

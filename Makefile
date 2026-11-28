@@ -47,7 +47,7 @@ LDFLAGS  := -mz80 --no-std-crt0 --code-loc 0x4010 --data-loc 0xC000 \
 
 CSRC     := $(wildcard src/*.c src/sys/*.c src/core/*.c src/ui/*.c)
 ASRC     := $(filter-out src/sys/crt0.s,$(wildcard src/sys/*.s))
-GENH     := src/data/rompages.h src/data/screens.h src/data/text_ids.h src/data/bgm_data.h src/data/pcm_data.h src/data/scn_ids.h
+GENH     := src/data/rompages.h src/data/screens.h src/data/text_ids.h src/data/bgm_data.h src/data/pcm_data.h src/data/scn_ids.h src/data/art_ids.h
 HDRS     := $(wildcard src/*.h src/*/*.h) $(GENH)
 COBJ     := $(patsubst src/%.c,$(OBJ)/%.rel,$(CSRC))
 AOBJ     := $(patsubst src/%.s,$(OBJ)/%.rel,$(ASRC)) $(OBJ)/far_stubs.rel
@@ -67,10 +67,11 @@ src/data/text_ids.h: $(B)/text.stamp
 	@:
 
 # シナリオは画面の文言の後ろの文字列のページを使い、曲と PCM の名前を引くので、それらの後に作る
-$(B)/scn.stamp: tools/build_scn.py tools/build_data.py data/npc.csv $(wildcard data/scn/*.scn) $(B)/text.stamp $(B)/bgm.stamp $(B)/pcm.stamp
+$(B)/scn.stamp: tools/build_scn.py tools/build_doc.py tools/build_art.py tools/scn_expr.py tools/build_data.py data/npc.csv \
+                $(wildcard data/scn/*.scn data/doc/*.doc data/art/*.py) $(B)/text.stamp $(B)/bgm.stamp $(B)/pcm.stamp
 	$(PYTHON) tools/build_scn.py src/data/scn_ids.h $(SCN_PAGES) $(TEXT_PAGES)
 	@touch $@
-src/data/scn_ids.h: $(B)/scn.stamp
+src/data/scn_ids.h src/data/art_ids.h: $(B)/scn.stamp
 	@:
 
 $(B)/bgm.stamp: tools/mml.py $(wildcard data/bgm/*.mml)

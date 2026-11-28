@@ -171,3 +171,8 @@ u8 txt_hex(u8 cx, u8 y, u16 v, u8 digits, u8 fg, u8 bg)
     }
     return txt_draw(cx, y, buf, fg, bg);
 }
+
+u8 txt_id_width(u16 id)
+{
+    return txt_width(txt_ptr(id));
+}

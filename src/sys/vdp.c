@@ -17,7 +17,7 @@ static const u8 palette[32] = {
     0x70, 0x04,   /* 7 橙 */
     0x61, 0x06,   /* 8 黄 */
     0x12, 0x06,   /* 9 緑 */
-    0x01, 0x03,   /* 10 深緑 */
+    0x04, 0x04,   /* 10 青緑（デスクトップの壁紙） */
     0x16, 0x05,   /* 11 水色 */
     0x17, 0x02,   /* 12 青 */
     0x46, 0x01,   /* 13 紫 */
@@ -77,6 +77,24 @@ void vdp_copy(u16 sy, u16 dy, u16 h)
     c->dx = 0; c->dy = dy;
     c->ny = h;
     run(0xE0, 0);
+}
+
+void vdp_hmmm(u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h)
+{
+    VdpCmd *c = &g_vdpcmd;
+    c->sx = sx; c->sy = sy;
+    c->dx = dx; c->dy = dy;
+    c->nx = w; c->ny = h;
+    run(0xD0, 0);                      /* HMMM */
+}
+
+void vdp_lmmm_timp(u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h)
+{
+    VdpCmd *c = &g_vdpcmd;
+    c->sx = sx; c->sy = sy;
+    c->dx = dx; c->dy = dy;
+    c->nx = w; c->ny = h;
+    run(0x98, 0);                      /* LMMM, TIMP: 色 0 を飛ばす */
 }
 
 void vdp_wait_vsync(void)

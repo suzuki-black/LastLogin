@@ -39,7 +39,7 @@ static u8 cell_char(u8 i)
 static void draw_cell(u8 i, u8 on)
 {
     u8 cx = (u8)(8 + (i % COLS) * 3), y = ROW_Y(GRID_ROW + i / COLS);
-    u8 bg = on ? COL_NAVY : COL_CREAM;
+    u8 bg = on ? COL_NAVY : COL_WHITE;
     vdp_fill((u16)cx * 8 - 8, y, 24, ROW_H, bg);
     if (i == CELL_END) {
         vdp_fill((u16)cx * 8 - 8, y, 48, ROW_H, bg);
@@ -70,9 +70,9 @@ FAR(void, name_init, (void)) { g_cursor = CELL_END; }
 FAR(void, name_draw, (void))
 {
     u8 i;
-    ui_clear(COL_CREAM);
+    ui_clear(COL_WHITE);
     ui_frame(T_APP_NAME, 0);
-    ui_row_at(1, 1, T_NAME_PROMPT, COL_BLACK, COL_CREAM);
+    ui_row_at(1, 1, T_NAME_PROMPT, COL_BLACK, COL_WHITE);
     draw_name();
     for (i = 0; i < CELLS; i++) draw_cell(i, (u8)(i == g_cursor));
     ui_status(T_NAME_HELP);
