@@ -100,6 +100,7 @@ def main(out_h, max_pages):
         old.unlink()
     for n, pg in enumerate(pages):
         Path(f"build/text{n}.dat").write_bytes(bytes(pg))
+    Path("build/text_ui_pages.txt").write_text(f"{len(pages)}\n")   # シナリオの文字列はこの後ろ（build_scn.py）
     lines = ["/* text_ids.h — tools/build_data.py の生成物（data/text/ui.txt）。手で編集しない */",
              "#ifndef DATA_TEXT_IDS_H", "#define DATA_TEXT_IDS_H"]
     lines += [f"#define T_{k} {i}" for i, (k, _s) in enumerate(rows)]

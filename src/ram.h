@@ -10,6 +10,8 @@
 #include "core/save.h"
 #include "core/fat12.h"
 #include "ui/screen.h"
+#include "ui/popup.h"
+#include "core/scn_vm.h"
 
 /* sys/: バンクと描画 */
 extern u8 g_cart_slot;
@@ -57,6 +59,12 @@ extern u8 g_ui_state;         /* UIS_*: 自動テストが「いま押してよ�
 extern u8 g_cursor;
 extern u8 g_menu_pos;         /* メニューへ戻ったときのカーソル位置 */
 extern u8 g_step;             /* 画面の中の段階（ダイヤラの進み具合など） */
+extern u16 g_popup[POPUP_MAX + 1];  /* 選択の箱の中身（ui/popup.h） */
+extern u8 g_chat_auto;        /* 自動リロード */
+extern u8 g_chat_can_say;     /* 答えを待っている選択肢がある（発言のボタンを光らせる） */
+extern u16 g_chat_frames;     /* 自動リロードまでの数え */
+extern u8 g_view_off;         /* チャットのログをどれだけ古い方へ送って読んでいるか */
+extern u8 g_dial_tried;       /* この夜、一度かけて話し中だった */
 extern u16 g_measure[4];      /* 診断画面の計測値: [0] 全画面の描画 [1] 1 行の差し込み（フレーム）[2] バンクの NG 数 [3] PCM の後の確認 */
 
 /* crt0.s が置く静的 RAM の終端 */

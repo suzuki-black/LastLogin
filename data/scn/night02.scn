@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# 第 2 夜: 文章は docs/SCENARIO.md の承認の後に書く（仕様 §5.4）。いまは「続きから第 2 夜の冒頭に入れる」確認のための枠だけ
+@night 2 +3d
+@end 26:00
+@bgm CHAT
+
+@at 23:00
+here MUGI
+sys {あなた}さんが入室しました
+sys （第 2 夜の文章は、筋書きの承認の後に書きます）

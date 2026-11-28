@@ -61,6 +61,15 @@ void vdp_scroll_down(u16 y0, u16 y1, u8 n)
     run(0xE0, 0x08);
 }
 
+void vdp_scroll_up(u16 y0, u16 y1, u8 n)
+{
+    VdpCmd *c = &g_vdpcmd;
+    c->sy = (u16)(y0 + n);
+    c->dx = 0; c->dy = y0;
+    c->ny = (u16)(y1 - y0 - n);
+    run(0xE0, 0);
+}
+
 void vdp_copy(u16 sy, u16 dy, u16 h)
 {
     VdpCmd *c = &g_vdpcmd;

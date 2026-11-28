@@ -41,12 +41,51 @@ void ui_row(u8 row, u16 id, u8 fg, u8 bg)
 
 /* 新しい発言を上に差し込む（仕様 §8.1）。VDP がページ 0 を縦に送っている間に、CPU は同じ行を
  * 裏（ページ 1 の同じ y）に描いておき、送り終わったら 1 行ぶんを表へ写す。送りと描画が並ぶので速い */
+u8 ui_shift_begin(u8 y0, u8 y1, u8 down, u8 bg)
+{
+    u8 y = down ? y0 : (u8)(y1 - ROW_H);
+    vdp_fill(0, VDP_PAGE1 + y, SCREEN_W, ROW_H, bg);
+    if (down) vdp_scroll_down(y0, y1, ROW_H);
+    else vdp_scroll_up(y0, y1, ROW_H);
+    g_gpage = 1;
+    return y;
+}
+
+void ui_shift_end(u8 y)
+{
+    g_gpage = 0;
+    vdp_copy(VDP_PAGE1 + y, y, ROW_H);
+}
+
 void ui_insert_line(u8 y0, u8 y1, u16 id, u8 fg, u8 bg)
 {
-    vdp_fill(0, VDP_PAGE1 + y0, SCREEN_W, ROW_H, bg);
-    vdp_scroll_down(y0, y1, ROW_H);
-    g_gpage = 1;
-    txt_id(1, y0, id, fg, bg);
-    g_gpage = 0;
-    vdp_copy(VDP_PAGE1 + y0, y0, ROW_H);
+    u8 y = ui_shift_begin(y0, y1, 1, bg);
+    txt_id(1, y, id, fg, bg);
+    ui_shift_end(y);
+}
+
+void ui_clock(u8 cx, u8 y, u16 min, u8 fg, u8 bg)
+{
+    char buf[6];
+    u8 h = (u8)((min / 60) % 24), m = (u8)(min % 60);
+    buf[0] = (char)('0' + h / 10); buf[1] = (char)('0' + h % 10); buf[2] = ':';
+    buf[3] = (char)('0' + m / 10); buf[4] = (char)('0' + m % 10); buf[5] = 0;
+    txt_draw(cx, y, buf, fg, bg);
+}
+
+/* 接続 0:12 ｜ 23:12 ｜ 28800bps ｜ 自動 */
+void ui_netstatus(void)
+{
+    u8 y = ROW_Y(12), cx;
+    u16 up = (u16)(g_save.clock - NIGHT_START_MIN);
+    vdp_fill(0, y, SCREEN_W, SCREEN_H - y, COL_DGRAY);
+    cx = txt_id(1, y, T_STATUS_CONN, COL_GRAY, COL_DGRAY);
+    cx = txt_num((u8)(cx + 1), y, up / 60, COL_WHITE, COL_DGRAY);
+    cx = txt_draw(cx, y, ":", COL_WHITE, COL_DGRAY);
+    cx = txt_num(cx, y, up % 60 / 10, COL_WHITE, COL_DGRAY);
+    cx = txt_num(cx, y, up % 10, COL_WHITE, COL_DGRAY);
+    ui_clock((u8)(cx + 3), y, g_save.clock, COL_YELLOW, COL_DGRAY);
+    txt_id(26, y, T_STATUS_BPS, COL_GRAY, COL_DGRAY);
+    if (g_chat_auto) txt_id(38, y, T_STATUS_AUTO, COL_CYAN, COL_DGRAY);
+    if (g_save.extended) txt_id(44, y, T_STATUS_EXT, COL_ORANGE, COL_DGRAY);
 }

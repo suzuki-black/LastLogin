@@ -4,7 +4,7 @@
 #   make              bin/LastLogin.rom と bin/save.dsk
 #   make test         core/ の PC 単体テスト (gcc)
 #   make run          openMSX (FS-A1ST, FDD あり) で起動（作者が遊ぶ用。本体の設定のまま）
-#   make check        ヘッドレスで起動 → 診断・ダイヤラを自動操作 → スクリーンショットと自己診断
+#   make check        ヘッドレスで起動 → 診断・保存 → 第 1 夜を自動で最後まで → 続きから第 2 夜（スクリーンショットと自己診断）
 #   make check-nodisk ディスク無しでも起動することを確認
 #   make check-msx2   MSX2 機種で「turboR 専用」表示を確認
 #   make clean
@@ -34,6 +34,7 @@ BANKSMK  := $(B)/banks.mk
 TEXT_PAGES := 40
 PCM_PAGES  := 40
 BGM_PAGES  := 3
+SCN_PAGES  := 6
 
 # ソース→コードバンクの対応は docs/MEMORY_MAP.md が唯一の定義。そこから banks.mk を作って読む
 -include $(BANKSMK)
@@ -46,7 +47,7 @@ LDFLAGS  := -mz80 --no-std-crt0 --code-loc 0x4010 --data-loc 0xC000 \
 
 CSRC     := $(wildcard src/*.c src/sys/*.c src/core/*.c src/ui/*.c)
 ASRC     := $(filter-out src/sys/crt0.s,$(wildcard src/sys/*.s))
-GENH     := src/data/rompages.h src/data/screens.h src/data/text_ids.h src/data/bgm_data.h src/data/pcm_data.h
+GENH     := src/data/rompages.h src/data/screens.h src/data/text_ids.h src/data/bgm_data.h src/data/pcm_data.h src/data/scn_ids.h
 HDRS     := $(wildcard src/*.h src/*/*.h) $(GENH)
 COBJ     := $(patsubst src/%.c,$(OBJ)/%.rel,$(CSRC))
 AOBJ     := $(patsubst src/%.s,$(OBJ)/%.rel,$(ASRC)) $(OBJ)/far_stubs.rel
@@ -63,6 +64,13 @@ $(B)/text.stamp: tools/build_data.py data/text/ui.txt
 	$(PYTHON) tools/build_data.py src/data/text_ids.h $(TEXT_PAGES)
 	@touch $@
 src/data/text_ids.h: $(B)/text.stamp
+	@:
+
+# シナリオは画面の文言の後ろの文字列のページを使い、曲と PCM の名前を引くので、それらの後に作る
+$(B)/scn.stamp: tools/build_scn.py tools/build_data.py data/npc.csv $(wildcard data/scn/*.scn) $(B)/text.stamp $(B)/bgm.stamp $(B)/pcm.stamp
+	$(PYTHON) tools/build_scn.py src/data/scn_ids.h $(SCN_PAGES) $(TEXT_PAGES)
+	@touch $@
+src/data/scn_ids.h: $(B)/scn.stamp
 	@:
 
 $(B)/bgm.stamp: tools/mml.py $(wildcard data/bgm/*.mml)
@@ -105,7 +113,7 @@ $(OBJ)/far_stubs.rel: $(B)/far_stubs.s
 $(IHX): $(CRT0) $(AOBJ) $(COBJ)
 	$(CC) $(LDFLAGS) -o $@ $(CRT0) $(AOBJ) $(COBJ)
 
-$(ROM): $(IHX) $(B)/text.stamp $(B)/bgm.stamp $(B)/pcm.stamp docs/MEMORY_MAP.md tools/link_rom.py tools/ram_used.py tools/check_banks.py
+$(ROM): $(IHX) $(B)/text.stamp $(B)/scn.stamp $(B)/bgm.stamp $(B)/pcm.stamp docs/MEMORY_MAP.md tools/link_rom.py tools/ram_used.py tools/check_banks.py
 	$(PYTHON) tools/check_banks.py $(MAP) $(BANKSMK) $(OBJ)
 	$(PYTHON) tools/link_rom.py rom $(IHX) $@
 	@$(PYTHON) tools/ram_used.py $(MAP)
@@ -115,8 +123,8 @@ $(DSK): tools/mkblank_dsk.py
 
 # ---- PC 単体テスト ----
 TESTS := $(wildcard tests/test_*.c)
-CORE_PC := src/core/save.c src/core/fat12.c src/core/rng.c tests/pc_stubs.c
-test:
+CORE_PC := src/core/save.c src/core/fat12.c src/core/rng.c src/core/scn_vm.c tests/pc_stubs.c
+test: $(B)/scn.stamp
 	@mkdir -p $(B)/tests
 	@set -e; for t in $(TESTS); do \
 	  n=$$(basename $$t .c); \
@@ -142,7 +150,7 @@ check: all $(B)/save_offsets.tcl
 	@cp $(ROM) $(B)/run/LastLogin.rom
 	@$(PYTHON) tools/mkblank_dsk.py $(B)/run/save.dsk >/dev/null
 	@$(OMSX_COPY)
-	-OUT=$(abspath $(B))/run/check.txt SHOTDIR=$(abspath $(B))/run MAP=$(abspath $(MAP)) timeout 170 \
+	-OUT=$(abspath $(B))/run/check.txt SHOTDIR=$(abspath $(B))/run MAP=$(abspath $(MAP)) timeout 600 \
 	  $(OPENMSX_T) -machine $(MACHINE) -carta $(abspath $(B))/run/LastLogin.rom -romtype ASCII8 \
 	  -diska $(abspath $(B))/run/save.dsk -script $(abspath openmsx/check.tcl) >/dev/null 2>&1
 	@$(call KILL_RUN,run)

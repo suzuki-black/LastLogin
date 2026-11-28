@@ -25,6 +25,7 @@ void vdp_glyph8(const u8 *bits);           /* 8x8 の字形を縦 2 倍にして
 void vdp_init_screen7(void);
 void vdp_fill(u16 x, u16 y, u16 w, u16 h, u8 color);       /* x と w は偶数 */
 void vdp_scroll_down(u16 y0, u16 y1, u8 n);                /* [y0, y1) を n ドット下へ（画面の幅いっぱい） */
+void vdp_scroll_up(u16 y0, u16 y1, u8 n);
 void vdp_copy(u16 sy, u16 dy, u16 h);                      /* 幅いっぱいの帯を写す（表と裏の間も） */
 void vdp_wait_vsync(void);
 

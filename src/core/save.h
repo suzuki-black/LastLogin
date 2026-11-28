@@ -36,11 +36,15 @@ typedef struct {
     u16 save_count;                  /* 保存した回数。A/B の交互と動作確認の目安 */
     u8  game_ver[3];
     u8  endings_seen;                /* 見た結末のビット（クリア後の記録） */
+    u8  fired[NIGHT_MAX][NIGHT_FIRED_BYTES];   /* 夜ごとに、実行した出来事（過去ログの再生に使う） */
+    u8  chosen[NIGHT_MAX][CHOICE_MAX / 2];     /* 夜ごとに、選んだ発言（4 ビットずつ。0 = 黙っていた） */
 } SaveData;
 
 #define SET_AUTO_RELOAD 0x01
 #define SET_BGM_OFF     0x02
 #define SET_PCM_OFF     0x04
+
+extern SaveData g_save;    /* 実体は ram.c（MSX）/ tests/pc_stubs.c（PC） */
 
 u16 save_crc(const SaveData *s);
 void save_seal(SaveData *s);

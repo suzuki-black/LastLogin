@@ -28,7 +28,10 @@
 | 2 | 6000h コード | UI_DEBUG | code: src/ui/diag.c src/ui/diag_text.c src/ui/diag_sound.c | 診断画面（タイトルで ESC） |
 | 3 | 6000h コード | UI_START | code: src/ui/title.c src/ui/dialer.c | タイトル・ダイヤラ |
 | 4 | 6000h コード | CORE_SAVE | code: src/core/save.c src/core/fat12.c src/ui/savedisk.c src/sys/rtc.c | セーブ（LLSAVE.DAT）・本体の時計 |
-| 5-21 | 6000h コード | - | - | コード（予備） |
+| 5 | 6000h コード | CORE_SCN | code: src/core/scn_vm.c | シナリオの実行器 |
+| 6 | 6000h コード | UI_CHAT | code: src/ui/chat.c src/ui/chat_draw.c | チャット画面 |
+| 7 | 6000h コード | UI_DESK | code: src/ui/popup.c src/ui/desktop.c src/ui/nightcard.c src/ui/name.c | 選択の箱・切断と保存・デスクトップ・夜の扉・ハンドル入力 |
+| 8-21 | 6000h コード | - | - | コード（予備） |
 | 22-27 | 8000h データA | SCN | build/scn{n}.bin | シナリオのバイトコードと表（Phase 1） |
 | 28-67 | A000h データB | TEXT | build/text{n}.dat | 文字列の目次と本体（続いていること。text.c は TEXT0 + n を開く） |
 | 68-107 | A000h データB | PCM | build/pcm{n}.bin | PCM の素材（tools/gen_pcm.py。続けて詰め、ページをまたぐ） |

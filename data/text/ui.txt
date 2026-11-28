@@ -35,3 +35,75 @@ TEXTTEST_4	新しい発言が上に来ます。リロードを押すと時計が
 TITLE_LOGO	ＬＡＳＴ　ＬＯＧＩＮ
 TITLE_CURSOR	＞
 TITLE_VER	ver 0.0.1
+
+# 下端の状態
+STATUS_CONN	接続
+STATUS_BPS	28800bps
+STATUS_AUTO	自動
+STATUS_EXT	延長中
+
+# 夜の扉
+NIGHT_DAI	第
+NIGHT_YA	夜
+NIGHT_YEAR	年
+NIGHT_MON	月
+NIGHT_DAY	日
+WD_0	（月）
+WD_1	（火）
+WD_2	（水）
+WD_3	（木）
+WD_4	（金）
+WD_5	（土）
+WD_6	（日）
+NIGHT_HELP	SPACE：ダイヤルアップ接続へ
+NIGHT_NONE	この先は、まだ書かれていません。
+NIGHT_NONE2	（docs/SCENARIO.md の承認の後に書きます）
+
+# ハンドル名
+NAME_PROMPT	ハンドル名を決めてください（半角 8 字まで）
+NAME_END	決定
+NAME_HELP	矢印：選ぶ　SPACE：入れる　ESC：1 字消す
+
+# デスクトップ（仕様 §8）
+DESK_TITLE	デスクトップ
+DESK_1	チャット「3丁目・夜ふかし喫茶」
+DESK_2	メール
+DESK_3	掲示板
+DESK_4	ブックマーク
+DESK_5	メモ帳
+DESK_6	人物メモ
+DESK_7	過去ログ
+DESK_0	切断
+DESK_SOON	（まだ使えません）
+DESK_HELP	数字キー、または↑↓と SPACE で選ぶ
+
+# 切断と保存
+YES	はい
+NO	いいえ
+DISC_ASK	切断しますか？
+DISC_SAVING	設定を保存しています…
+DISC_NEWFILE	このディスクにセーブのファイルを作りますか？
+DISC_FAIL	保存できませんでした。ディスクを確かめてください
+DISC_NODISK	ディスクが無いので、保存しませんでした
+POPUP_OK	SPACE：OK
+
+# チャット（仕様 §8.1）
+CHAT_URL	http://www.v-town.or.jp/3cho/cafe.cgi
+CHAT_ROOM	◆３丁目・夜ふかし喫茶◆　～夜ふかしさんの溜まり場～
+CHAT_SAY_LABEL	発言：
+CHAT_BTN_SAY	発言
+CHAT_BTN_RELOAD	リロード
+CHAT_BTN_LEAVE	退室
+CHAT_BTN_AUTO	自動
+CHAT_MEMBERS	入室者：
+CHAT_ARROW	＞
+CHAT_STAR	＊
+CHAT_ENTER	さんが入室しました
+CHAT_LEAVE	さんが退室しました
+CHAT_NOTHING	（いまは、言うことが思いつかない）
+CHAT_CHOOSE	何と発言しますか？
+CHAT_CANCEL	やめる
+CHAT_LATE	そろそろ寝ないと…
+CHAT_EXTEND	もう少しだけ（３０分）
+CHAT_HANGUP	切断する
+CHAT_HELP	←→か1～4：ボタン　SPACE：押す　↑↓：ログ　ESC：戻る

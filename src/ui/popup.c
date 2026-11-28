@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: MIT */
+/* popup.c — 選択の箱と、切断から保存までの流れ。箱の下になる本文（4〜11 行）は裏（ページ 1 の y 100〜）へ
+ * 写しておき、閉じたら戻す（描き直すより速い）。ページ 1 の 66〜81 は行の差し込みの下書きに使うので避ける */
+#include "popup.h"
+#include "screen.h"
+#include "common.h"
+#include "savedisk.h"
+#include "../far.h"
+#include "../ram.h"
+#include "../config.h"
+#include "../data/screens.h"
+#include "../data/text_ids.h"
+#include "../data/pcm_data.h"
+#include "../sys/vdp.h"
+#include "../sys/text.h"
+#include "../sys/input.h"
+#include "../sys/psg.h"
+#include "../sys/pcm.h"
+#include "../sys/disk.h"
+#include "../sys/bgmdrv.h"
+
+#define AREA_Y   ROW_Y(4)
+#define AREA_H   (ROW_H * 8)
+#define BACKUP_Y (VDP_PAGE1 + 100)
+#define BOX_X    48
+#define BOX_W    416
+
+static void item(u8 i, u8 sel)
+{
+    u8 y = ROW_Y(6 + i);
+    vdp_fill(BOX_X + 8, y, BOX_W - 16, ROW_H, sel ? COL_NAVY : COL_WHITE);
+    txt_num(8, y, (u32)(i + 1), sel ? COL_YELLOW : COL_GRAY, sel ? COL_NAVY : COL_WHITE);
+    txt_id(10, y, g_popup[i + 1], sel ? COL_WHITE : COL_BLACK, sel ? COL_NAVY : COL_WHITE);
+}
+
+static void draw(u8 n)
+{
+    u8 i, rows = (u8)(n ? n + 2 : 3);
+    vdp_fill(BOX_X - 4, ROW_Y(4) + 4, BOX_W + 8, ROW_H * rows + 8, COL_GRAY);
+    vdp_fill(BOX_X, ROW_Y(4) + 8, BOX_W, ROW_H * rows, COL_WHITE);
+    txt_id(8, ROW_Y(4) + 10, g_popup[0], COL_BLUE, COL_WHITE);
+    for (i = 0; i < n; i++) item(i, (u8)(i == 0));
+    if (!n) txt_id(40, ROW_Y(6) + 4, T_POPUP_OK, COL_GRAY, COL_WHITE);
+}
+
+static void frame(void)
+{
+    vdp_wait_vsync();
+    input_update();
+    psg_tick();
+    g_ui_state = UIS_WAITKEY;
+}
+
+FAR(u8, popup_run, (u8 n))
+{
+    u8 sel = 0, p, d;
+    vdp_copy(AREA_Y, BACKUP_Y, AREA_H);
+    draw(n);
+    for (;;) {
+        frame();
+        p = input_pressed();
+        d = input_digit();
+        if (n && (p & (BTN_UP | BTN_DOWN))) {
+            item(sel, 0);
+            sel = (u8)((sel + (p & BTN_UP ? n - 1 : 1)) % n);
+            item(sel, 1);
+            psg_beep(0x100, 2);
+        }
+        if (n && d >= 1 && d <= n) { sel = (u8)(d - 1); break; }
+        if (p & BTN_OK) break;
+        if (p & BTN_CANCEL) { sel = 0xFF; break; }
+    }
+    psg_beep(0x80, 3);
+    vdp_copy(BACKUP_Y, AREA_Y, AREA_H);
+    g_ui_state = UIS_BUSY;
+    return (u8)(sel == 0xFF ? 0 : sel + 1);
+}
+
+FAR(void, popup_msg, (u16 id))
+{
+    g_popup[0] = id;
+    popup_run(0);
+}
+
+static u8 ask_yes_no(u16 id)
+{
+    g_popup[0] = id;
+    g_popup[1] = T_YES;
+    g_popup[2] = T_NO;
+    return (u8)(popup_run(2) == 1);
+}
+
+/* 保存。セーブのファイルが無いディスクには、聞いてから作る（前作 DECISIONS #83） */
+static void save_now(void)
+{
+    u8 e;
+    ui_status(T_DISC_SAVING);
+    e = savedisk_save(0);
+    if (e == DISK_NEWFILE && ask_yes_no(T_DISC_NEWFILE)) e = savedisk_save(1);
+    if (e == DISK_NOFDD || e == DISK_NODISK) popup_msg(T_DISC_NODISK);
+    else if (e != DISK_OK && e != DISK_NEWFILE) popup_msg(T_DISC_FAIL);
+}
+
+/* 切断の時に保存するのは「次の夜の始め」。夜の途中では保存しない（仕様 §10） */
+FAR(void, disconnect_run, (u8 ask))
+{
+    if (ask && !ask_yes_no(T_DISC_ASK)) return;
+    bgm_play(0);
+    g_chat_auto = 0;
+    pcm_play(PCM_HANGUP);
+    g_save.night++;
+    g_save.clock = NIGHT_START_MIN;
+    g_save.extended = 0;
+    save_now();
+    screen_change(&scr_night);
+}

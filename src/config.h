@@ -51,7 +51,9 @@
 
 /* 時間（仕様 §3。全部仮） */
 #define NIGHT_START_MIN     (23 * 60)   /* 各夜は 23:00 に始まる */
-#define NIGHT_END_MIN       (26 * 60)   /* 既定の切断時刻 */
+#define RELOAD_MIN          2           /* リロード 1 回で進む分 */
+#define EXTEND_MIN          30          /* 「延長」で延びる分（1 夜 1 回） */
+#define AUTO_RELOAD_FRAMES  300         /* 自動リロードの間隔（5 秒） */
 #define STORY_YEAR          1998
 
 /* セーブ（仕様 §10） */
@@ -62,5 +64,8 @@
 #define NPC_MAX             8
 #define REQ_PENDING_MAX     8
 #define MEMO_MAX            48
-#define STREAM_MAX          48          /* 既読位置を持つストリームの数（仮。Phase 1 で確定） */
+#define STREAM_MAX          48          /* 既読位置を持つストリームの数（仮。メール・掲示板・ページは Phase 2） */
+#define NIGHT_MAX           12          /* 夜の数（仮。仕様 §3） */
+#define NIGHT_FIRED_BYTES   16          /* 1 夜の出来事は 128 個まで（実行したかのビット） */
+#define CHOICE_MAX          16          /* 1 夜の選択肢は 16 個まで（選んだ番号を 4 ビットずつ） */
 #endif

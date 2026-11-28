@@ -122,17 +122,104 @@ proc do_reset {} {
 
 proc phase2 {} {
     ok {[debug read memory $::A_STAT] == 0 && [save_count] == $::cnt_saved} "リセット後に読み直せた（status [debug read memory $::A_STAT], save_count [save_count]）"
-    step 1.0 key 8 0x01                                   ;# はじめから → ダイヤラ
-    step 1.0 shot dialer
-    step 0.1 key 8 0x01                                   ;# 接続
-    step 11  dial_start "接続音（飛ばさない）"
-    step 0.5 eval {ok {[info exists ::dial_t] && $::dial_t > 8.5 && $::dial_t < 10.5} "接続音を最後まで（約 9 秒）" ; shot dialer_done}
-    step 1.0 key 8 0x01                                   ;# 接続後: タイトルへ
-    step 1.0 key 8 0x01                                   ;# はじめから
+    step 1.5 key 8 0x01                                   ;# はじめから → ハンドル入力
+    step 1.0 key 8 0x20                                   ;# 「決定」から上の字へ
+    step 0.5 key 8 0x01                                   ;# 1 字入れる
+    step 0.5 key 8 0x40                                   ;# 「決定」へ
+    step 0.5 eval {shot name ; key 8 0x01}                ;# 決定 → 第 1 夜の扉
+    step 1.5 eval {shot night1 ; key 8 0x01}              ;# ダイヤラへ
+    step 1.5 shot dialer
     step 0.1 eval {unset -nocomplain ::dial_t ; key 8 0x01}
     step 3.0 dial_start "接続音（3 秒で SPACE）"
     step 1.5 key 8 0x01
     step 0.5 eval {ok {[info exists ::dial_t] && $::dial_t > 2.5 && $::dial_t < 4} "SPACE で接続音を飛ばせる" ; shot dialer_skip}
+    step 1.5 key 8 0x01                                   ;# デスクトップへ
+    step 0.5 eval {shot desktop ; set ::cnt0 [save_count] ; digit 1}   ;# 1: チャット
+    step 3.0 shot chat_enter
+    step 0.1 night1_start
+    run_steps
+}
+
+# 第 1 夜を最後まで: 発言の候補があれば 1 番を選び、無ければリロード。「そろそろ寝ないと…」では切断（2 番）
+proc rd_save {key} { debug read memory [expr {$::A_SAVE + $::O($key)}] }
+proc night1_start {} {
+    set ::says 0 ; set ::reloads 0 ; set ::waits 0 ; set ::polls 0
+    set ::t1 [machine_info time]
+    set throttle off
+    night1_loop
+}
+proc night1_loop {} {
+    incr ::polls
+    if {[rd_save night] == 2} { set throttle on ; after time 2.0 night1_done ; return }
+    if {$::polls > 4000} { set throttle on ; say "NG   第 1 夜が終わらない（clock [rd16 [expr {$::A_SAVE + $::O(clock)}]]）" ; incr ::fail ; shot night1_stuck ; finish ; return }
+    set st [debug read memory $::A_UIS]
+    set clock [rd16 [expr {$::A_SAVE + $::O(clock)}]]
+    set vend [rd16 [expr {[sym _g_vm] + $::O(vm_end)}]]
+    if {$st == 1} {
+        set ::waits 0
+        if {[debug read memory [sym _g_chat_can_say]]} { digit 1 ; incr ::says } else { digit 2 ; incr ::reloads }
+        if {$::reloads == 20} { set throttle on ; after time 0.5 {shot night1_mid ; set throttle off} }
+    } elseif {$st == 2} {
+        incr ::waits
+        if {$::waits == 2} { digit [expr {$clock >= $vend ? 2 : 1}] }
+        if {$::waits > 6} { key 8 0x01 ; set ::waits 0 }
+    }
+    after time 0.3 night1_loop
+}
+proc night1_done {} {
+    set clues 0
+    for {set i 0} {$i < 16} {incr i} {
+        set b [debug read memory [expr {$::A_SAVE + $::O(clues) + $i}]]
+        for {set k 0} {$k < 8} {incr k} { if {$b & (1 << $k)} { incr clues } }
+    }
+    say [format "     第 1 夜: リロード %d 回・発言 %d 回・エミュレータで %.0f 秒" $::reloads $::says [expr {[machine_info time] - $::t1}]]
+    set chosen 0
+    for {set i 0} {$i < 8} {incr i} {
+        set b [debug read memory [expr {$::A_SAVE + $::O(chosen) + $i}]]
+        if {$b & 15} { incr chosen }
+        if {$b >> 4} { incr chosen }
+    }
+    ok {$chosen == 6} "第 1 夜の発言の候補 6 回すべてに答えた（$chosen）"
+    ok {$clues == 7} "第 1 夜の手がかり 7 つ（$clues）"
+    ok {[save_count] == $::cnt0 + 1} "切断で保存して第 2 夜へ（save_count [save_count]）"
+    wait_screen _scr_night night1_after
+}
+# 画面が name に切り替わるまで待ってから then を呼ぶ
+proc wait_screen {name then {n 100}} {
+    if {[rd16 [sym _g_screen_cur]] == [sym $name] && [debug read memory $::A_UIS] == 1} { after time 0.5 $then ; return }
+    if {$n <= 0} { say "NG   画面 $name にならない" ; incr ::fail ; finish ; return }
+    after time 0.2 [list wait_screen $name $then [expr {$n - 1}]]
+}
+proc night1_after {} {
+    shot night2
+    key 8 0x01
+    wait_screen _scr_dialer night2_dial
+}
+proc night2_dial {} {
+    unset -nocomplain ::dial_t
+    key 8 0x01
+    dial_start "接続音（第 2 夜, 飛ばさない）"
+    step 11  eval {}                                      ;# 鳴り終わるのを待つ
+    step 0.5 eval {ok {[info exists ::dial_t] && $::dial_t > 8.5 && $::dial_t < 10.5} "接続音を最後まで（約 9 秒）" ; shot dialer_done}
+    step 1.5 key 8 0x01                                   ;# デスクトップ
+    step 1.5 digit 1                                      ;# チャット
+    step 4.0 shot night2_chat
+    step 1.0 do_reset2
+    run_steps
+}
+
+# リセットして「つづきから」で第 2 夜の扉に入れるか（仕様 Phase 1 の受け入れ）
+proc do_reset2 {} {
+    debug write memory $::A_MAGIC 0
+    debug write memory [expr {$::A_MAGIC+1}] 0
+    reset
+    after time 1.0 [list wait_ready phase3 80]
+}
+proc phase3 {} {
+    ok {[debug read memory $::A_STAT] == 0 && [rd_save night] == 2} "リセット後、セーブは第 2 夜の始め（night [rd_save night]）"
+    step 1.0 shot title_cont
+    step 1.5 key 8 0x01                                   ;# つづきから（読めていればカーソルはここ）
+    step 0.5 eval {ok {[debug read memory [sym _g_vm]] == 2} "つづきから第 2 夜へ" ; shot night2_cont}
     step 0.5 finish
     run_steps
 }
@@ -151,4 +238,4 @@ if {[info exists ::env(NODISK)]} {
 } else {
     after time 1.0 [list wait_ready phase1 80]
 }
-after time 150 {say "NG   全体の時間切れ" ; incr ::fail ; finish}
+after time 600 {say "NG   全体の時間切れ" ; incr ::fail ; finish}

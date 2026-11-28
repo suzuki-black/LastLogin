@@ -9,6 +9,7 @@
 #include "../ram.h"
 #include "../config.h"
 #include "../data/rompages.h"
+#include "../data/scn_ids.h"
 
 void kanji_read(u16 index);
 
@@ -53,14 +54,17 @@ static u8 is_lead(u8 c)
     return (u8)((c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFC));
 }
 
-u8 txt_draw(u8 cx, u8 y, const char *s, u8 fg, u8 bg)
+/* 01h はプレイヤーのハンドル（シナリオの {あなた}） */
+static u8 put(u8 cx, const char *s, u8 lim)
 {
-    u8 lim = g_txt_maxcol ? g_txt_maxcol : TEXT_COLS;   /* 枠の中で止める（0 = 画面の右端） */
-    set_colors(fg, bg);
-    g_gy = y;
     while (*s && cx < lim) {
         u8 c = (u8)*s;
         g_gx = (u8)(cx << 2);
+        if (c == 1) {
+            s++;
+            cx = put(cx, g_save.handle, lim);
+            continue;
+        }
         if (is_lead(c) && s[1]) {
             if (cx + 1 >= lim) break;
             s++;
@@ -77,6 +81,13 @@ u8 txt_draw(u8 cx, u8 y, const char *s, u8 fg, u8 bg)
     return cx;
 }
 
+u8 txt_draw(u8 cx, u8 y, const char *s, u8 fg, u8 bg)
+{
+    set_colors(fg, bg);
+    g_gy = y;
+    return put(cx, s, g_txt_maxcol ? g_txt_maxcol : TEXT_COLS);   /* 枠の中で止める（0 = 画面の右端） */
+}
+
 u8 txt_width(const char *s)
 {
     u8 w = 0;
@@ -88,17 +99,22 @@ u8 txt_width(const char *s)
     return w;
 }
 
-/* 目次: u16 件数, {u8 ページ, u16 位置} × 件数（TEXT0 ページの中身の先頭） */
+/* 目次: u16 件数, {u8 ページ, u16 位置} × 件数（その文字列の集まりの最初のページの中身の先頭）。
+ * id の最上位ビットが立っていればシナリオの文字列（画面の文言のページの後ろ, tools/build_scn.py） */
 const char *txt_ptr(u16 id)
 {
     const u8 *dir;
-    u8 page;
+    u8 base = PAGE_TEXT0, page;
     u16 off;
-    bank_dataB(PAGE_TEXT0);
+    if (id & 0x8000) {
+        base += SCN_TEXT_PAGE;
+        id &= 0x7FFF;
+    }
+    bank_dataB(base);
     dir = (const u8 *)(WIN_DATAB + PAGE_HDR_SIZE + 2 + id * 3);
     page = dir[0];
     off = (u16)(dir[1] | (dir[2] << 8));
-    bank_dataB((u8)(PAGE_TEXT0 + page));
+    bank_dataB((u8)(base + page));
     return (const char *)(WIN_DATAB + PAGE_HDR_SIZE + off);
 }
 

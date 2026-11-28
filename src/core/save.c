@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include "save.h"
 #include "../far.h"
+#include "../data/scn_ids.h"
 
 /* 版ごとの大きさ（添字 = 版 - 1）。次の版で欄を足したら、その最初の欄の offsetof をここに置く */
 static const u16 save_size[] = {
@@ -56,13 +57,15 @@ u8 save_valid(const SaveData *s)
                 s->handle[HANDLE_MAX] == 0);
 }
 
-void save_new(SaveData *s)
+FAR(void, save_new, (SaveData *s))
 {
     u8 *p = (u8 *)s;
     u16 i;
     for (i = 0; i < sizeof(SaveData); i++) p[i] = 0;
     s->magic = SAVE_MAGIC;
     s->version = SAVE_VERSION;
+    static const u8 trust0[NPC_COUNT] = { NPC_TRUST0 };
     s->clock = NIGHT_START_MIN;
     s->rng = 0x19981123UL;
+    for (i = 0; i < NPC_COUNT; i++) s->trust[i] = trust0[i];
 }

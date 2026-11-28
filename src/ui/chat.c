@@ -1,0 +1,130 @@
+/* SPDX-License-Identifier: MIT */
+/* chat.c — チャット画面の操作（仕様 §8.1）。リロードを押すと時計が進み、その間の発言がまとめて現れる。
+ * リロードは当時の CGI チャットと同じくページ全体の読み直しで、ログの欄がいったん消え、新しい発言を含めて
+ * 上から描き直される（DECISIONS #22）。発言は候補から選び、1 字ずつ打たれて送られる（送ると同時に読み直す）。
+ * 黙ってリロードし続けてもよい。
+ * 切断の時刻を過ぎると「そろそろ寝ないと…」。延長は 1 夜に 1 回（仕様 §3） */
+#include "screen.h"
+#include "common.h"
+#include "chat.h"
+#include "popup.h"
+#include "../far.h"
+#include "../ram.h"
+#include "../config.h"
+#include "../data/screens.h"
+#include "../data/text_ids.h"
+#include "../core/scn_vm.h"
+#include "../sys/vdp.h"
+#include "../sys/input.h"
+#include "../sys/psg.h"
+#include "../sys/pcm.h"
+#include "../sys/bgmdrv.h"
+
+#define SAY_MIN 1              /* 発言を打つのにかかる分 */
+
+static void refresh_can_say(void)
+{
+    u8 c = (u8)(vm_choice_n() != 0);
+    if (c != g_chat_can_say) { g_chat_can_say = c; chat_draw_buttons(); }
+}
+
+static void apply_requests(void)
+{
+    if (g_vm.req_bgm != 0xFF) { g_vm.bgm = g_vm.req_bgm; bgm_play(g_vm.bgm); g_vm.req_bgm = 0xFF; }
+    if (g_vm.req_pcm != 0xFF) { pcm_play(g_vm.req_pcm); g_vm.req_pcm = 0xFF; }
+}
+
+static void late_prompt(void);
+
+/* 時計を min 分進めて読み直す */
+static void reload(u8 min)
+{
+    u8 members = g_vm.members;
+    g_ui_state = UIS_BUSY;
+    g_save.clock += min;
+    vm_reload();
+    g_view_off = 0;
+    g_vm.log_new = 0;
+    chat_blank_log();
+    chat_draw_log();
+    if (members != g_vm.members) chat_draw_members();
+    apply_requests();
+    refresh_can_say();
+    ui_netstatus();
+    g_chat_frames = 0;
+    if (g_save.clock >= g_vm.end) late_prompt();
+}
+
+static void late_prompt(void)
+{
+    u8 n = 1;
+    g_popup[0] = T_CHAT_LATE;
+    if (!g_save.extended) { g_popup[1] = T_CHAT_EXTEND; n = 2; }
+    g_popup[n] = T_CHAT_HANGUP;
+    if (popup_run(n) == 1 && n == 2) {
+        g_save.extended = 1;
+        g_vm.end += EXTEND_MIN;
+        ui_netstatus();
+        return;
+    }
+    disconnect_run(0);
+}
+
+static void say(void)
+{
+    u8 n = vm_choice_n(), k;
+    if (!n) { g_popup[0] = T_CHAT_NOTHING; popup_run(0); return; }
+    g_popup[0] = T_CHAT_CHOOSE;
+    for (k = 1; k <= n; k++) g_popup[k] = vm_choice_text(k);
+    g_popup[n + 1] = T_CHAT_CANCEL;
+    k = popup_run((u8)(n + 1));
+    if (!k || k > n) return;
+    vm_choose(k);
+    g_chat_can_say = 0;
+    chat_draw_buttons();
+    chat_type(g_popup[k]);
+    chat_draw_field();
+    reload(SAY_MIN);
+}
+
+static void press(u8 b)
+{
+    psg_beep(0x80, 3);
+    if (b == BTN_SAY) say();
+    else if (b == BTN_RELOAD) reload(RELOAD_MIN);
+    else if (b == BTN_LEAVE) screen_change(&scr_desk);
+    else { g_chat_auto ^= 1; g_chat_frames = 0; chat_draw_buttons(); ui_netstatus(); }
+}
+
+/* 入った時: いまの時刻のページを読む（時計は進めない。描く前なので差し込みの演出はしない） */
+FAR(void, chat_init, (void))
+{
+    g_cursor = BTN_RELOAD;
+    g_view_off = 0;
+    bgm_play(g_vm.bgm);
+    vm_reload();
+    apply_requests();
+}
+
+FAR(void, chat_update, (void))
+{
+    u8 p = input_pressed(), d = input_digit(), old = g_cursor;
+    if (p & BTN_LEFT)  g_cursor = (u8)((g_cursor + 3) & 3);
+    if (p & BTN_RIGHT) g_cursor = (u8)((g_cursor + 1) & 3);
+    if (old != g_cursor) chat_draw_buttons();
+    if ((p & BTN_DOWN) && g_view_off + LOG_ROWS < g_vm.log_n) { g_view_off++; chat_scroll(1); }
+    if ((p & BTN_UP) && g_view_off) { g_view_off--; chat_scroll(0); }
+    if (d >= 1 && d <= 4) { g_cursor = (u8)(d - 1); chat_draw_buttons(); press(g_cursor); return; }
+    if (p & BTN_OK) { press(g_cursor); return; }
+    if (p & BTN_CANCEL) { screen_change(&scr_desk); return; }
+    if (g_chat_auto && ++g_chat_frames >= AUTO_RELOAD_FRAMES) reload(RELOAD_MIN);
+}
+
+FAR(void, chat_draw, (void))
+{
+    g_vm.log_new = 0;
+    g_chat_can_say = (u8)(vm_choice_n() != 0);
+    chat_draw_all();
+}
+
+SCREEN(scr_chat, chat_init, chat_update, chat_draw, 0)

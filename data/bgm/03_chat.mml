@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+# 雑談（明）: 部屋がにぎやかなときの曲。6 音 + リズム（書き下ろし）
+# 8 小節のループ。F Dm Gm C | F Am Bb C。1 小節 = 128 フレーム
+A: T8 @u1 @0 v2 q1 L o5 l8 c4 a8 g8 f4 c4  d4 f8 a8 >c4< a4  b-4 a8 g8 d4 f8 g8  e2 r4 c4
+A:   c4 a8 g8 f4 a4  e4 g8 a8 >c4< b-8 a8  g4 b-8 >d8 c4< b-4  a2. r4
+U1: 21 21 1A 05 F3 F2 24 15    # 明るめのエレピ（自作）
+B: T8 @1 v10 s1 L o4 l2 a >c< f a  d g e g  a >c< e a  d f e g
+C: T8 @1 v11 s1 L o4 l1 f f d c  f e d e
+D: T8 @14 v3 q2 L o2 l8 f4 f8 >c4< f8 >c4<  d4 d8 a4 d8 a4  g4 g8 >d4< g8 >d4<  c4 c8 g4 c8 >c4<
+D:   f4 f8 >c4< f8 >c4<  a4 a8 >e4< a8 >e4<  b-4 b-8 >f4< b-8 >f4<  c4 c8 g4 c8 >c4<
+E: T8 @12 v9 L o5 l4 r a r a  r f r f  r d r g  r e r e  r a r a  r e r e  r f r f  r g r e
+F: T8 @4 v10 L o6 r1 r1 r1 r2 c8 d8 e8 g8  r1 r1 r1 f2 e2
+R: T8 v3,4,5,5,6 L [b8 h8 sh8 h8 b8 b8 sh8 h8]7 b8 h8 sh8 h8 s16 s16 t16 t16 sc8 h8

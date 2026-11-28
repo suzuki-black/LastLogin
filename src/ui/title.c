@@ -4,6 +4,7 @@
 #include "screen.h"
 #include "common.h"
 #include "savedisk.h"
+#include "../core/save.h"
 #include "../far.h"
 #include "../ram.h"
 #include "../config.h"
@@ -56,7 +57,15 @@ FAR(void, title_update, (void))
     if (p & BTN_OK) {
         if (g_cursor == 1 && !can_continue()) { psg_beep(0x300, 3); return; }
         psg_beep(0x80, 4);
-        screen_change(&scr_dialer);
+        if (g_cursor == 0) {
+            /* 保存の回数は引き継ぐ。0 に戻すと、ディスクに残っている前のセーブと回数が並び、
+             * 読むときに古い方を選んでしまう（ui/savedisk.c の load_best は回数の新しい方を採る） */
+            u16 count = g_save.save_count;
+            save_new(&g_save);
+            g_save.save_count = count;
+            screen_change(&scr_name);
+        }
+        else screen_change(&scr_night);
     }
     if (p & BTN_CANCEL) screen_change(&scr_diag);
 }

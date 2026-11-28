@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* text.h — Shift-JIS 文字列の描画（全角は漢字ROM の 16x16、半角は BIOS 字形を縦 2 倍の 8x16）
  * 座標: cx は 8 ドット単位の桁（0..63）、y はドット（0..211）。戻り値は次の桁。
- * 描く先のページは g_gpage（0 = 表, 1 = 裏）。 */
+ * 描く先のページは g_gpage（0 = 表, 1 = 裏）。文字列の中の 01h はプレイヤーのハンドルに置き換えて描く。 */
 #ifndef TEXT_H
 #define TEXT_H
 #include "../types.h"
