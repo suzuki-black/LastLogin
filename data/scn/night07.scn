@@ -1,0 +1,226 @@
+# SPDX-License-Identifier: MIT
+# 第 7 夜: 偽ログインの騒ぎ。ムギが「今日からホスト表示を入れます」。その後の入室の行にはリモートホストが出る。
+# まろん（シオンの妹）が新しいハンドルで入り、シオンのことを質問攻めにする。ホストがシオンと同じ（同じ家の回線）。
+# ハルは早めに落ち、ホスト表示が入ったときには部屋にいない（第 8 夜、自分の回線から「シオン」で入ってしまう伏線）。
+# 「合理的な依頼が正解とは限らない」: 管理者ログを全員の前で頼むと断られ、ハルが警戒する（requests.csv）。メールなら次の夜に返事。
+# ここに置く手がかり:
+#   C_FAKE1_HOST_SAME  ムギ「4 日のシオンちゃんは、記録ではいつもと同じところから入っていた」
+#   C_NATSUME_HOTEL    ナツメ「出張のホテル、空いてたのが女性専用のフロアだけ」
+#   C_MARON_HOST_SAME  ナツメ「まろんのホスト、掲示板のシオンの書き込みと番号まで同じ」
+
+@night 7 +3d
+@end 26:00
+@dial normal
+@bgm CHAT
+
+@at 23:00
+here MUGI
+here YUKI
+sys {あなた}さんが入室しました
+chat MUGI いらっしゃい～ (^o^)
+chat YUKI こんばんは…
+
+@at 23:02
+chat MUGI 4 日のシオンちゃんのこと、掲示板でもいろいろ言われててね…
+chat YUKI KEN-1くんが「偽物じゃないっすか！！」って書いてて…
+chat MUGI 本人だったら、傷つくわよね…
+
+@at 23:04
+enter HARU
+chat HARU こんばんは。週の始めは、疲れますね。
+chat HARU 掲示板、読みました。本人を偽物扱いするのは、どうかと思います。
+chat HARU 憶測で人を疑うのは、よくないと思います。 @hint(HARU, JUSTICE)
+
+@at 23:07
+choice until 23:11
+  > でも、話し方が違いすぎました -> trust(HARU,-1) set F_N7_DOUBT
+      chat HARU 疲れていたんですよ。僕は、本人だったと思います。
+      chat YUKI ……
+  > 偽物だったら、なおさら怖いです -> trust(YUKI,+1) set F_N7_SCARED
+      chat YUKI うん…誰かがシオンちゃんのふりしてるなんて…(;_;) @hint(YUKI, PANIC)
+  > 本人だと信じたいです -> trust(HARU,+1)
+      chat HARU ええ。そうですね。
+  - ->
+
+@at 23:10
+enter KEIBU
+chat KEIBU こんばんは～。本日も無事、勤務終了であります（爆）
+chat KEIBU 本官の調べでは、あれは本人ですな。パスワードを知っているのは本人だけですから（爆）
+chat MUGI それがね…パスワードさえあれば、誰でもシオンちゃんとして入れちゃうのよ、この部屋
+
+@at 23:13
+chat HARU 僕は今日は早めに失礼します。明日、朝が早いので。
+chat HARU 皆さん、あまり騒ぎすぎないように。
+leave HARU
+
+@at 23:15
+chat MUGI 管理人として、考えたんだけどね
+chat MUGI 4 日のシオンちゃん、記録では、いつものシオンちゃんと同じところから入ってたの
+clue C_FAKE1_HOST_SAME
+chat MUGI だから本人だと思うんだけど…みんなが安心できるように
+
+@at 23:16
+chat MUGI 今日からホスト表示を入れます。ごめんね(^o^)
+host on
+set F_HOST_ON
+chat KEIBU ホスト表示、とは？
+chat MUGI 入ってきた人が、どのプロバイダから来たか、入室の行に出るの
+chat YUKI わ、わたしのも出ちゃうの…？(;_;) @hint(YUKI, PANIC)
+
+@at 23:18
+choice until 23:22
+  > 仕方ないと思います -> trust(MUGI,+1) set F_N7_HOST_OK
+      chat MUGI ありがとう。本当は、こういうのしたくなかったんだけどね(^o^) @hint(MUGI, JUSTICE)
+  > ちょっと、やりすぎじゃないですか？ -> trust(MUGI,-1) set F_N7_HOST_NG
+      chat MUGI そうよね…でも、部屋を守るためなの。ごめんね @hint(MUGI, JUSTICE)
+  > 「同じところ」って？ -> set F_N7_ASK_HOST
+      chat MUGI いつもシオンちゃんが入ってくるところと、同じ番号だったの。それ以上は言えないの @hint(MUGI, COOP)
+  - ->
+
+@at 23:22
+enter NATSUME
+chat NATSUME ばんわ。……ホスト出てる
+chat KEIBU おお、ナツメ君は osaka…大阪でしたか（爆）
+chat NATSUME 隠してない。isdn も前に言った
+chat MUGI ナツメさんの入室、相変わらず速いわね(^o^)
+
+# 第 4 夜の出張（駅の灰色の公衆電話から入っていた）の後日談
+@at 23:25
+chat KEIBU ナツメ君、この前の出張は、どうでしたかな（爆）
+chat NATSUME 寒かった。ホテルは静かだった
+chat NATSUME 空いてたのが、女性専用のフロアだけで
+clue C_NATSUME_HOTEL
+chat KEIBU ……ナツメ君、それはどういう…（爆）
+chat NATSUME 予約の手違い。以上
+chat MUGI 出た、「以上」(^o^)
+
+@at 23:28
+choice until 23:32
+  > 女性専用フロアに、男の人が？ -> trust(NATSUME,-1) set F_N7_ASK_HOTEL
+      chat NATSUME 手違いって言った
+      chat NATSUME ……俺がどうとか、関係ある？
+  > ナツメさん、出張おつかれさまでした -> trust(NATSUME,+1)
+      chat NATSUME どうも
+      chat NATSUME 次はテレカを多めに持ってく
+  - ->
+
+@at 23:35
+enter MARON
+chat MARON はじめまして！ まろんです！(>_<)
+chat MUGI いらっしゃい～ 新しい方ね(^o^)
+chat YUKI こ、こんばんは…
+
+@at 23:36
+chat MARON あの、ここに、シオンさんって人、来てますか？ @hint(MARON, CURIOSITY)
+chat YUKI シオンちゃんの、お知り合い…？
+chat MARON えっと、その、知り合いっていうか…(>_<)
+
+@at 23:37
+chat MARON シオンさんって、どんな人でしたか？ 何歳くらい？ どこに住んで… @hint(MARON, CURIOSITY)
+chat MUGI ちょ、ちょっと待って。質問は一つずつね(^o^)
+
+@at 23:38
+choice until 23:41
+  > シオンさんは、二十歳の女の子だよ -> set F_N7_TOLD_CLAIM
+      chat MARON え、女の人？ シオンさんが？
+      chat MARON あ、いえ、なんでもないです！(>_<) @hint(MARON, PANIC)
+  > どうして、そんなに知りたいの？ -> trust(MARON,-1) set F_N7_ASK_MARON
+      chat MARON そ、それは……ただ、気になって……(>_<) @hint(MARON, LIAR)
+  > ゆっくりでいいよ -> trust(MARON,+1)
+      chat MARON は、はい……ありがとうございます(>_<)
+  - ->
+
+@at 23:41 if !F_N7_TOLD_CLAIM
+chat YUKI シオンちゃんはね、二十歳の専門学校生で、お花の絵を描く子なの
+chat MARON え、女の人？ シオンさんが？ @hint(MARON, PANIC)
+chat MARON ……あ、そ、そうなんですね！(>_<)
+
+@at 23:42
+chat MARON じゃあ、最後に来たのはいつですか？ 誰と仲良かったですか？ 土曜日って… @hint(MARON, CURIOSITY)
+chat MUGI まろんちゃん、落ち着いて(^o^)
+
+@at 23:44
+chat NATSUME まろんのホスト。dial23.shiomi.shiominet
+chat NATSUME 掲示板のシオンの書き込みのホストと、同じ。番号まで @hint(NATSUME, REASON)
+clue C_MARON_HOST_SAME
+chat YUKI え…わたしも汐見だけど、dial05 だよ…同じ汐見でも、番号は違うのに…
+
+@at 23:45
+chat MARON ち、違います、わたしは私じゃなくて……(>_<) @hint(MARON, PANIC)
+chat KEIBU 落ち着きたまえ、まろん殿（爆）
+chat MARON 汐見の人は、みんな同じなんじゃないんですか！？
+chat NATSUME 同じプロバイダなら、同じ番号に当たることはある。偶然かもしれない
+
+@at 23:47
+choice until 23:51
+  > まろんさん、もしかしてシオンさんの… -> trust(MARON,-1) set F_N7_PRESS_MARON
+      chat MARON ご、ごめんなさい！ 今日は落ちます！(>_<) @hint(MARON, PANIC)
+      leave MARON
+      set F_N7_MARON_FLED
+  > 偶然かもしれないし、責めないで -> trust(MARON,+2) set F_N7_DEFEND_MARON
+      chat MARON ……ありがとうございます(>_<)
+      chat NATSUME 責めてない。事実を言っただけ
+  - ->
+
+@at 23:52 if !F_N7_MARON_FLED
+chat MARON あの…4 日に来たシオンさん、どんな感じでしたか？
+chat YUKI なんか…いつもと違ったの。「私」って言ってたり…
+chat MARON ……そうですか(>_<)
+chat MARON わたし、今日はこれで…また来ます！
+leave MARON
+
+@at 23:56
+chat MUGI まろんちゃん、何か知ってるみたいだったわね…
+chat KEIBU 本官の勘では、シオン殿のお知り合いですな（爆）
+chat NATSUME 勘じゃなくても分かる
+
+@at 24:00
+chat NATSUME 落ちる
+leave NATSUME
+chat YUKI わたしも寝るね…まろんちゃん、また来るかな…
+leave YUKI
+
+@at 24:04
+chat KEIBU 本官も、明日は朝から署で会議でありますので（爆）
+leave KEIBU
+
+@at 24:12
+enter KEN
+chat KEN ちわーっす！！ やっと親が寝た！！
+chat MUGI KEN-1くん、今日からホストが出るのよ
+chat KEN うお、オレのも出てる！！ chiba！！ 千葉バレたっす！！
+
+@at 24:14
+chat KEN 大学も千葉っす！！ たぶん！！
+chat MUGI たぶん？(^o^)
+chat KEN い、いや、千葉っす！！ 間違いないっす！！
+
+@at 24:16
+chat MUGI さっきね、まろんちゃんって新しい子が来てね。シオンちゃんのこと、いろいろ聞いていったの
+chat KEN マジっすか！！ 怪しいっす！！ オレ、問い詰めます！！ @hint(KEN, COURAGE)
+
+@at 24:18
+choice until 24:23
+  > KEN-1くん、問い詰めるのはだめ -> trust(KEN,+1) set F_N7_STOP_KEN
+      chat KEN う…わかったっす。紳士的にいくっす！！
+  > 管理者の記録、見られたらいいのに -> set F_N7_WISH_LOG
+      chat MUGI それは…ここでは言えないの。ごめんね @hint(MUGI, COOP)
+      chat KEN ムギさん、ケチっす！！
+      chat MUGI 決まりは決まり(^o^)
+  > KEN-1くん、千葉のどこの大学？ -> set F_N7_ASK_UNIV
+      chat KEN え！！ えーと、その、千葉の…大学っす！！ @hint(KEN, REASON)
+      chat MUGI 答えになってないわよ(^o^)
+  - ->
+
+@at 24:25
+chat MUGI 管理人の記録のことはね、人前で頼まれても、管理人としては断るしかないの @hint(MUGI, JUSTICE)
+chat KEN じゃあ、人前じゃなかったらいいんすか！！
+chat MUGI そういう意味じゃないの(^o^)
+
+@at 24:35
+chat KEN 寝るっす！！ まろんさんって人、今度オレも会いたいっす！！
+leave KEN
+
+@at 24:45
+chat MUGI 今日はありがとう、{あなた}さん。ホスト表示、みんな嫌じゃないといいんだけど(^o^)
+sys ムギさんは席を外しています

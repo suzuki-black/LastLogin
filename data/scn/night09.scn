@@ -1,0 +1,248 @@
+# SPDX-License-Identifier: MIT
+# 第 9 夜: まろんが妹だと明かす（プレイヤーがメモ帳から突きつけたとき。data/contra.csv が F_MARON_CONFESSED を立てる）。
+# 打ち明けていれば、まろんが兄の留守番電話（11/28 17:02、非通知、無言）と、8 月の「運営」からのメールの話をする。
+# 音の添付はまだ無いので、まろんの言葉で「後ろで何か鳴ってる…カンカンって。それと音楽みたいなのも」と書き、
+# ゆきうさぎが「夕方 5 時の防災無線のチャイム」と言い当てる（文字だけで推理が届くように。SCENARIO §7.3）。
+# ハルは「28 日は一日、東京の家にいた」と言う（第 2・4 夜の「土曜は用事」「一日つぶれた」、日記の「遠出」と食い違う）。
+# 突きつけはこの夜の前でもできる（手がかりがそろえば）。どの夜に打ち明けても、ここの行は F_MARON_CONFESSED で出し分ける。
+# ここに置く手がかり:
+#   C_SHION_IS_MALE / C_MARON_SISTER  まろん「シオンは兄です。34 歳の会社員の、男の人です」（打ち明けた後）
+#   C_ANSWER_TRAIN   まろん「後ろで何か鳴ってる…カンカンって」
+#   C_ANSWER_CHIME   ゆきうさぎ「それ、夕方 5 時のチャイムかも」
+#   C_FAKE_ADMIN_MAIL まろん「support@vt-center.ne.jp.example」、ナツメ「偽物。本物は v-town.or.jp.example」
+#   C_HARU_ALIBI     ハル「その日は一日、東京の家にいました」
+#   C_HARU_HOST      ハルの入室の行（第 8 夜と同じ）
+
+@night 9 +2d
+@end 26:00
+@dial normal
+@bgm CHAT
+
+@at 23:00
+host on
+here MUGI
+here YUKI
+sys {あなた}さんが入室しました
+chat MUGI いらっしゃい～ (^o^)
+chat YUKI こんばんは、{あなた}さん…
+
+@at 23:01
+chat YUKI 今日ね、仕事の帰りに、駅前の歩道橋の下を通ったの…がんばって… @hint(YUKI, COURAGE)
+chat YUKI 看板が立ってた。「28 日の午後 6 時ごろ、この歩道橋で転落事故がありました。見た人は警察へ」って…
+clue C_NEWS_BRIDGE
+chat YUKI 落ちた人、どうなったのかな…救急車なら、市民病院かな…
+set F_HOSPITAL_IDEA
+
+@at 23:04
+choice until 23:08
+  > 怖かったのに、よく見てくれたね -> trust(YUKI,+1)
+      chat YUKI 暗くなる前だったから、ちょっとだけがんばれた(*^_^*)
+  > その事故、シオンさんと関係あるのかな -> set F_N9_LINK
+      chat YUKI え…やめて…そんなこと…(;_;) @hint(YUKI, PANIC)
+      chat MUGI 28 日の夕方、汐見の駅前…待ち合わせには、ありそうな場所ね…
+  > 病院に聞けば、何か分かるかも -> set F_N9_HOSPITAL
+      chat YUKI 病院に聞くの？ わたしが？ …考えてみる…
+  - ->
+
+@at 23:07
+enter MARON
+
+@at 23:07 if !F_MARON_CONFESSED
+chat MARON こんばんは…(>_<)
+chat MARON あの…みんなに、話したいことがあって…
+chat MUGI ゆっくりでいいよ(^o^)
+chat MARON ……やっぱり、まだ…ごめんなさい(>_<) @hint(MARON, PANIC)
+
+@at 23:07 if F_MARON_CONFESSED
+chat MARON こんばんは。{あなた}さん、この前は、ありがとうございました
+chat MARON みんなにも、ちゃんと話します。わたし、シオンの妹です
+clue C_MARON_SISTER
+chat MARON 4 日にシオンとして入ったのは、わたしです。兄の部屋の PC から。ごめんなさい
+
+@at 23:09 if F_MARON_CONFESSED
+chat MARON シオンは、兄です。34 歳の会社員で、男の人です
+clue C_SHION_IS_MALE
+chat YUKI え…お兄さん…？ シオンちゃんが…？
+chat MARON 28 日の土曜日から、家に帰ってこないんです
+chat MUGI まろんちゃん、本名とかは書かないでね。ここ、みんなが見てるから(^o^)
+
+@at 23:12
+enter NATSUME
+chat NATSUME ばんわ
+
+@at 23:13 if !F_NATSUME_ADMIT
+chat MUGI ナツメさん、今日の夜食は？(^o^)
+chat NATSUME ブロック。チーズに戻した
+chat YUKI やっぱり…(*^_^*)
+
+@at 23:13 if F_NATSUME_ADMIT
+chat NATSUME ……この前のメールの件。別に隠してたわけじゃない
+chat NATSUME 男とは言ってない。俺は俺
+chat MUGI ナツメさんは、ナツメさんよ(^o^)
+
+@at 23:15
+enter KEIBU
+
+@at 23:15 if !F_KEIBU_CAUGHT
+chat KEIBU こんばんは～。本日も無事、勤務終了であります（爆）
+
+@at 23:15 if F_KEIBU_CAUGHT
+chat KEIBU こんばんは…本日も、警備のバイト、無事に終わりました
+chat KEIBU （爆）は、しばらくお休みであります
+chat NATSUME それも（爆）が要る文
+
+# 留守番電話（音の証拠。音の添付はまだ無いので、まろんの言葉で書く）
+@at 23:18 if F_MARON_CONFESSED
+chat MARON それと、兄の留守電に、知らない番号から無言のが 1 件だけ入ってました
+chat MARON 28 日の、夕方の 5 時 2 分です。非通知で、何も言わないで切れてて
+chat MARON でも、ん？ 後ろで何か鳴ってるんです…カンカンって。それと、音楽みたいなのも
+clue C_ANSWER_TRAIN
+
+@at 23:19 if F_MARON_CONFESSED
+chat YUKI それ、夕方 5 時のチャイムかも…汐見の防災無線、毎日 5 時に鳴るの
+clue C_ANSWER_CHIME
+chat YUKI カンカンは…駅の踏切…？ 汐見の駅、夕方はずっと鳴ってるの…
+chat NATSUME 28 日の 17:02。汐見の駅の近くから、誰かがシオンに電話してた @hint(NATSUME, REASON)
+
+@at 23:22 if F_MARON_CONFESSED
+chat MARON あと、兄のメールに、運営からの「アカウントの確認」ってメールがありました。8 月の
+chat MARON 兄、それにパスワードを書いて、返事してて…
+chat NATSUME 差出人のアドレスは
+chat MARON support@vt-center.ne.jp.example、です
+chat NATSUME 偽物。本物の運営は v-town.or.jp.example
+clue C_FAKE_ADMIN_MAIL
+
+@at 23:24 if F_MARON_CONFESSED
+chat NATSUME パスワードは、そこで盗まれた。ヘッダを見れば、どこから出したか分かるかもしれない @hint(NATSUME, CURIOSITY)
+chat MUGI 運営は、パスワードを聞いたりしないのに…
+chat KEIBU ……本官、何も言えないであります
+
+@at 23:26 if !F_MARON_CONFESSED
+chat MARON シオンさんの、本当のこと…知ってる人、いますか？(>_<)
+chat MUGI 本当のこと？
+chat MARON ……いえ。なんでもないです @hint(MARON, LIAR)
+
+@at 23:28 if F_MARON_CONFESSED
+choice until 23:33
+  > 話してくれて、ありがとう -> trust(MARON,+1)
+      chat MARON …わたしこそ。兄を女の人だと思ってた人たちに話すの、怖かったです
+  > お母さんは、警察に？ -> set F_N9_ASK_MOTHER
+      chat MARON 警察には、母が行きました。でも何も……
+      chat MARON 大人の男の人だから、事件じゃないと、すぐには探せないって…
+  > 病院も、当たってみたほうがいいかも -> set F_N9_HOSP_MARON
+      chat MARON 病院…はい。母と、聞いてみます
+      chat YUKI 汐見なら、市民病院かな…
+  - ->
+
+@at 23:28 if !F_MARON_CONFESSED
+choice until 23:33
+  > まろんさん、無理に話さなくていいよ -> trust(MARON,+1)
+      chat MARON ……ありがとうございます。いつか、ちゃんと(>_<)
+  > まろんさんは、シオンさんの家族なの？ -> trust(MARON,-1) set F_N9_PRESS
+      chat MARON ち、違います、わたしは……(>_<) @hint(MARON, PANIC)
+      chat MARON ……メールで、話します。ここじゃ、言えないです
+  - ->
+
+@at 23:36 if !F_KEIBU_CAUGHT
+chat KEIBU 事故の件は、本官が署の交通課に、もう一度聞いておきましょう（爆） @hint(KEIBU, LIAR)
+chat NATSUME 前も聞くって言ってた
+
+@at 23:40
+chat YUKI わたし…病院に電話、してみようかな… @hint(YUKI, COURAGE)
+chat YUKI でも、知らない人と電話で話すの、ほんとに苦手で…(;_;) @hint(YUKI, PANIC)
+
+@at 23:45
+chat NATSUME 落ちる
+leave NATSUME
+
+@at 23:50
+chat KEIBU 本官も、これにて失礼いたします
+leave KEIBU
+
+@at 23:55 if !F_MARON_CONFESSED
+chat MARON わたしも、落ちます…(>_<)
+leave MARON
+
+@at 23:55 if F_MARON_CONFESSED
+chat MARON わたし、落ちます。母に、今日のこと話します
+chat MUGI まろんちゃん、いつでも来てね。ここは、帰ってこられる場所だから(^o^)
+leave MARON
+
+@at 24:00
+enter HARU
+clue C_HARU_HOST
+chat HARU こんばんは。今日は冷えますね。
+
+@at 24:01 if F_HARU_ALERT || F_HARU_WARY
+chat HARU ……今日は、少しだけ。
+
+@at 24:02
+choice until 24:06
+  > ハルさん、28 日の夕方はどこに？ -> trust(HARU,-1) set F_N9_ASK_HARU_SAT set F_HARU_ALERT
+      chat HARU 28 日…ですか。その日は一日、東京の家にいました。
+      clue C_HARU_ALIBI
+      chat HARU ……どうして、僕に？
+  > ハルさん、こんばんは -> trust(HARU,+1)
+      chat HARU こんばんは、{あなた}さん。
+  - ->
+
+@at 24:06 if !F_N9_ASK_HARU_SAT
+chat MUGI ハルさん、28 日の土曜日は用事があるって言ってたわよね。どこか行ってたの？
+chat HARU いえ、結局その日は一日、東京の家にいました。
+clue C_HARU_ALIBI
+chat HARU 風邪気味で、出かけるのはやめたんです。
+
+@at 24:10
+chat YUKI わたし、寝るね…病院のこと、ちょっと考えてみる…
+leave YUKI
+
+@at 24:15 if !gone(KEN)
+enter KEN
+chat KEN ちわーっす！！ やっと親が寝た！！
+
+@at 24:16 if !gone(KEN) && F_KEN_ADMIT
+chat KEN ……{あなた}さん、この前はすんませんでした。オレ、ほんとは高校生っす
+chat MUGI KEN-1くんは KEN-1くんよ(^o^)
+chat MUGI でも、高校生なら、なおさら夜中に遠くへ行っちゃだめよ @hint(MUGI, JUSTICE)
+
+@at 24:18 if !gone(KEN)
+chat KEN ハルさん！！ 旅行中のシオンさん、偽物っすよね！！ オレ、犯人とっ捕まえてやりますよ！！ @hint(KEN, COURAGE)
+chat HARU KEN-1くん、憶測で人を疑うのは、よくないですよ。
+chat KEN ハルさんは、誰だと思うんすか！！
+chat HARU ……僕は、シオンさんは旅行中だと思っています。
+
+@at 24:20 if !gone(KEN)
+choice until 24:25
+  > KEN-1くん、落ち着いて -> trust(KEN,+1) set F_N9_CALM_KEN
+      chat KEN ……はいっす
+  > ハルさん、本当にそう思ってるんですか？ -> trust(HARU,-1) set F_HARU_ALERT set F_N9_PRESS_HARU
+      chat HARU ええ。何か、おかしいですか？
+      chat HARU {あなた}さんまで、そんなことを言うんですね。
+  - ->
+
+@at 24:20 if gone(KEN)
+chat MUGI KEN-1くん、今日も来ないわね…メールも返ってこないの…
+chat HARU ……そうですか。
+chat MUGI 「行ってくるっす」って書き込みのあと、それっきりなのよ
+
+@at 24:30 if F_HARU_ALERT
+chat HARU 今日は、これで。
+leave HARU
+set F_N9_HARU_LEFT
+
+@at 24:32 if !F_N9_HARU_LEFT
+chat HARU おやすみなさい。皆さん、あまり思いつめないでくださいね。
+leave HARU
+set F_N9_HARU_LEFT
+
+@at 24:40 if !gone(KEN)
+chat KEN 寝るっす！！ {あなた}さん、何かあったら、オレに言ってくださいっす！！
+leave KEN
+
+@at 24:50 if F_MARON_CONFESSED
+chat MUGI {あなた}さん、まろんちゃんのこと、ありがとう…
+chat MUGI シオンちゃん…ううん、まろんちゃんのお兄さん、早く見つかるといいね
+
+@at 24:52
+chat MUGI 今日はありがとう、{あなた}さん。またね(^o^)
+sys ムギさんは席を外しています

@@ -7,6 +7,7 @@
 #include "../far.h"
 
 #include "scn_ops.h"
+#include "request.h"
 
 u8 scn_cond(const u8 *p);       /* scn_cond.c（カーネル。文書の条件にも使う） */
 
@@ -63,31 +64,56 @@ static const u8 *choice_op(const u8 *b, const u8 *p, u16 now)
     return p + 3 + p[2] * 4 + 2;
 }
 
-static void ops(const u8 *b, u16 off, u16 time)
+static void enter(u8 who, u8 host, u16 time)
 {
-    const u8 *p = b + off;
+    if (vm_gone(who, g_vm.night, time)) return;
+    g_vm.members |= (u8)(1 << (who - 1));
+    g_save.met |= (u8)(1 << (who - 1));
+    if (host) log_add((u16)(host | (g_vm.host ? ENTER_HOST : 0)), who, LR_ENTER, time);
+}
+
+static void gone(u8 who, u16 time)
+{
+    g_save.gone_night[who - 1] = g_vm.night;
+    g_save.gone_min[who - 1] = time;
+    g_save.gone |= (u8)(1 << (who - 1));
+    g_vm.members &= (u8)~(1 << (who - 1));
+}
+
+static void say(u8 who, u16 text, u16 time)
+{
+    g_vm.skip = vm_gone(who, g_vm.night, time);       /* 消えた人は発言しない（続きの行も） */
+    g_vm.last_spk = who;
+    if (!g_vm.skip) log_add(text, who, LR_SAY, time);
+}
+
+static void ops_p(const u8 *b, const u8 *p, u16 time)
+{
     u8 op, a;
     while ((op = *p++) != OP_END) {
         switch (op) {
-        case OP_SAY:   a = *p++; g_vm.last_spk = a; log_add(rd16(p), a, LR_SAY, time); p += 2; break;
-        case OP_CONT:  log_add(rd16(p), g_vm.last_spk, LR_CONT, time); p += 2; break;
+        case OP_SAY:   say(p[0], rd16(p + 1), time); p += 3; break;
+        case OP_CONT:  if (!g_vm.skip) log_add(rd16(p), g_vm.last_spk, LR_CONT, time); p += 2; break;
         case OP_SYS:   log_add(rd16(p), SPK_SYS, LR_SYS, time); p += 2; break;
         case OP_SET:   bit_set(g_save.flags, *p++, 1); break;
         case OP_CLR:   bit_set(g_save.flags, *p++, 0); break;
         case OP_CLUE:  bit_set(g_save.clues, *p++, 1); break;
         case OP_TRUST: add_trust(p[0], (s8)p[1]); p += 2; break;
         case OP_COUNT: add_count(p[0], (s8)p[1]); p += 2; break;
-        case OP_ENTER:
+        case OP_PANIC: a = (u8)(g_save.shaken[p[0] - 1] + p[1]); g_save.shaken[p[0] - 1] = a > 9 ? 9 : a; p += 2; break;
+        case OP_ENTER: a = *p++; enter((u8)(a & 0x7F), (u8)(a & 0x80 ? 0 : a), time); break;
+        case OP_ENTERBY: enter(p[0], p[1], time); p += 2; break;
+        case OP_LEAVE:
             a = *p++;
-            g_vm.members |= (u8)(1 << ((a & 0x7F) - 1));
-            g_save.met |= (u8)(1 << ((a & 0x7F) - 1));
-            if (!(a & 0x80)) log_add(0, a, LR_ENTER, time);
+            if (vm_gone(a, g_vm.night, time)) break;
+            g_vm.members &= (u8)~(1 << (a - 1));
+            log_add(0, a, LR_LEAVE, time);
             break;
-        case OP_LEAVE: a = *p++; g_vm.members &= (u8)~(1 << (a - 1)); log_add(0, a, LR_LEAVE, time); break;
+        case OP_GONE:  gone(*p++, time); break;
         case OP_BGM:   g_vm.req_bgm = *p++; break;
         case OP_PCM:   g_vm.req_pcm = *p++; break;
         case OP_HOST:  g_vm.host = *p++; break;
-        case OP_CHOICE: p = choice_op(b, p, time); break;
+        case OP_CHOICE: if (!b) return; p = choice_op(b, p, time); break;
         case OP_OPEN:
             g_save.opened |= (u8)(1 << p[0]);
             if (p[0] == OPEN_WEB) g_save.sites |= (u8)(1 << (p[1] - 1));
@@ -97,6 +123,13 @@ static void ops(const u8 *b, u16 off, u16 time)
         }
     }
 }
+
+static void ops(const u8 *b, u16 off, u16 time) { ops_p(b, b + off, time); }
+
+void vm_exec(const u8 *p, u16 time) { ops_p(0, p, time); }
+
+/* 自分の依頼・突きつけの発言をチャットのログに足す（相手は npc。描くときに 03h が相手の名前になる） */
+FAR(void, vm_log_ask, (u16 text, u16 npc)) { log_add(text, (u8)npc, LR_ASK, g_save.clock); }
 
 /* 選択肢の命令: [op][until u16][n]{[本文 u16][返事 u16]}×n [黙っていたとき u16] */
 static void expire_choice(const u8 *b, u16 now)
@@ -133,8 +166,10 @@ FAR(void, vm_start, (u8 night))
 
 FAR(void, vm_reload, (void))
 {
-    const u8 *b = scn_night(g_vm.night);
+    const u8 *b;
     u16 now = g_save.clock;
+    req_tick();                                  /* 届く時刻になった依頼の報告（効果も） */
+    b = scn_night(g_vm.night);
     if (g_vm.say_text) {
         log_add(g_vm.say_text, SPK_PLAYER, LR_SAY, g_vm.say_time);
         g_vm.say_text = 0;

@@ -25,6 +25,7 @@ extern u8 g_glut_fg, g_glut_bg; /* 色の表（GLUT_ADDR）をいまどの色で
 extern u8 g_kraw[32];           /* 漢字ROM から読んだ 1 字 */
 extern const char *g_txt_rest;  /* txt_draw が描き終えた位置（折り返し用） */
 extern u8 g_txt_maxcol;         /* 文字をこの桁の手前で止める（0 = 画面の右端） */
+extern u8 g_txt_target;         /* 文字列の 03h（依頼の相手）に出す人物 */
 
 /* sys/: 入力・音・ディスク */
 extern u8 g_input_held, g_input_pressed;
@@ -42,7 +43,7 @@ extern u16 g_sfx_base;
 extern u16 g_bgm_ticks;               /* BGM を進めた回数（1/60 秒単位。テンポの確認用） */
 extern u16 g_bgm_clock, g_bgm_acc;    /* テンポの時計（システムタイマーの値と、たまった経過） */
 extern volatile u8 g_isr_safe;        /* 1 = 割り込みで BGM を進めてよい（ディスクと長い PCM の間は 0） */
-extern u8 g_timi_stub[17];            /* H.TIMI から飛ぶ RAM の入口（sys/bgmdrv.c） */
+extern u8 g_timi_stub[32];            /* H.TIMI から飛ぶ RAM の入口（sys/bgmdrv.c） */
 extern u8 g_pcm_page, g_pcm_rate, g_pcm_off;
 extern u16 g_pcm_ptr, g_pcm_len;
 
@@ -67,8 +68,8 @@ extern u8 g_chat_auto;        /* 自動リロード */
 extern u8 g_chat_can_say;     /* 答えを待っている選択肢がある（発言のボタンを光らせる） */
 extern u16 g_chat_frames;     /* 自動リロードまでの数え */
 extern u8 g_view_off;         /* チャットのログをどれだけ古い方へ送って読んでいるか */
-extern u8 g_dial_tried;
-extern u8 g_desk_last, g_desk_frames;   /* デスクトップのダブルクリック（1 回目に押したアイコンと、それからのフレーム） */       /* この夜、一度かけて話し中だった */
+extern u8 g_dial_tried;        /* この夜、一度かけて話し中だった */
+extern u8 g_desk_last, g_desk_frames;   /* デスクトップのダブルクリック（1 回目に押したアイコンと、それからのフレーム） */
 extern View g_view;
 extern Marquee g_mq[2];       /* 流れる文字（ui/anim.h） */
 extern u8 g_anim_frames, g_anim_phase;           /* 行を読む画面と一覧の画面（ui/view.h） */

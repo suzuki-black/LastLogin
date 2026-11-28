@@ -147,7 +147,7 @@ LOG_TITLE	過去ログ
 
 # メモ帳と人物メモ（仕様 §8.2）
 MEMO_TITLE	メモ帳
-MEMO_HELP	↑↓：選ぶ　SPACE：消す　ESC：デスクトップ
+MEMO_HELP	↑↓：選ぶ　SPACE：突きつける／消す　ESC：閉じる
 MEMO_DEL	このメモを消しますか？
 MEMO_SRC_CHAT	チャット
 MEMO_SRC_MAIL	メール
@@ -171,3 +171,22 @@ PV_LIE	嘘
 PV_ALONE	いない
 PV_YES	する
 PV_NO	しない
+
+# 依頼と突きつけ（仕様 §7.2, §8.2）
+CHAT_BTN_ASK	頼む
+ASK_WHO	誰に頼みますか？
+ASK_WHAT	何を頼みますか？
+ASK_NONE	（いま、その人に頼めることは思いつかない）
+ASK_NOBODY	（頼める人がいない）
+MAIL_NEW	1：新規作成（頼みごと）　↑↓：選ぶ　SPACE：開く　ESC：閉じる
+MAIL_SENT	送信しました
+MEMO_ACT	このメモをどうしますか？
+MEMO_ACT_CONTRA	突きつける（もう 1 件と組にして見せる）
+MEMO_ACT_DEL	消す
+MEMO_PICK2	組にするもう 1 件を選んで SPACE（ESC：やめる）
+CONTRA_WHO	誰に見せますか？
+CONTRA_VIA	どこで見せますか？
+CONTRA_CHAT	チャットで（みんなの前で）
+CONTRA_MAIL	メールで（その人にだけ）
+CONTRA_SAY	{相手}さん、これを見てください
+CONTRA_SENT	見せました。返事を待ちましょう

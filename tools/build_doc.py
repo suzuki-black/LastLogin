@@ -27,6 +27,7 @@ WDAY = "月火水木金土日"
 WDAY_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 NEVER = 255
+REPORT = 0xFE               # 見え始める夜がこの値なら、依頼の報告（src/core/doc.c）
 COL_BLACK, COL_BLUE, COL_GRAY = 0, 12, 3
 
 
@@ -110,7 +111,7 @@ def read_docs(folder):
 
 
 HEAD_WORDS = {
-    "mail": {"from", "from_name", "to", "date", "subject", "header", "if", "attach"},
+    "mail": {"from", "from_name", "to", "date", "report", "subject", "header", "if", "attach"},
     "post": {"who", "name", "date", "host", "if"},
     "page": {"title", "url", "bg", "bgm", "counter", "updated", "status", "if"},
 }
@@ -223,7 +224,12 @@ class DocBuilder:
     # ---- 種類ごとの見出し ----
     def head_mail(self, d):
         f = d.fields
-        dt, vis = self.cal.parse(f["date"][0], f["date"][1])
+        if "report" in f:                    # 依頼の報告: 届く日時は実行のときに決まる（夜 = REPORT、分 = 報告の番号）
+            dt, vis = None, (REPORT, 0)
+        else:
+            if "date" not in f:
+                die(f"{d.where}: メールには date か report を書く")
+            dt, vis = self.cal.parse(f["date"][0], f["date"][1])
         if "from" in f:
             who = self.npc(f["from"][0], f["from"][1])
             row = list(self.npcs.values())[who - 1]
@@ -231,11 +237,11 @@ class DocBuilder:
             host = row["host"]
         else:
             who, frm, host = 0, f.get("from_name", ("Virtual Town", ""))[0], ""
-        hdr = [f"From: {frm}", "To: {あなた}", f"Date: {self.cal.rfc(dt)}"]
+        hdr = [f"From: {frm}", "To: {あなた}"] + ([f"Date: {self.cal.rfc(dt)}"] if dt else [])
         if host:
             hdr.append(f"Received: from {host}")
         hdr += d.extra
-        return who, dt, vis, f.get("subject", ("（無題）", ""))[0], self.cal.ja(dt), frm, hdr
+        return who, dt, vis, f.get("subject", ("（無題）", ""))[0], self.cal.ja(dt) if dt else "", frm, hdr
 
     def build(self, docs):
         out = []
@@ -257,6 +263,14 @@ class DocBuilder:
         self.check_guestbooks(out)
         self.write_test_hints(out)
         out.sort(key=lambda r: (r["kind"], r["dt"]))
+        self.reports = {}
+        for i, r in enumerate(out):         # 報告の番号は並べた後の順。見え始める分の欄に入れる
+            if r.get("report"):
+                r["vis"] = (REPORT, len(self.reports))
+                self.reports[r["name"]] = (len(self.reports), i)
+        Path("build/report_names.txt").write_text(            # make walk の報告に名前を出すため
+            "".join(f"{k}\t{name}\n" for name, (k, _d) in sorted(self.reports.items(), key=lambda kv: kv[1])),
+            encoding="utf-8")
         return out
 
     def one(self, d, pages):
@@ -270,7 +284,8 @@ class DocBuilder:
             who, dt, vis, subj, meta, frm, hdr = self.head_mail(d)
             rows = [[r, COL_GRAY, 1, A_HEADER, 0] for h in hdr for r in self.text_rows(h, DOC_COLS, d.where)]
             rows += self.rows_plain(body, DOC_COLS, 1, COL_BLACK)
-            rec.update(who=who, dt=dt, vis=vis, title=subj, meta=meta, meta2=frm)
+            rec.update(who=who, dt=dt or datetime.datetime.max, vis=vis, title=subj, meta=meta, meta2=frm,
+                       report=vis[0] == REPORT)
         elif d.kind == "post":
             m = re.fullmatch(r"(ROOM|GUEST_(\w+))\s+(\w+)", d.name)
             if not m:

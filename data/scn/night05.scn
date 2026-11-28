@@ -1,0 +1,228 @@
+# SPDX-License-Identifier: MIT
+# 第 5 夜: シオンが来なくなって 1 週間。失踪が話題になる。この夜から依頼ができる（メニューから。書き方は要らない）。
+# ハル「忙しいんじゃないですか」「警察に話すのは、もう少し様子を見てからでも」。警部「署の者に話しておきます」（嘘）。
+# 「合理的な依頼が正解とは限らない」: 警部に「警察に相談する」を頼むと、やったと言うだけ（FAKE。requests.csv）。
+# ここに置く手がかり:
+#   C_KEIBU_POLICE   警部「署の者に話しておきます」（実際には誰にも話していない。第 6 夜の KEN-1 の電話の話と食い違う）
+#   C_NATSUME_CLAIM  警部「ナツメ君も男なら」に、ナツメが答えない（男だとは一度も言っていない）
+#   C_HARU_NOMAIL    ハル「最近はシオンさんとメールしていない」（第 1 夜の「例の件、メールしておきました」と食い違う）
+# 信頼度で結果が変わる人物（ゆきうさぎ・ムギ・ナツメ）の @hint(..., TRUST) をここで 2 つずつ置く（依頼の結果より前の夜に出す）。
+
+@night 5 +2d
+@end 26:00
+@dial normal
+@bgm CHAT
+
+@at 23:00
+set F_SHION_GONE
+here MUGI
+here YUKI
+sys {あなた}さんが入室しました
+chat MUGI いらっしゃい～ (^o^)
+chat YUKI {あなた}さん、こんばんは…
+
+@at 23:01
+chat YUKI シオンちゃん、今日も来てない…最後に来たの、先週の水曜日だよね…
+chat MUGI ちょうど 1 週間ね
+chat YUKI メールも返ってこないの…ページの日記も、24 日のまま…
+chat MUGI 掲示板にも書いたんだけど、返事がないのよね
+
+@at 23:03
+chat YUKI わたし、毎晩テレホになったら、まずシオンちゃんのページを見に行っちゃう… @hint(YUKI, PANIC)
+choice until 23:07
+  > 1 週間も来ないのは、変ですね -> trust(YUKI,+1) set F_N5_WORRY
+      chat YUKI {あなた}さんもそう思う？ …よかった、わたしだけじゃなくて
+  > 忙しいだけかもしれませんよ -> set F_N5_OPTIMIST
+      chat YUKI そう…かな…そうだといいな…
+      chat MUGI でも、何も言わずにいなくなる子じゃないのよね…
+  > 何か、できることはないかな -> trust(MUGI,+1) set F_N5_ACT
+      chat MUGI そうね…みんなに頼めることがあったら、頼んでみてもいいかもね(^o^)
+  - ->
+      chat MUGI …静かになっちゃったね(^o^)
+
+@at 23:07
+chat MUGI 土曜日に誰かと会うって言ってたでしょ。誰か、相手のこと聞いてる？
+chat YUKI 場所も相手も、ナイショって…ずっとメールしてた人、としか…
+
+@at 23:08
+enter KEIBU
+chat KEIBU こんばんは～。本日も無事、勤務終了であります（爆）
+chat MUGI 警部さん、シオンちゃんのこと、聞いた？
+chat KEIBU 掲示板は拝見しましたよ。1 週間、音沙汰なしですか
+
+@at 23:10
+chat KEIBU 行方不明？ 任せなさい。署の者に話しておきます（爆） @hint(KEIBU, LIAR)
+clue C_KEIBU_POLICE
+chat YUKI ほんと？ 警部さん、頼もしい…(*^_^*)
+chat KEIBU ただ、捜索願ってのは、家族しか出せないんですよ（これは本当）
+
+@at 23:12
+choice until 23:16
+  > 警部さん、お願いします -> trust(KEIBU,+1) set F_N5_TRUST_KEIBU
+      chat KEIBU 大船に乗ったつもりで（爆）
+  > どこの署に話すんですか？ -> trust(KEIBU,-1) set F_N5_DOUBT_KEIBU
+      chat KEIBU そ、それは…管轄というものがありましてな。しかるべき所へ（爆） @hint(KEIBU, LIAR)
+  > 家族じゃないと、だめなんですね -> set F_N5_FAMILY
+      chat KEIBU そういうことです。ご家族が分かれば、話は早いんですがね
+      chat MUGI シオンちゃんのご家族なんて、誰も知らないわよね…
+  - ->
+
+@at 23:15
+enter NATSUME
+chat NATSUME ばんわ
+chat MUGI ナツメさん、いらっしゃい
+chat NATSUME 掲示板、読んだ。1 週間。さすがに長い @hint(NATSUME, REASON)
+
+@at 23:17
+chat YUKI ナツメさん、何か調べられないかな…パソコンのことなら、ナツメさんが一番だし…
+chat NATSUME 頼まれてもやらない。理由が無い @hint(NATSUME, COOP)
+chat YUKI (;_;)
+chat NATSUME ……知らない人の頼みは聞かない。それだけ @hint(NATSUME, TRUST)
+
+@at 23:19
+chat KEIBU ナツメ君、つれないですな。ナツメ君も男なら、困ってる人を放っておけんでしょう（爆）
+chat NATSUME ……それ、関係ある？
+clue C_NATSUME_CLAIM
+chat KEIBU いや、その、言葉のあやであります（爆）
+
+@at 23:20
+choice until 23:24
+  > ナツメさん、無理にとは言いません -> trust(NATSUME,+1) set F_N5_NATSUME_OK
+      chat NATSUME ……そう。なら、考えておく
+  > ナツメさんにしか頼めないんです -> trust(NATSUME,-1)
+      chat NATSUME そういうの、重い
+  > 夜食、今日もブロックですか？ -> trust(NATSUME,+1) set F_N5_YASHOKU
+      chat NATSUME フルーツ味に変えた
+      chat MUGI わ、ナツメさんが変わった(^o^)
+      chat YUKI ちょっとだけ、ほっとした(*^_^*)
+  - ->
+
+# 恒例の夜食発表（第 1 夜から）。言い出しっぺのシオンがいないので、ムギが代わりに
+@at 23:24
+chat MUGI こういうときこそ、夜食発表しよっか。シオンちゃんが始めた恒例だもの(^o^)
+chat MUGI わたしは、お店の売れ残りのシュークリーム
+chat YUKI わたし、今日は何も喉を通らなくて…ホットミルクだけ…
+chat KEIBU 本官は、張り込みの定番であります（爆）
+chat MUGI あんぱんと牛乳ね。知ってる(^o^)
+
+@at 23:25 if !F_N5_YASHOKU
+chat NATSUME ブロック。チーズ味
+chat YUKI やっぱり…
+
+@at 23:26
+enter HARU
+chat HARU こんばんは。今日は冷えますね。
+chat MUGI ハルさん、いらっしゃい。シオンちゃんのこと…
+chat HARU ええ、掲示板で読みました。
+chat HARU 忙しいんじゃないですか？ そのうち戻ってきますよ。
+
+@at 23:28
+chat YUKI でも、1 週間だよ…メールの返事も…
+chat HARU 誰にでも、一人になりたいときはありますから。
+chat KEIBU 本官が署に話しておきますから、ご安心を（爆）
+chat HARU ……警察に話すのは、もう少し様子を見てからでも。
+chat HARU 大ごとにすると、本人が戻ってきにくくなりますよ。 @hint(HARU, COOP)
+
+@at 23:31
+choice until 23:35
+  > ハルさん、土曜日のこと聞いてますか？ -> trust(HARU,-1) set F_N5_ASK_HARU
+      chat HARU いえ、何も。会う人がいる、としか。
+      chat HARU 僕より、皆さんのほうが詳しいでしょう（笑）
+  > そうですね、もう少し待ちましょう -> trust(HARU,+1) set F_N5_WAIT
+      chat HARU ええ。それがいいと思います。
+      chat YUKI ……うん…
+  > 大ごとにしたほうがいい気がします -> trust(YUKI,+1) set F_N5_SERIOUS
+      chat HARU ……そうですか。{あなた}さんがそう思うなら。
+      chat YUKI わたしも…そう思う…
+  - ->
+
+@at 23:34
+chat MUGI ハルさん、シオンちゃんとメールしてたんでしょ？ 何か聞いてない？
+chat HARU 前は、たまに。最近は、していませんね。
+clue C_HARU_NOMAIL
+chat MUGI そうなの…ハルさんが一番仲良しだと思ってた(^o^)
+chat HARU 皆さんと同じですよ（笑）
+
+@at 23:36
+chat YUKI {あなた}さんって、なんだか話しやすいね…わたしにできることがあったら、言ってね @hint(YUKI, TRUST)
+chat YUKI …怖くないことなら、だけど(;_;) @hint(YUKI, COURAGE)
+
+@at 23:38
+chat MUGI 管理人の記録はね、本当は誰にも見せちゃいけないの @hint(MUGI, JUSTICE)
+chat MUGI 見せるとしたら、よっぽど信用できる人にだけ、ね(^o^) @hint(MUGI, TRUST)
+
+@at 23:42
+chat NATSUME 落ちる
+chat NATSUME ……シオンの件、何か分かったら言う。知ってる奴にだけ @hint(NATSUME, TRUST)
+leave NATSUME
+chat KEIBU ナツメ君は、今日も風のように去っていくのであります（爆）
+
+@at 23:45
+chat KEIBU 本官はこれから署に戻って、例の件を話してまいります（爆）
+chat MUGI こんな時間に？ おつかれさま(^o^)
+leave KEIBU
+
+@at 23:50
+chat HARU 僕もそろそろ。皆さん、あまり思いつめないでくださいね。
+leave HARU
+
+@at 23:55
+chat YUKI わたし、{あなた}さんの言うことなら…ちょっとだけ、がんばれるかも @hint(YUKI, TRUST)
+chat YUKI でも、夜は無理…ごめんね…
+
+@at 24:00
+chat YUKI 寝なきゃ…シオンちゃん、明日は来るといいな…
+chat MUGI おやすみ、ゆきちゃん(^o^)
+leave YUKI
+
+@at 24:12
+enter KEN
+chat KEN ちわーっす！！ やっと親が寝た！！
+chat MUGI KEN-1くん、こんばんは
+chat KEN シオンさん、まだっすか！！
+
+@at 24:14
+chat KEN オレ、探しに行きます！！ チャリで！！ @hint(KEN, COURAGE)
+chat MUGI どこへ？ 住所も知らないでしょう
+chat KEN 汐見っすよね！！ 駅前で聞き込みっす！！ 刑事ドラマで見たっす！！ @hint(KEN, REASON)
+
+@at 24:16
+choice until 24:20
+  > KEN-1くん、ひとりで動かないで -> trust(KEN,+1) set F_N5_STOP_KEN
+      chat KEN う…{あなた}さんがそう言うなら…待つっす！！
+  > 頼りにしてるよ -> trust(KEN,+1) set F_N5_CHEER_KEN
+      chat KEN 任せてください！！ オレ、こういうの得意っす！！
+      chat MUGI {あなた}さん、あんまりあおらないでね(^o^)
+  > 学校は大丈夫なの？ -> set F_N5_KEN_SCHOOL
+      chat KEN が、学校じゃなくて大学っす！！ 大学は…自主休講っす！！
+  - ->
+
+@at 24:20
+chat MUGI KEN-1くん、ここは帰ってこられる場所、って言ったでしょ。探すにしても、決まりは守ってね @hint(MUGI, JUSTICE)
+chat KEN はいっす！！
+
+@at 24:23
+chat KEN そういや警部さん、署に話してくれるって言ってたんすか！！ さすが本物っす！！
+chat MUGI そう言ってたわね(^o^)
+chat KEN オレ、前に警部さんの電話番号教えてもらったんすよ！！ 明日の夕方、聞いてみるっす！！
+
+@at 24:30
+chat KEN うわ、親が起きた！！ 落ちます！！
+leave KEN
+
+@at 24:38
+chat MUGI {あなた}さん、まだいてくれたのね(^o^)
+chat MUGI 頼みごとなら、ここでもメールでもいいのよ。ここで頼むと、みんなに見えちゃうけどね
+chat MUGI わたしも、信用できる人のためなら、少しはがんばるよ(^o^) @hint(MUGI, TRUST)
+
+@at 24:42
+choice until 24:47
+  > ムギさん、記録って何が残るんですか？ -> set F_N5_ASK_LOG
+      chat MUGI 入った時刻と…どこから来たか、かな。でも見せないよ(^o^) @hint(MUGI, COOP)
+  > ムギさんも、無理しないでください -> trust(MUGI,+1)
+      chat MUGI ありがと。管理人が落ち込んでたら、部屋が暗くなっちゃうものね(^o^)
+  - ->
+
+@at 24:55
+chat MUGI 今日はありがとう、{あなた}さん。シオンちゃん、明日は来るといいね(^o^)
+sys ムギさんは席を外しています

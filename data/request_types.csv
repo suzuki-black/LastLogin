@@ -1,0 +1,17 @@
+id,label,ask,avail
+# SPDX-License-Identifier: MIT
+# 依頼の種類（仕様 §7.2、docs/REQUEST_FORMAT.md）。avail はその依頼が「何を？」の箱に並ぶ条件。{相手} は頼む相手のハンドル
+# HEADER は仕様の 12 種に足した 13 種目（SCENARIO §3 第 9 夜「ヘッダを見てもらう（ナツメ）」。PROVIDER と分けないと、同じ相手に 1 回だけの決まりでナツメに頼めなくなる）
+SEE_APT,様子を見に行ってもらう,{相手}さん、様子を見に行ってもらえますか？,F_SHION_GONE
+PHONE,電話で確かめてもらう,{相手}さん、電話で確かめてもらえますか？,F_SHION_GONE
+POLICE,警察に相談してもらう,{相手}さん、警察に相談してもらえますか？,F_SHION_GONE
+FIND_FAMILY,家族を探してもらう,{相手}さん、シオンさんの家族を探せますか？,F_SHION_GONE
+CHECK_ROOM,部屋の記録を確かめてもらう,{相手}さん、入室の記録を確かめられますか？,F_SHION_GONE
+PAGE_DATE,ページの更新日時を調べてもらう,{相手}さん、ページの更新日を調べられますか？,F_HP_CHANGED
+PROVIDER,プロバイダを調べてもらう,{相手}さん、このホスト、調べられますか？,F_HOST_ON
+ADMIN_LOG,管理者ログを見せてもらう,{相手}さん、管理者のログを見せてくれますか？,F_FAKE1_SEEN
+HOSPITAL,病院に問い合わせてもらう,{相手}さん、病院に問い合わせてもらえますか？,C_NEWS_BRIDGE && F_HOSPITAL_IDEA
+CHASE,ハルさんを追いかけてもらう,{相手}さん、ハルさんを追いかけてくれますか？,F_FAKE2_SEEN
+ASK_DIRECT,本人に直接聞く,{相手}さん、本当のことを教えてもらえますか？,F_FAKE1_SEEN
+WAIT,何もしないで待つ,{相手}さん、何もしないで待ってみませんか？,F_SHION_GONE
+HEADER,メールのヘッダを見てもらう,{相手}さん、ヘッダを見てもらえますか？,C_FAKE_ADMIN_MAIL

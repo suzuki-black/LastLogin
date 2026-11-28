@@ -17,7 +17,6 @@ typedef struct {
 #define BGM_TRACKS 10
 #define SFX_TRACKS 2
 
-void opll_w(u8 reg, u8 val);
 void bgm_isr(void);
 void bgm_install(void);      /* 起動時に 1 回: H.TIMI へつなぐ */
 void bgm_play(u8 song);      /* 0 = 止める。同じ曲なら何もしない */

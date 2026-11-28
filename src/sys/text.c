@@ -54,7 +54,14 @@ static u8 is_lead(u8 c)
     return (u8)((c >= 0x81 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFC));
 }
 
-/* 01h はプレイヤーのハンドル（シナリオの {あなた}） */
+/* 漢字ROM に無い字（02h + 番号, tools/build_scn.py の GLYPHS）。字形の並びは漢字ROM と同じ 8x8 の 4 つ */
+static const u8 glyphs[1][32] = {
+    { 0x07, 0x08, 0x30, 0x20, 0x40, 0x81, 0x82, 0x80, 0xE0, 0x10, 0x0C, 0x04, 0x82, 0x81, 0x81, 0x81,
+      0x80, 0x80, 0x80, 0x43, 0x20, 0x30, 0x08, 0x07, 0x81, 0x81, 0x81, 0xE2, 0x04, 0x0C, 0x10, 0xE0 },   /* ① */
+};
+static const u16 npc_names[NPC_COUNT] = { NPC_NAME_IDS };
+
+/* 01h はプレイヤーのハンドル（シナリオの {あなた}）、02h + 番号は専用の字形、03h は依頼の相手（g_txt_target）の名前 */
 static u8 put(u8 cx, const char *s, u8 lim)
 {
     while (*s && cx < lim) {
@@ -63,6 +70,21 @@ static u8 put(u8 cx, const char *s, u8 lim)
         if (c == 1) {
             s++;
             cx = put(cx, g_save.handle, lim);
+            continue;
+        }
+        if (c == 2 && s[1]) {
+            u8 i;
+            for (i = 0; i < 32; i++) g_kraw[i] = glyphs[(u8)s[1] - 1][i];
+            vdp_glyph16();
+            s += 2;
+            cx += 2;
+            continue;
+        }
+        if (c == 3) {                             /* 名前は別の文字列のページにあるかもしれない。描いたら窓を戻す */
+            u8 page = g_bank_dataB;
+            s++;
+            if (g_txt_target >= 1 && g_txt_target <= NPC_COUNT) cx = put(cx, txt_ptr(npc_names[g_txt_target - 1]), lim);
+            bank_dataB(page);
             continue;
         }
         if (is_lead(c) && s[1]) {

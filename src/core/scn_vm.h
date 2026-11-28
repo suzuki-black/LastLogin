@@ -14,6 +14,9 @@
 #define LR_SYS    2         /* システムの行 */
 #define LR_ENTER  3         /* 〜さんが入室しました */
 #define LR_LEAVE  4         /* 〜さんが退室しました */
+#define LR_ASK    5         /* 自分の依頼・突きつけ（text = 頼む文、spk = 相手） */
+/* 入室の行の text: 下位 8 ビット = ホストを出す人物（なりすましなら実際に入った人）、ENTER_HOST = ホストを出す */
+#define ENTER_HOST 0x100
 typedef struct { u16 text; u8 spk; u8 kind; u16 time; } LogRow;
 
 typedef struct {
@@ -29,6 +32,7 @@ typedef struct {
     u8  req_bgm, req_pcm;        /* 画面へのお願い（0xFF = なし。bgm 0 = 止める） */
     u8  log_n, log_new;          /* g_log の行数 / まだ画面に出していない行数 */
     u8  last_spk;
+    u8  skip;                    /* 消えた人物の発言の続きの行を飛ばしている */
 } ScnVm;
 
 extern ScnVm g_vm;
@@ -41,4 +45,7 @@ void vm_reload(void);           /* 自分の発言を流し、g_save.clock ま�
 u8   vm_choice_n(void);         /* 答えを待っている選択肢の数（0 = なし） */
 u16  vm_choice_text(u8 k);      /* k = 1..n の本文の id */
 void vm_choose(u8 k);           /* 選んだ（次の vm_reload で自分の行と返事が出る） */
+void vm_exec(const u8 *p, u16 time);   /* 効果の命令の列を実行する（依頼の報告が届いたとき） */
+void vm_log_ask(u16 text, u16 npc);    /* 自分の依頼・突きつけの発言を足す（LR_ASK） */
+u8   vm_gone(u8 npc, u8 night, u16 time); /* その時刻にはもう消えているか */
 #endif

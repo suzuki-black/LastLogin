@@ -1,0 +1,213 @@
+# SPDX-License-Identifier: MIT
+# 第 6 夜: 偽シオン 1（妹・杉浦 真琴）。保存されていたパスワードで「シオン」として入る。
+# 兄が女性として振る舞っていたと知らないので、文体が合わない: 一人称「私」、顔文字 (^_^;)、「～」を使わない、です・ます、
+# 「こんばんは」（シオンは「こんばんわ」）、「兄」と言いかける。怖くなってすぐ落ちる。ホスト表示はまだ無い。
+# 警部は「本日夕方、署で話を通した」と言う。KEN-1 は同じ夕方に警部へ電話していて、後ろが「ジャラジャラ」うるさかった。
+# ここに置く手がかり:
+#   C_KEIBU_POLICE  警部「本日夕方、署の担当に話を通しました」（第 5 夜の約束の続き。二本目の経路）
+#   C_FAKE1_ANI     偽シオン 1「兄…いえ、家族のことで」
+#   C_FAKE1_STYLE   ナツメ・ゆきうさぎ「こんばんは」「～が無い」「私」「顔文字が違う」
+#   C_KEIBU_NOISE   KEN-1「夕方、警部さんに電話したら、後ろがジャラジャラうるさかった」（署にいたはずの時刻）
+
+@night 6 +2d
+@end 26:00
+@dial normal
+@bgm CHAT
+
+@at 23:00
+here MUGI
+here YUKI
+here HARU
+sys {あなた}さんが入室しました
+chat MUGI いらっしゃい～ (^o^)
+chat HARU こんばんは、{あなた}さん。金曜日ですね。
+chat YUKI こんばんは…
+
+@at 23:02
+chat YUKI シオンちゃんのゲストブックに、また書いちゃった…返事、来ないけど…
+chat MUGI わたしも掲示板に書いたわ。「待ってるよ」って(^o^)
+chat HARU 皆さんの気持ちは、きっと届いていますよ。
+
+@at 23:04
+enter KEIBU
+chat KEIBU こんばんは～。本日も無事、勤務終了であります（爆）
+chat KEIBU 例の件、本日夕方、署の担当に話を通しておきました（爆） @hint(KEIBU, LIAR)
+clue C_KEIBU_POLICE
+chat YUKI ほんと？ よかった…
+chat HARU ……そうですか。
+
+@at 23:06
+choice until 23:10
+  > 警部さん、ありがとうございます -> trust(KEIBU,+1)
+      chat KEIBU 市民の安全が、本官の務めでありますから（爆）
+  > 署の人、何て言ってました？ -> set F_N6_ASK_KEIBU
+      chat KEIBU 家族でないと捜索願は出せないが、事故の記録は当たってみる、とのことであります
+      chat KEIBU 詳しくは、守秘義務ってやつでね（爆）
+  > 夕方、どこの署にいたんですか？ -> trust(KEIBU,-1) set F_N6_DOUBT_KEIBU
+      chat KEIBU そ、それは本官の勤務先でありますよ（爆） 場所は言えませんな @hint(KEIBU, LIAR)
+  - ->
+
+@at 23:10
+enter NATSUME
+chat NATSUME ばんわ
+chat MUGI ナツメさん、いらっしゃい
+
+# 筋に関係しない雑談: 警部の（爆）を数えるナツメ（第 4 夜の「控えてない」の続き）
+@at 23:11
+chat KEIBU ナツメ君、本官の（爆）、今週は控えめでしょう（爆）
+chat NATSUME 控えてない。今ので今日 3 回目
+chat MUGI 数えてたの？(^o^)
+chat NATSUME 癖
+
+@at 23:13
+chat YUKI ナツメさんって、関西のほうの人なんだよね？ 関西の人って、みんな面白いの？
+chat NATSUME 偏見
+chat YUKI ご、ごめんなさい…(;_;)
+chat NATSUME 怒ってない
+
+@at 23:16
+chat HARU シオンさんのことは心配ですが、あまり騒ぐと、本人も戻りにくいでしょうから。
+chat NATSUME 騒いでない。心配してるだけ @hint(NATSUME, REASON)
+
+@at 23:18
+choice until 23:22
+  > ナツメさんの言うとおりだと思います -> trust(NATSUME,+1) set F_N6_SIDE_NATSUME
+      chat NATSUME ……どうも
+      chat HARU そうですね。言葉が過ぎました（笑）
+  > ハルさんの言うことも分かります -> trust(HARU,+1)
+      chat HARU ありがとうございます。皆さんを責めるつもりはないんです。
+  - ->
+
+# 偽シオン 1。妹が兄の部屋の PC で入る（ホスト表示はまだ無いので、入室の行にホストは出ない）
+@at 23:24
+enter SHION by MARON
+set F_FAKE1_SEEN
+chat YUKI シ、シオンちゃん！？
+chat MUGI シオンちゃん！ いらっしゃい！
+chat HARU ……
+
+@at 23:25
+chat SHION/MARON こんばんは。 @hint(MARON, LIAR)
+chat SHION/MARON ご心配をおかけして、すみません(^_^;)
+chat YUKI よかった…よかったよ…(;_;)
+chat KEIBU ほら、本官の言ったとおり、ご無事でしたな（爆）
+chat HARU ……シオンさん、ですか。
+
+@at 23:26
+choice until 23:28
+  > シオンさん、土曜日はどうだったの？ -> set F_N6_ASK_SAT
+      chat SHION/MARON 土曜日…ですか。えっと、私、その日は…
+      chat SHION/MARON すみません、あまり覚えていなくて(^_^;) @hint(MARON, PANIC)
+  > 本当に、シオンさん？ -> trust(MARON,-1) set F_N6_DOUBT_FAKE
+      chat SHION/MARON え…はい、そうです。シオンです。 @hint(MARON, PANIC)
+      chat MUGI {あなた}さん、久しぶりに来てくれたんだから…(^o^)
+  > おかえりなさい -> trust(MARON,+1)
+      chat SHION/MARON ありがとうございます。皆さん、優しいんですね
+  - ->
+
+@at 23:28
+chat MUGI どうしてたの？ みんな心配してたのよ
+chat SHION/MARON 少し、家のことで。兄…いえ、家族のことで、ばたばたしていて @hint(MARON, LIAR)
+clue C_FAKE1_ANI
+chat YUKI あに…？
+
+@at 23:29
+chat SHION/MARON なんでもないです。すみません、今日はもう落ちます(^_^;) @hint(MARON, PANIC)
+leave SHION
+
+@at 23:30
+chat MUGI …行っちゃった
+chat YUKI シオンちゃん、なんか…
+chat KEIBU まあまあ、ご無事なら一件落着であります（爆）
+
+@at 23:31
+chat NATSUME 「こんばんは」。いつもは「こんばんわ」 @hint(NATSUME, REASON)
+chat NATSUME 「～」も一回も無い。顔文字も (^^; じゃなかった
+clue C_FAKE1_STYLE
+chat YUKI あと…「私」って…シオンちゃん、いつも「あたし」なのに…
+
+@at 23:33
+chat HARU 体調が悪くて、疲れていたんでしょう。ほら、元気そうじゃないですか。
+chat HARU あまり詮索しないで、そっとしておきましょう。 @hint(HARU, LIAR)
+chat MUGI そうね…でも、「兄」って言いかけたのが、気になるわね
+
+@at 23:36
+choice until 23:40
+  > 話し方が、いつもと全然違った -> trust(NATSUME,+1) set F_N6_STYLE
+      chat NATSUME そう。別人か、よほど何かあったか
+      chat HARU ……人は、疲れると変わるものですよ。
+  > 「兄」って、誰のことだろう -> set F_N6_ANI
+      chat YUKI シオンちゃん、お兄さんがいるのかな…聞いたことない…
+      chat KEIBU 本官の勘では、家庭の事情ってやつですな（爆）
+  > 元気そうで、よかったですね -> trust(HARU,+1) set F_N6_RELIEVED
+      chat HARU ええ。本当に。
+      chat NATSUME ……そう見えた？
+  - ->
+
+@at 23:40
+chat MUGI シオンちゃんに、メールで直接聞いてみるのもいいかもね。ここだと、みんなに見られちゃうから(^o^)
+chat YUKI わたし、聞くの怖い…「何でもない」って言われたら…(;_;) @hint(YUKI, COURAGE)
+
+@at 23:44
+chat NATSUME 落ちる。4 日の 23:24、シオンの入室。覚えとく
+leave NATSUME
+
+@at 23:48
+chat KEIBU 本官も明日は早番なので、これにて失礼（爆）
+leave KEIBU
+
+@at 23:55
+chat HARU 僕もそろそろ。……シオンさんが戻ってきて、よかった。
+leave HARU
+
+@at 24:00
+chat YUKI わたしも寝るね…なんだか、よく眠れなさそう…
+chat MUGI おやすみ、ゆきちゃん(^o^)
+leave YUKI
+
+@at 24:14
+enter KEN
+chat KEN ちわーっす！！ やっと親が寝た！！
+chat MUGI KEN-1くん、さっきシオンちゃんが来たのよ
+chat KEN マジっすか！！ 見逃した！！ 親のバカ！！
+
+@at 24:16
+chat MUGI でも、なんだか、いつもと違ってて…
+chat KEN 偽物っすか！！ オレが正体暴いてやります！！ @hint(KEN, COURAGE)
+chat MUGI まだ決まったわけじゃないのよ(^o^)
+
+@at 24:18
+chat KEN あ、そうだ！！ 今日の夕方、警部さんに電話したんすよ！！ 家の電話で！！
+chat KEN 「いま署で忙しい」って切られたんすけど、後ろがすげーうるさかったっす！！ ジャラジャラって！！
+clue C_KEIBU_NOISE
+chat MUGI ジャラジャラ？
+chat KEN 小銭を流してるみたいな音と、なんか店の音楽みたいなのも鳴ってたっす！！
+
+@at 24:20
+choice until 24:24
+  > 署って、そんな音がするかな？ -> set F_N6_NOISE
+      chat KEN しないっすよね！！ 夕方の 5 時くらいっす！！ 警部さん、署で何してたんだろ！！
+  > 警部さん、忙しいんだね -> trust(KEN,+1)
+      chat KEN っすよね！！ さすが本物っす！！
+  > 電話代、親に怒られない？ -> trust(KEN,+1) set F_N6_KEN_BILL
+      chat KEN 市内なんで大丈夫っす！！ ……たぶん！！
+      chat MUGI 警部さんの番号、市内なの？(^o^)
+      chat KEN あ、千葉っす！！ オレも千葉なんで！！
+  - ->
+
+@at 24:26
+chat KEN そういや、シオンさんのページのカウンタ、ぜんぜん回ってないっす！！ 誰も見てないんすかね！！
+chat MUGI みんな、毎晩見てると思うけどね(^o^)
+chat KEN オレ、キリ番 5000 狙ってるっす！！ シオンさんが戻ってきたら報告するっす！！
+
+@at 24:30
+chat MUGI KEN-1くん、明日は土曜日だからって、夜ふかししすぎないでね
+chat KEN 土曜は学校…じゃなくて大学、休みなんで平気っす！！
+
+@at 24:40
+chat KEN 眠いっす！！ 落ちます！！ シオンさんによろしくっす！！
+leave KEN
+
+@at 24:50
+chat MUGI 今日はありがとう、{あなた}さん。シオンちゃん、また来てくれるといいね(^o^)
+sys ムギさんは席を外しています

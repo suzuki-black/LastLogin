@@ -2,6 +2,7 @@
 /* ram.c — RAM 変数の実体。初期値は crt0 がゼロ化するので書かない */
 #include "ram.h"
 #include "core/doc.h"
+#include "core/request.h"
 
 u8 g_cart_slot;
 u8 g_bank_code, g_bank_dataA, g_bank_dataB;
@@ -12,6 +13,7 @@ u8 g_glut_fg, g_glut_bg;
 u8 g_kraw[32];
 const char *g_txt_rest;
 u8 g_txt_maxcol;
+u8 g_txt_target;
 
 u8 g_input_held, g_input_pressed;
 u16 g_digit_held;
@@ -28,7 +30,7 @@ u16 g_sfx_base;
 u16 g_bgm_ticks;
 u16 g_bgm_clock, g_bgm_acc;
 volatile u8 g_isr_safe;
-u8 g_timi_stub[17];
+u8 g_timi_stub[32];
 u8 g_pcm_page, g_pcm_rate, g_pcm_off;
 u16 g_pcm_ptr, g_pcm_len;
 
@@ -56,6 +58,7 @@ u8 g_desk_last, g_desk_frames;
 ScnVm g_vm;
 u8 g_doc_count;
 u8 g_doclist[DOCLIST_MAX];
+u8 g_req_target, g_req_via;
 LogRow g_log[LOG_MAX];
 View g_view;
 Marquee g_mq[2];

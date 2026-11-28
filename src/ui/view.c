@@ -36,6 +36,7 @@ typedef struct { u8 kind, doc; u16 row; DocRow d; LogRow c; } VRow;
 
 static const u16 npc_names[NPC_COUNT] = { NPC_NAME_IDS };
 static const u8 npc_colors[NPC_COUNT] = { NPC_COLORS };
+static const u16 npc_hosts[NPC_COUNT] = { NPC_HOST_IDS };
 
 /* ---- 行の取り出し ---- */
 static u8 head_rows(u8 doc)           /* メールのヘッダの行の数（文書の頭に並んでいる） */
@@ -125,7 +126,14 @@ static void draw_chat(const LogRow *r, u8 y, u8 fg, u8 bg)
     } else {
         cx = txt_id(1, y, T_CHAT_STAR, COL_GRAY, bg);
         if (r->kind == LR_SYS) txt_id(cx, y, r->text, COL_DGRAY, bg);
-        else txt_id(name(cx, y, r->spk, bg), y, r->kind == LR_ENTER ? T_CHAT_ENTER : T_CHAT_LEAVE, COL_DGRAY, bg);
+        else {
+            cx = txt_id(name(cx, y, r->spk, bg), y, r->kind == LR_ENTER ? T_CHAT_ENTER : T_CHAT_LEAVE, COL_DGRAY, bg);
+            if (r->kind == LR_ENTER && (r->text & ENTER_HOST)) {      /* ホストの表示（なりすましは実際の人） */
+                g_txt_maxcol = 57;
+                txt_id((u8)(cx + 1), y, npc_hosts[((u8)r->text ? (u8)r->text : 1) - 1], COL_GRAY, bg);
+                g_txt_maxcol = 0;
+            }
+        }
     }
     ui_clock(58, y, r->time, COL_GRAY, bg);
 }
@@ -153,7 +161,8 @@ static void draw_meta(const VRow *v, u8 y, u8 bg)
     u8 d = v->doc, kind = doc_byte(d, DH_KIND), cx;
     if (kind == DK_MAIL) {
         cx = txt_id(1, y, v->kind == VK_META ? T_VIEW_FROM : T_VIEW_DATE, COL_GRAY, bg);
-        txt_id(cx, y, doc_word(d, v->kind == VK_META ? DH_META2 : DH_META), COL_BLACK, bg);
+        if (v->kind == VK_DATE && !doc_word(d, DH_META)) ui_date(cx, y, doc_when(d), COL_BLACK, bg);   /* 依頼の報告 */
+        else txt_id(cx, y, doc_word(d, v->kind == VK_META ? DH_META2 : DH_META), COL_BLACK, bg);
     } else if (doc_word(d, DH_META2)) {
         txt_id(kind == DK_POST ? 3 : 40, y, doc_word(d, DH_META2), dark(bg) ? COL_CREAM : COL_GRAY, bg);
     }

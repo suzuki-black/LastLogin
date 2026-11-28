@@ -68,4 +68,6 @@
 #define NIGHT_MAX           12          /* 夜の数（仮。仕様 §3） */
 #define NIGHT_FIRED_BYTES   16          /* 1 夜の出来事は 128 個まで（実行したかのビット） */
 #define CHOICE_MAX          16          /* 1 夜の選択肢は 16 個まで（選んだ番号を 4 ビットずつ） */
+#define REPORT_MAX          128         /* 依頼の報告のメール（断り・流すも含む。tools/build_req.py が数を確かめる） */
+#define REQ_TYPE_MAX        16          /* 依頼の種類 */
 #endif

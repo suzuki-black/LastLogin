@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 /* scn_cond.c — シナリオと文書の条件の評価（逆ポーランドの小さなスタック機械。tools/build_scn.py の cond）。
- * 実行器（バンク）と文書（カーネル）の両方から呼ぶので、カーネルに置く */
+ * 実行器（バンク 5）と文書・過去ログ（バンク 8）の両方から呼ぶので、カーネルに置く。消えた人物の判定も同じ理由でここ */
 #include "save.h"
+#include "scn_ops.h"
+#include "request.h"
 
 /* 条件の命令（build_scn.py の COND と揃える） */
 #define C_FLAG 1
@@ -41,7 +43,8 @@ u8 scn_cond(const u8 *p)
         case C_FLAG:  st[sp++] = bit(g_save.flags, *p++); break;
         case C_CLUE:  st[sp++] = bit(g_save.clues, *p++); break;
         case C_COUNT: st[sp++] = g_save.counters[*p++]; break;
-        case C_TRUST: st[sp++] = g_save.trust[(u8)(*p++ - 1)]; break;
+        case C_TRUST: st[sp++] = g_save.trust[(u8)((*p ? *p : g_req_target) - 1)]; p++; break;   /* 0 = 依頼の相手 */
+        case C_GONE:  st[sp++] = (u8)(g_save.gone_night[(u8)(*p++ - 1)] != 0); break;
         case C_CONST: st[sp++] = *p++; break;
         case C_NOT:   st[sp - 1] = (u8)!st[sp - 1]; break;
         default:
@@ -54,3 +57,10 @@ u8 scn_cond(const u8 *p)
     return (u8)(sp && st[sp - 1]);
 }
 
+
+/* その時刻にはもう消えているか（消えた夜のその分から先） */
+u8 vm_gone(u8 npc, u8 night, u16 time)
+{
+    u8 n = g_save.gone_night[npc - 1];
+    return (u8)(n && (night > n || (night == n && time >= g_save.gone_min[npc - 1])));
+}

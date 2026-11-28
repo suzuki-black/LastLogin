@@ -14,6 +14,7 @@
 #include "../data/screens.h"
 #include "../data/text_ids.h"
 #include "../core/scn_vm.h"
+#include "../core/request.h"
 #include "../sys/vdp.h"
 #include "../sys/input.h"
 #include "../sys/psg.h"
@@ -87,10 +88,27 @@ static void say(void)
     reload(SAY_MIN);
 }
 
+/* 頼む: 部屋にいる人から 1 人、いま頼める依頼から 1 つ。発言は全員に見える（仕様 §7.2） */
+static void ask(void)
+{
+    u8 npc = pick_npc(g_vm.members, T_ASK_WHO), t;
+    if (!npc) return;
+    t = pick_req(npc);
+    if (t == REQ_NONE) return;
+    g_txt_target = npc;
+    chat_type(req_ask(t));
+    chat_draw_field();
+    vm_log_ask(req_ask(t), npc);
+    g_req_via = VIA_CHAT;
+    req_make(t, npc);
+    reload(SAY_MIN);
+}
+
 static void press(u8 b)
 {
     psg_beep(0x80, 3);
-    if (b == BTN_SAY) say();
+    if (b == BTN_ASK) ask();
+    else if (b == BTN_SAY) say();
     else if (b == BTN_RELOAD) reload(RELOAD_MIN);
     else if (b == BTN_LEAVE) screen_change(&scr_browser);
     else { g_chat_auto ^= 1; g_chat_frames = 0; chat_draw_buttons(); ui_netstatus(); }
@@ -109,12 +127,12 @@ FAR(void, chat_init, (void))
 FAR(void, chat_update, (void))
 {
     u8 p = input_pressed(), d = input_digit(), old = g_cursor;
-    if (p & BTN_LEFT)  g_cursor = (u8)((g_cursor + 3) & 3);
-    if (p & BTN_RIGHT) g_cursor = (u8)((g_cursor + 1) & 3);
+    if (p & BTN_LEFT)  g_cursor = (u8)(g_cursor == BTN_SAY ? BTN_AUTO : g_cursor == BTN_ASK ? BTN_SAY : g_cursor == BTN_RELOAD ? BTN_ASK : g_cursor - 1);
+    if (p & BTN_RIGHT) g_cursor = (u8)(g_cursor == BTN_SAY ? BTN_ASK : g_cursor == BTN_ASK ? BTN_RELOAD : g_cursor == BTN_AUTO ? BTN_SAY : g_cursor + 1);
     if (old != g_cursor) chat_draw_buttons();
     if ((p & BTN_DOWN) && g_view_off + LOG_ROWS < g_vm.log_n) { g_view_off++; chat_scroll(1); }
     if ((p & BTN_UP) && g_view_off) { g_view_off--; chat_scroll(0); }
-    if (d >= 1 && d <= 4) { g_cursor = (u8)(d - 1); chat_draw_buttons(); press(g_cursor); return; }
+    if (d >= 1 && d <= BTN_COUNT) { g_cursor = (u8)(d - 1); chat_draw_buttons(); press(g_cursor); return; }
     if (p & BTN_OK) { press(g_cursor); return; }
     if (p & BTN_CANCEL) { screen_change(&scr_browser); return; }
     if (g_chat_auto && ++g_chat_frames >= AUTO_RELOAD_FRAMES) reload(RELOAD_MIN);

@@ -5,8 +5,10 @@
 #ifndef UI_POPUP_H
 #define UI_POPUP_H
 #include "../types.h"
-#define POPUP_MAX 5
+#define POPUP_MAX 7
 u8   popup_run(u8 n);
 void popup_msg(u16 id);           /* 1 行のお知らせ（SPACE で閉じる） */
 void disconnect_run(u8 ask);      /* 切断 → 保存 → 次の夜へ（ask = 1 なら先に「切断しますか？」） */
+u8   pick_npc(u16 mask, u16 title);  /* mask（下位 8 ビット）の人物から 1 人選ぶ（0 = やめた）。title は題。中継の決まりで 2 つとも 16bit */
+u8   pick_req(u8 npc);               /* その人に、いま頼める依頼から 1 つ選ぶ（REQ_NONE = やめた・無い） */
 #endif

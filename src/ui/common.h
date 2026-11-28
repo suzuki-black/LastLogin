@@ -14,5 +14,6 @@ void ui_insert_line(u8 y0, u8 y1, u16 id, u8 fg, u8 bg);      /* [y0, y1) を 1 
 u8   ui_shift_begin(u8 y0, u8 y1, u8 down, u8 bg);
 void ui_shift_end(u8 y);
 void ui_clock(u8 cx, u8 y, u16 min, u8 fg, u8 bg);           /* 23:05 の形（24 時を過ぎたら 0 時から） */
-void ui_netstatus(void);                                       /* 下端の行: 接続時間・時計・回線速度 */
+void ui_netstatus(void);
+u8   ui_date(u8 cx, u8 y, u16 when, u8 fg, u8 bg);           /* 夜 × 2048 + 分（core/doc.h の doc_when）を作中の日付で */                                       /* 下端の行: 接続時間・時計・回線速度 */
 #endif

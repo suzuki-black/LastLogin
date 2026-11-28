@@ -5,6 +5,7 @@
 #include "../sys/vdp.h"
 #include "../sys/text.h"
 #include "../ram.h"
+#include "../core/scn_vm.h"
 #include "../data/text_ids.h"
 
 void ui_clear(u8 color)
@@ -88,4 +89,27 @@ void ui_netstatus(void)
     txt_id(26, y, T_STATUS_BPS, COL_GRAY, COL_DGRAY);
     if (g_chat_auto) txt_id(38, y, T_STATUS_AUTO, COL_CYAN, COL_DGRAY);
     if (g_save.extended) txt_id(44, y, T_STATUS_EXT, COL_ORANGE, COL_DGRAY);
+}
+
+/* 作中の日付と時刻。24 時を過ぎていたら次の日（月末なら次の月） */
+u8 ui_date(u8 cx, u8 y, u16 when, u8 fg, u8 bg)
+{
+    static const u8 mdays[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+    static const u16 wd[7] = { T_WD_0, T_WD_1, T_WD_2, T_WD_3, T_WD_4, T_WD_5, T_WD_6 };
+    const u8 *h = scn_night((u8)(when >> 11));
+    u16 min = when & 2047, yr = (u16)(1900 + h[5]);
+    u8 mo = h[6], dy = h[7], w = h[8];
+    if (min >= 24 * 60) {
+        min -= 24 * 60;
+        w = (u8)((w + 1) % 7);
+        if (++dy > mdays[mo - 1]) { dy = 1; if (++mo > 12) { mo = 1; yr++; } }
+    }
+    cx = txt_num(cx, y, yr, fg, bg);
+    cx = txt_draw(cx, y, "/", fg, bg);
+    cx = txt_num_pad(cx, y, mo, 2, fg, bg);
+    cx = txt_draw(cx, y, "/", fg, bg);
+    cx = txt_num_pad(cx, y, dy, 2, fg, bg);
+    cx = txt_id(cx, y, wd[w], fg, bg);
+    ui_clock(cx, y, min, fg, bg);
+    return (u8)(cx + 5);
 }

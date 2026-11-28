@@ -5,6 +5,7 @@
 #include <string.h>
 #include "core/scn_vm.h"
 #include "core/doc.h"
+#include "core/request.h"
 #include "core/save.h"
 #include "core/fat12.h"
 #include "sys/disk.h"
@@ -54,6 +55,14 @@ static const u8 *doc_dir(void)
 }
 
 void scn_doc_init(void) { g_doc_count = doc_dir()[0]; }
+
+const u8 *scn_req(void)
+{
+    const u8 *d = doc_dir();
+    const u8 *e = d + 2 + (d[0] | (d[1] << 8)) * 3;
+    return scn_pages[e[0]] + (e[1] | (e[2] << 8));
+}
+u8 g_req_target, g_req_via;
 
 const u8 *scn_doc(u8 i)
 {

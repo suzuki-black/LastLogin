@@ -17,6 +17,10 @@
 #define OP_HOST 13
 #define OP_CHOICE 14
 #define OP_OPEN 15
+#define OP_ENTERBY 16       /* なりすましの入室（人物, 実際に入った人） */
+#define OP_GONE 17          /* 消える（人物） */
+#define OP_PANIC 18         /* 動揺（人物, 増やす数） */
+#define C_GONE 15           /* 条件: 消えたか（人物） */
 #define OP_END 0xFF
 #define OPEN_MAIL 1
 #define OPEN_BBS 2

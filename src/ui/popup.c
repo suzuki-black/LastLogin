@@ -18,6 +18,8 @@
 #include "../sys/pcm.h"
 #include "../sys/disk.h"
 #include "../sys/bgmdrv.h"
+#include "../core/request.h"
+#include "../data/scn_ids.h"
 
 #define AREA_Y   ROW_Y(4)
 #define AREA_H   (ROW_H * 8)
@@ -27,20 +29,21 @@
 
 static void item(u8 i, u8 sel)
 {
-    u8 y = ROW_Y(6 + i);
+    u8 y = ROW_Y(5 + i);
     vdp_fill(BOX_X + 8, y, BOX_W - 16, ROW_H, sel ? COL_NAVY : COL_WHITE);
     txt_num(8, y, (u32)(i + 1), sel ? COL_YELLOW : COL_GRAY, sel ? COL_NAVY : COL_WHITE);
     txt_id(10, y, g_popup[i + 1], sel ? COL_WHITE : COL_BLACK, sel ? COL_NAVY : COL_WHITE);
 }
 
+/* 題は 4 行目、選択肢は 5〜11 行目（7 件まで）。箱は 4〜11 行目の中に収める（下は退避してある） */
 static void draw(u8 n)
 {
-    u8 i, rows = (u8)(n ? n + 2 : 3);
-    vdp_fill(BOX_X - 4, ROW_Y(4) + 4, BOX_W + 8, ROW_H * rows + 8, COL_GRAY);
-    vdp_fill(BOX_X, ROW_Y(4) + 8, BOX_W, ROW_H * rows, COL_WHITE);
-    txt_id(8, ROW_Y(4) + 10, g_popup[0], COL_BLUE, COL_WHITE);
+    u8 i, rows = (u8)(n ? n + 1 : 2);
+    vdp_fill(BOX_X - 4, ROW_Y(4) - 2, BOX_W + 8, ROW_H * rows + 4, COL_GRAY);
+    vdp_fill(BOX_X, ROW_Y(4), BOX_W, ROW_H * rows, COL_WHITE);
+    txt_id(8, ROW_Y(4), g_popup[0], COL_BLUE, COL_WHITE);
     for (i = 0; i < n; i++) item(i, (u8)(i == 0));
-    if (!n) txt_id(40, ROW_Y(6) + 4, T_POPUP_OK, COL_GRAY, COL_WHITE);
+    if (!n) txt_id(40, ROW_Y(5), T_POPUP_OK, COL_GRAY, COL_WHITE);
 }
 
 static void frame(void)
@@ -113,4 +116,35 @@ FAR(void, disconnect_run, (u8 ask))
     g_save.extended = 0;
     save_now();
     screen_change(&scr_night);
+}
+
+/* ---- 依頼と突きつけで、相手と依頼を選ぶ ---- */
+static const u16 npc_names[NPC_COUNT] = { NPC_NAME_IDS };
+
+FAR(u8, pick_npc, (u16 mask, u16 title))
+{
+    u8 ids[POPUP_MAX], n = 0, k;
+    for (k = 1; k <= NPC_COUNT && n < POPUP_MAX; k++) {
+        if (!(mask & (1 << (k - 1)))) continue;
+        ids[n] = k;
+        g_popup[++n] = npc_names[k - 1];
+    }
+    if (!n) { popup_msg(T_ASK_NOBODY); return 0; }
+    g_popup[0] = title;
+    k = popup_run(n);
+    return k ? ids[k - 1] : 0;
+}
+
+FAR(u8, pick_req, (u8 npc))
+{
+    u8 ids[POPUP_MAX], n = 0, t, nt = req_types();
+    for (t = 0; t < nt && n < POPUP_MAX; t++) {
+        if (!req_avail(t, npc)) continue;
+        ids[n] = t;
+        g_popup[++n] = req_label(t);
+    }
+    if (!n) { popup_msg(T_ASK_NONE); return REQ_NONE; }
+    g_popup[0] = T_ASK_WHAT;
+    t = popup_run(n);
+    return t ? ids[t - 1] : REQ_NONE;
 }

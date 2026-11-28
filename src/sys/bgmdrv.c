@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: MIT */
 /* bgmdrv.c — OPLL の BGM と効果音を VBLANK 割り込み（H.TIMI）で 1/60 秒ずつ進める（前作 DECISIONS #71, #74）。
  * 曲データはページ BGMDATA0〜 にあり、割り込みの中で窓 A（8000h）に載せて読み、終わったら窓をメインの状態に戻す。
- * ★このドライバはカーネル（4000h〜）にある（DECISIONS #5）。H.TIMI からはまず RAM の小さな入口に飛び、
- *   g_isr_safe が 1 のとき（カートリッジが 4000h に居るとき）だけ呼ぶ。ディスクの読み書き（4000h に
- *   ディスク ROM が出る）と長い PCM の前後は bgm_hold / bgm_release で包む。
+ * ★このドライバはコードのバンク（BGM）にある（DECISIONS #45。前は #5 でカーネル）。H.TIMI からはまず RAM の小さな
+ *   入口に飛び、g_isr_safe が 1 のとき（カートリッジが 4000h に居るとき）だけ、窓 6000h をこのバンクに切り替えて
+ *   bgm_isr を呼び、終わったら g_bank_code（割り込まれた側のバンク）に戻す。外からは中継（FAR）で呼ぶ。
+ *   ディスクの読み書き（4000h にディスク ROM が出る）と長い PCM の前後は bgm_hold / bgm_release で包む。
  * ★テンポは割り込みの回数でなく時計で数える。turboR のシステムタイマー（I/O E6h/E7h, 3.911µs ごとに 1 進む
  *   16bit）で前の割り込みからの経過を測り、その分だけ進める。短い PCM で割り込みを落としても追いつく。 */
 #include "bgmdrv.h"
+#include "../far.h"
 #include "../ram.h"
 #include "../data/rompages.h"
 
@@ -42,7 +44,7 @@ static void clock_reset(void)
 }
 
 /* ★OPLL はアドレスの後に約 3.4µs、データの後に約 23.5µs 待たせる。R800 は速いので回して待つ */
-void opll_w(u8 reg, u8 val)
+static void opll_w(u8 reg, u8 val)
 {
     volatile u8 i;
     opll_addr = reg;
@@ -198,7 +200,7 @@ static void tick_sfx(void)
 }
 
 /* VBLANK 割り込みから呼ばれる。前の呼び出しからの実時間ぶん進める */
-void bgm_isr(void)
+FAR(void, bgm_isr, (void))
 {
     u16 now;
     u8 n = 0;
@@ -264,7 +266,7 @@ static void rhythm_setup(void)
     opll_w(0x0E, 0x20);
 }
 
-void bgm_play(u8 song)
+FAR(void, bgm_play, (u8 song))
 {
     const u8 *s;
     if (song == g_bgm_song) return;
@@ -286,7 +288,7 @@ void bgm_play(u8 song)
     __asm__("ei");
 }
 
-void bgm_sfx(u8 song)
+FAR(void, bgm_sfx, (u8 song))
 {
     const u8 *s;
     __asm__("di");
@@ -302,7 +304,7 @@ void bgm_sfx(u8 song)
     __asm__("ei");
 }
 
-u8 bgm_playing(void)
+FAR(u8, bgm_playing, (void))
 {
     u8 i;
     if (g_sfx_song) return 1;
@@ -311,18 +313,24 @@ u8 bgm_playing(void)
     return 0;
 }
 
-/* H.TIMI に RAM の入口をつなぐ。入口: push af / g_isr_safe が 0 なら飛ばす / call bgm_isr / pop af / 元のフック */
-void bgm_install(void)
+/* H.TIMI に RAM の入口をつなぐ。入口: push af / g_isr_safe が 0 なら飛ばす / 窓 6000h をこのバンクへ /
+ * call bgm_isr / 窓を g_bank_code（割り込まれた側）へ戻す / pop af / 元のフック。
+ * このバンクの番号は、ここを中継で呼んだときの g_bank_code（far_tramp が入れる） */
+FAR(void, bgm_install, (void))
 {
     u8 *p = g_timi_stub;
-    u16 safe = (u16)&g_isr_safe, isr = (u16)bgm_isr, stub = (u16)g_timi_stub;
-    u8 i;
+    u16 safe = (u16)&g_isr_safe, isr = (u16)bgm_isr_b, stub = (u16)g_timi_stub, mirror = (u16)&g_bank_code;
+    u8 i, bank = g_bank_code;
     __asm__("di");
     *p++ = 0xF5;                                  /* push af */
     *p++ = 0x3A; *p++ = (u8)safe; *p++ = (u8)(safe >> 8);   /* ld a,(g_isr_safe) */
     *p++ = 0xB7;                                  /* or a */
-    *p++ = 0x28; *p++ = 3;                        /* jr z,+3 */
+    *p++ = 0x28; *p++ = 13;                       /* jr z,+13 */
+    *p++ = 0x3E; *p++ = bank;                     /* ld a,BGM のバンク */
+    *p++ = 0x32; *p++ = 0x00; *p++ = 0x68;        /* ld (6800h),a */
     *p++ = 0xCD; *p++ = (u8)isr; *p++ = (u8)(isr >> 8);     /* call bgm_isr */
+    *p++ = 0x3A; *p++ = (u8)mirror; *p++ = (u8)(mirror >> 8); /* ld a,(g_bank_code) */
+    *p++ = 0x32; *p++ = 0x00; *p++ = 0x68;        /* ld (6800h),a */
     *p++ = 0xF1;                                  /* pop af */
     for (i = 0; i < 5; i++) *p++ = H_TIMI[i];     /* 元のフック（ディスクのモーター停止などが使う） */
     *p = 0xC9;                                    /* ret */
@@ -332,13 +340,13 @@ void bgm_install(void)
     __asm__("ei");
 }
 
-void bgm_hold(void)
+FAR(void, bgm_hold, (void))
 {
     g_isr_safe = 0;
     silence();
 }
 
-void bgm_release(void)
+FAR(void, bgm_release, (void))
 {
     u8 ch;
     if (g_bgm_song) {

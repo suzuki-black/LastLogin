@@ -6,6 +6,8 @@
 #include "screen.h"
 #include "common.h"
 #include "view.h"
+#include "popup.h"
+#include "../core/request.h"
 #include "../far.h"
 #include "../ram.h"
 #include "../config.h"
@@ -68,7 +70,8 @@ static void mail_row(u8 i, u8 y, u8 bg)
 {
     u8 d = g_view.list[i], fg = bg == COL_NAVY ? COL_WHITE : COL_BLACK;
     if (!seen(d)) txt_id(1, y, T_LIST_UNREAD, COL_RED, bg);
-    txt_id(3, y, doc_word(d, DH_META), bg == COL_NAVY ? COL_GRAY : COL_DGRAY, bg);
+    if (doc_word(d, DH_META)) txt_id(3, y, doc_word(d, DH_META), bg == COL_NAVY ? COL_GRAY : COL_DGRAY, bg);
+    else ui_date(3, y, doc_when(d), bg == COL_NAVY ? COL_GRAY : COL_DGRAY, bg);   /* 依頼の報告は届いた日時 */
     g_txt_maxcol = 35;                               /* 人物でない差出人（運営など）は長いので切る */
     if (doc_byte(d, DH_WHO)) who_name(doc_byte(d, DH_WHO), 24, y, bg);
     else txt_id(24, y, doc_word(d, DH_META2), fg, bg);
@@ -87,9 +90,27 @@ FAR(void, mail_draw, (void))
 {
     draw_list(T_MAIL_TITLE, mail_row);
     ui_frame(T_MAIL_APP, T_MAIL_TITLE);                    /* ブラウザでなくメールソフト */
+    ui_status(T_MAIL_NEW);
 }
+
+/* 新規作成: メールで頼む。相手にしか見えないが、返事は早くても次の夜（仕様 §7.2）。書くのに 5 分 */
+static void compose(void)
+{
+    u8 mask = g_save.met, npc, t, k;
+    for (k = 0; k < NPC_COUNT; k++) if (g_save.gone_night[k]) mask &= (u8)~(1 << k);
+    npc = pick_npc(mask, T_ASK_WHO);
+    if (!npc) return;
+    t = pick_req(npc);
+    if (t == REQ_NONE) return;
+    g_req_via = VIA_MAIL;
+    req_make(t, npc);
+    g_save.clock += 5;
+    popup_msg(T_MAIL_SENT);
+}
+
 FAR(void, mail_update, (void))
 {
+    if (input_digit() == 1) { compose(); return; }
     if (!update_list(mail_row)) return;
     g_view.doc = g_view.list[g_cursor];
     g_view.src = VS_DOC;

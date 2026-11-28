@@ -345,7 +345,71 @@ proc n4_log_open {} {
 proc n4_memo {} { digit 3 ; wait_screen _scr_memo {shot n4_memo ; ok {[memo_count] >= 1} "メモ帳に出典つきで残る（[memo_count] 件）" ; key 7 0x04 ; wait_screen _scr_desk n4_people} }
 proc n4_people {} {
     digit 4
-    wait_screen _scr_people {key 8 0x01 ; after time 1.0 {shot n4_people ; ok {$::guests_ok == 6 && $::guest_back == $::guests_ok} "ゲストブックは各人のサイトから入り、閉じると元のページへ（$::guests_ok 件）" ; finish}}
+    wait_screen _scr_people {key 8 0x01 ; after time 1.0 {shot n4_people ; ok {$::guests_ok == 6 && $::guest_back == $::guests_ok} "ゲストブックは各人のサイトから入り、閉じると元のページへ（$::guests_ok 件）" ; n4_rest}}
+}
+
+# ---- 第 4 夜を最後まで遊び、第 5 夜に依頼をする（Phase 3） ----
+proc n4_rest {} { key 7 0x04 ; wait_screen _scr_desk {digit 1 ; wait_screen _scr_browser {digit 1 ; wait_screen _scr_chat {play_night 4 n5_start}}} }
+proc n5_start {} { wait_screen _scr_night {enter_chat 5 n5_chat} }
+# 夜の扉 → 接続 → デスクトップ → ブラウザ → チャットに入ったら then
+proc enter_chat {n then} {
+    key 8 0x01
+    wait_screen _scr_dialer [list en_chat_dial $then]
+}
+proc en_chat_dial {then} { key 8 0x01 ; after time 0.6 {key 8 0x01} ; wait_connected [list en_chat_conn $then] }
+proc en_chat_conn {then} { key 8 0x01 ; wait_screen _scr_desk [list en_chat_desk $then] }
+proc en_chat_desk {then} { digit 1 ; wait_screen _scr_browser [list digit 1] ; after time 2.0 [list wait_screen _scr_chat $then] }
+proc pending_count {} {
+    set n 0
+    for {set i 0} {$i < 8} {incr i} { if {[debug read memory [expr {$::A_SAVE + $::O(req) + $i * 6}]]} { incr n } }
+    return $n
+}
+proc reports_got {} {
+    set n 0
+    for {set i 0} {$i < 128} {incr i} { if {[debug read memory [expr {$::A_SAVE + $::O(rpt_night) + $i}]]} { incr n } }
+    return $n
+}
+# チャットで頼む: 5 = 頼む → 1 人目 → 1 つ目の依頼
+proc n5_chat {} {
+    shot n5_chat
+    set ::rep0 [reports_got]
+    digit 5
+    after time 1.5 {shot n5_ask_who ; digit 1}
+    after time 3.0 {shot n5_ask_what ; digit 1}
+    after time 9.0 {
+        shot n5_asked
+        set ::pend_chat [expr {[pending_count] + [reports_got] - $::rep0}]
+        ok {$::pend_chat >= 1} "第 5 夜: チャットで頼んだ（待っている報告 [pending_count]、届いた報告 [expr {[reports_got] - $::rep0}]）"
+        key 7 0x04
+        wait_screen _scr_browser {key 7 0x04 ; wait_screen _scr_desk n5_mail}
+    }
+}
+# メールで頼む: HatoBin → 1 = 新規作成 → 1 人目 → 1 つ目の依頼 →「送信しました」
+proc n5_mail {} {
+    digit 2
+    wait_screen _scr_mail {
+        set ::pend0 [pending_count]
+        digit 1
+        after time 1.5 {digit 1}
+        after time 3.0 {shot n5_mail_what ; digit 1}
+        after time 4.5 {shot n5_mail_sent ; key 8 0x01}
+        after time 5.5 {
+            ok {[pending_count] > $::pend0} "第 5 夜: メールで頼んだ（待っている報告 [pending_count]）"
+            key 7 0x04
+            wait_screen _scr_desk {digit 1 ; wait_screen _scr_browser {digit 1 ; wait_screen _scr_chat {play_night 5 n6_start}}}
+        }
+    }
+}
+proc n6_start {} {
+    wait_screen _scr_night {
+        shot night6
+        enter_chat 6 n6_chat
+    }
+}
+proc n6_chat {} {
+    ok {[reports_got] > $::rep0} "第 6 夜: 頼んだことの報告のメールが届いた（[expr {[reports_got] - $::rep0}] 通）"
+    key 7 0x04
+    wait_screen _scr_browser {key 7 0x04 ; wait_screen _scr_desk {digit 2 ; wait_screen _scr_mail {shot n6_mail ; key 8 0x01 ; wait_screen _scr_view {shot n6_report ; finish}}}}
 }
 proc memo_count {} {
     set n 0
@@ -370,4 +434,4 @@ if {[info exists ::env(NODISK)]} {
 } else {
     after time 1.0 [list wait_ready phase1 80]
 }
-after time 1200 {say "NG   全体の時間切れ" ; incr ::fail ; finish}
+after time 2200 {say "NG   全体の時間切れ" ; incr ::fail ; finish}

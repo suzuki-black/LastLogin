@@ -42,7 +42,9 @@ TEXT_COLS = 57            # 時刻（58 桁目から）の手前まで
 HANDLE_COLS = 8           # {あなた} の幅
 NIGHT_DEFAULT_END = 26 * 60
 OP = {"SAY": 1, "CONT": 2, "SYS": 3, "SET": 4, "CLR": 5, "CLUE": 6, "TRUST": 7, "COUNT": 8,
-      "ENTER": 9, "LEAVE": 10, "BGM": 11, "PCM": 12, "HOST": 13, "CHOICE": 14, "OPEN": 15, "END": 0xFF}
+      "ENTER": 9, "LEAVE": 10, "BGM": 11, "PCM": 12, "HOST": 13, "CHOICE": 14, "OPEN": 15, "ENTERBY": 16,
+      "GONE": 17, "PANIC": 18, "END": 0xFF}
+GLYPHS = {"①": 1}          # {字:①}: 漢字ROM に無い字。src/sys/text.c の専用の字形（02h + 番号）
 OPEN = {"mail": 1, "bbs": 2, "web": 3, "log": 4, "memo": 5, "people": 6}
 DIAL = {"normal": 0, "busy": 1, "slow": 2, "fast": 3}
 NO_HANG = set("、。，．」』）〕］｝〉》！？!?)]}ー～…・ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ")
@@ -102,21 +104,31 @@ def load_defines(path, prefix):
 
 
 def sj_text(text, where):
-    """本文を Shift-JIS に。{あなた} はハンドルの印 01h"""
-    parts = text.split("{あなた}")
-    out = b"\x01".join(encode(p, where) for p in parts)
-    return out
+    """本文を Shift-JIS に。{あなた} はハンドルの印 01h、{字:①} は専用の字形の印 02h + 番号"""
+    out = bytearray()
+    for k, piece in enumerate(re.split(r"(\{あなた\}|\{字:.\})", text)):
+        if piece == "{あなた}":
+            out += b"\x01"
+        elif piece.startswith("{字:"):
+            ch = piece[3]
+            if ch not in GLYPHS:
+                die(f"{where}: {piece} の字形は無い（使えるのは {''.join(GLYPHS)}）")
+            out += bytes([2, GLYPHS[ch]])
+        elif piece:
+            out += encode(piece, where)
+    return bytes(out)
 
 
 def sj_width(sj):
-    return width(sj.replace(b"\x01", b"")) + sj.count(b"\x01") * HANDLE_COLS
+    plain = re.sub(rb"\x02.", b"", sj)
+    return width(plain.replace(b"\x01", b"")) + sj.count(b"\x01") * HANDLE_COLS + 2 * (len(sj) - len(plain)) // 2
 
 
 def chars(sj):
-    """Shift-JIS を 1 字ずつに分ける"""
+    """Shift-JIS を 1 字ずつに分ける（専用の字形 02h + 番号は 1 字）"""
     i, out = 0, []
     while i < len(sj):
-        lead = 0x81 <= sj[i] <= 0x9F or 0xE0 <= sj[i] <= 0xFC
+        lead = 0x81 <= sj[i] <= 0x9F or 0xE0 <= sj[i] <= 0xFC or sj[i] == 2
         n = 2 if lead else 1
         out.append(sj[i:i + n])
         i += n
@@ -172,7 +184,9 @@ class Builder(ExprMixin):
         self.texts = Texts()
         self.nights = []
         self.hints = []
+        self.as_lines = []          # なりすましの発言（lint は文体の決まりを見ない）
         self.npc_name_ids = [self.texts.add(sj_text(r["handle"], "npc.csv")) for r in npcs.values()]
+        self.npc_host_ids = [self.texts.add(sj_text(f"({r['host']})", "npc.csv")) for r in npcs.values()]
 
     def npc(self, name, where):
         if name not in self.npc_no:
@@ -197,13 +211,19 @@ class Builder(ExprMixin):
 
     def command(self, word, rest, where):
         if word == "chat":
-            m = re.match(r"(\S+)\s+(.+)", rest)
+            m = re.match(r"(\w+)(?:/(\w+))?\s+(.+)", rest)
             if not m:
-                die(f"{where}: chat 話者 本文")
-            return self.say(m.group(1), m.group(2), where)
+                die(f"{where}: chat 話者 本文（なりすましは 話者/書いた人）")
+            if m.group(2):
+                self.npc(m.group(2), where)
+                self.as_lines.append((m.group(1), m.group(2), where))
+            return self.say(m.group(1), m.group(3), where)
         if word == "sys":
             rows = wrap(sj_text(rest, where), TEXT_COLS - 3, where)
             return b"".join(bytes([OP["SYS"]]) + self.texts.add(r).to_bytes(2, "little") for r in rows)
+        m = re.fullmatch(r"enter\s+(\w+)\s+by\s+(\w+)", f"{word} {rest.strip()}")
+        if m:                                      # なりすましの入室: 入室の行のホストは、実際に入った人のもの
+            return bytes([OP["ENTERBY"], self.npc(m.group(1), where), self.npc(m.group(2), where)])
         if word in ("enter", "leave"):
             return bytes([OP[word.upper()], self.npc(rest.strip(), where)])
         if word == "here":
@@ -424,12 +444,16 @@ def main(out_h, max_pages, text_pages):
         print(f"build_art: 画像 {nimg}（地の色ごと）, {abytes} B = {apages} / {ART_PAGES} ページ")
     if len(docs) > 255:
         die(f"文書が {len(docs)} 個で、255 個を超えた（メモ帳が 1 バイトで指す）")
-    # SCN0 の先頭: [夜の数][{ページ, 位置} × 夜][文書の数 u16][{ページ, 位置} × 文書]
-    head = 1 + 3 * len(blobs) + 2 + 3 * len(docs)
+    from build_req import ReqBuilder
+    req, b.req_rows = ReqBuilder(b, sj_text, db.reports if docs else {}).blob()
+    if len(req) > PAGE_BODY:
+        die(f"依頼の表が {len(req)} B で 1 ページに入らない")
+    # SCN0 の先頭: [夜の数][{ページ, 位置} × 夜][文書の数 u16][{ページ, 位置} × 文書][依頼の表の {ページ, 位置}]
+    head = 1 + 3 * len(blobs) + 2 + 3 * len(docs) + 3
     pages = [bytearray(head)]
     pages[0][0] = len(blobs)
     pages[0][1 + 3 * len(blobs):3 + 3 * len(blobs)] = len(docs).to_bytes(2, "little")
-    for k, blob in enumerate(blobs + docs):
+    for k, blob in enumerate(blobs + docs + [req]):
         if len(pages[-1]) + len(blob) > PAGE_BODY:
             pages.append(bytearray())
         pos = len(pages[-1])
@@ -469,6 +493,7 @@ def write_header(out_h, b, npcs, ui_pages):
     lines.append("/* 人物の名前（文字列の id）と名前の色。添字は NPC_x - 1 */")
     lines.append("#define NPC_NAME_IDS " + ", ".join(f"0x{t:04X}" for t in b.npc_name_ids))
     lines.append("#define NPC_COLORS " + ", ".join(r["color"] for r in npcs.values()))
+    lines.append("#define NPC_HOST_IDS " + ", ".join(f"0x{t:04X}" for t in b.npc_host_ids))
     lines.append("#define NPC_TRUST0 " + ", ".join(r["trust"] for r in npcs.values()))
     lines += ["#endif", ""]
     text = "\n".join(lines)

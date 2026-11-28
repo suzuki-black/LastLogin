@@ -3,6 +3,8 @@
 #
 #   make              bin/LastLogin.rom と bin/save.dsk
 #   make test         core/ の PC 単体テスト (gcc)
+#   make lint         シナリオのフェアさの検査（仕様 §7.4）
+#   make walk         全分岐の乱択探索（仕様 §11）。WALK=回数（既定 3000）。build/walk_report.txt
 #   make run          openMSX (FS-A1ST, FDD あり) で起動（作者が遊ぶ用。本体の設定のまま）
 #   make check        ヘッドレスで起動 → 診断・保存 → 第 1〜3 夜を自動で最後まで → 続きから → 第 4 夜に情報源を全部開く
 #   make check-nodisk ディスク無しでも起動することを確認
@@ -53,7 +55,7 @@ COBJ     := $(patsubst src/%.c,$(OBJ)/%.rel,$(CSRC))
 AOBJ     := $(patsubst src/%.s,$(OBJ)/%.rel,$(ASRC)) $(OBJ)/far_stubs.rel
 CRT0     := $(OBJ)/sys/crt0.rel
 
-.PHONY: all test run check check-nodisk check-msx2 clean
+.PHONY: all test lint walk run check check-nodisk check-msx2 clean
 
 all: $(ROM) $(DSK)
 
@@ -67,8 +69,8 @@ src/data/text_ids.h: $(B)/text.stamp
 	@:
 
 # シナリオは画面の文言の後ろの文字列のページを使い、曲と PCM の名前を引くので、それらの後に作る
-$(B)/scn.stamp: tools/build_scn.py tools/build_doc.py tools/build_art.py tools/scn_expr.py tools/build_data.py data/npc.csv \
-                $(wildcard data/scn/*.scn data/doc/*.doc data/art/*.py) $(B)/text.stamp $(B)/bgm.stamp $(B)/pcm.stamp
+$(B)/scn.stamp: tools/build_scn.py tools/build_doc.py tools/build_art.py tools/build_req.py tools/scn_expr.py tools/build_data.py \
+                data/npc.csv $(wildcard data/*.csv data/scn/*.scn data/doc/*.doc data/art/*.py) $(B)/text.stamp $(B)/bgm.stamp $(B)/pcm.stamp
 	$(PYTHON) tools/build_scn.py src/data/scn_ids.h $(SCN_PAGES) $(TEXT_PAGES)
 	@touch $@
 src/data/scn_ids.h src/data/art_ids.h: $(B)/scn.stamp
@@ -124,7 +126,7 @@ $(DSK): tools/mkblank_dsk.py
 
 # ---- PC 単体テスト ----
 TESTS := $(wildcard tests/test_*.c)
-CORE_PC := src/core/save.c src/core/fat12.c src/core/rng.c src/core/scn_vm.c src/core/scn_cond.c src/core/doc.c src/core/replay.c tests/pc_stubs.c
+CORE_PC := src/core/save.c src/core/fat12.c src/core/rng.c src/core/scn_vm.c src/core/scn_cond.c src/core/doc.c src/core/replay.c src/core/request.c tests/pc_stubs.c
 test: $(B)/scn.stamp
 	@mkdir -p $(B)/tests
 	@set -e; for t in $(TESTS); do \
@@ -132,6 +134,15 @@ test: $(B)/scn.stamp
 	  gcc -std=c99 -Wall -Wextra -Werror -Isrc -o $(B)/tests/$$n $$t $(CORE_PC); \
 	  $(B)/tests/$$n; \
 	done
+
+lint: $(B)/scn.stamp
+	$(PYTHON) tools/lint_scn.py
+
+WALK ?= 3000
+walk: $(B)/scn.stamp
+	@mkdir -p $(B)/tests
+	gcc -std=c99 -O2 -Wall -Wextra -Werror -Isrc -o $(B)/tests/walk tests/walk.c $(CORE_PC)
+	$(B)/tests/walk $(WALK)
 
 # ---- openMSX ----
 run: all
@@ -151,7 +162,7 @@ check: all $(B)/save_offsets.tcl
 	@cp $(ROM) $(B)/run/LastLogin.rom
 	@$(PYTHON) tools/mkblank_dsk.py $(B)/run/save.dsk >/dev/null
 	@$(OMSX_COPY)
-	-OUT=$(abspath $(B))/run/check.txt SHOTDIR=$(abspath $(B))/run MAP=$(abspath $(MAP)) timeout 1300 \
+	-OUT=$(abspath $(B))/run/check.txt SHOTDIR=$(abspath $(B))/run MAP=$(abspath $(MAP)) timeout 2400 \
 	  $(OPENMSX_T) -machine $(MACHINE) -carta $(abspath $(B))/run/LastLogin.rom -romtype ASCII8 \
 	  -diska $(abspath $(B))/run/save.dsk -script $(abspath openmsx/check.tcl) >/dev/null 2>&1
 	@$(call KILL_RUN,run)

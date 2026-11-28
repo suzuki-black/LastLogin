@@ -116,6 +116,75 @@ left 0 ゆきちゃんも好きなんだって。同じ町の人がいるって�
 link TOP ・トップへもどる
 @end
 
+# 第 8 夜から: 12/8 の書き込みは、ハルの文体（句点、全角の（笑）、～も (^^; も無い）。シオンなら書かない
+@page SHION DIARY from=8
+status にっき更新しました～ (^^;
+title シオンのお部屋 - にっき
+url http://www.shiominet.ne.jp.example/~shion_t/diary.html
+bg 15
+bgm SHION
+counter 2600 +40
+updated 1998-12-08
+center 14 ＊ にっき ＊
+
+left 13 ■12月8日
+left 0 しばらく旅に出ます。みんな、探さないでください。
+left 0 帰ったら、またお部屋に行きます。心配しないでね（笑）
+clue C_HP_UPDATED
+
+left 13 ■11月24日
+left 0 土曜日、ある人と会うことにしたよ～。
+left 0 ずっとメールしてた人。会うって決めたら、なんだか緊張してきちゃった(^^;
+left 0 ちゃんと話せるかな～
+
+left 13 ■11月22日
+left 0 課題がおわらない～。ポスターの締め切りが近いの。
+left 0 夜はお部屋に行って、みんなとおしゃべり。新しい人が来て、なんだかうれしい～
+
+left 13 ■11月15日
+left 0 駅前のケーキ屋さんで、モンブランを買ったよ～。
+left 0 ゆきちゃんも好きなんだって。同じ町の人がいるって、うれしいね(^^;
+
+link TOP ・トップへもどる
+@end
+
+# 第 8 夜から: 失踪の後に誰かがパスワードで入って更新した（最終更新日 12/08）。見に来る人が急に増えてカウンタが跳ねる（DECISIONS #46）
+@page SHION TOP from=8
+status ようこそ シオンのお部屋へ～ 今日も来てくれてありがと～ (^^;
+# 曲の趣味: オルゴール風のゆったりした三拍子のワルツ。高音の澄んだ音色で、少し寂しげな短調が混ざる（やさしく見せているが、どこか秘密がある）
+title シオンのお部屋
+url http://www.shiominet.ne.jp.example/~shion_t/
+bg 15
+bgm SHION
+counter 5050 +60
+updated 1998-12-08
+center 14 ようこそ！ シオンのお部屋へ
+center 13 ～ since 1998.9 ～
+image SHION
+image LINE_RAINBOW
+marquee 14 ＊ 来てくれてありがとう～ ゆっくりしていってね～ (^^; ＊
+
+center 6 キリ番を踏んだ方は、ゲストブックで教えてね～
+
+left 13 ここは、デザインの勉強をしているシオンのお部屋です。
+left 13 描いた絵や、毎日のことを、ゆるゆる載せていきます(^^;
+
+link PROFILE ・プロフィール
+link DIARY ・にっき
+left 3 ・ギャラリー（工事中です～）
+image KOJICHU left
+link GUEST ・ゲストブック
+
+left 13 ＜リンク＞
+link SITE:MUGI ・夜ふかし喫茶（ムギさん）
+link SITE:YUKI ・ゆきうさぎの小部屋（ゆきちゃん）
+link SITE:HARU ・ハルの書斎（ハルさん）
+
+center 3 推奨環境: Mac で作りました。Windows だと字が化けるかも～
+clue C_SHION_MAC
+center 3 リンクフリーです。バナーは工事中(^^;
+@end
+
 # ===================== ハル =====================
 
 @page HARU TOP from=2

@@ -8,6 +8,7 @@
 #include "core/save.h"
 #include "core/doc.h"
 #include "core/scn_ops.h"
+#include "core/request.h"
 #include "data/scn_ids.h"
 
 /* 23:00 から 2 分ずつリロードし、選択肢が出たら pick[i]（0 = 黙る）を選ぶ。行の数を返す */
@@ -43,6 +44,15 @@ static void test_replay(unsigned rows)
     CHECK(k == rows);                                  /* チャットに出た行と同じ数（自分の発言と返事も） */
     CHECK(log_replay(1, 0, &r) && r.kind == LR_SYS && r.time == 23 * 60);   /* 最初は 23:00 の「入室しました」 */
     CHECK(log_replay(1, 1, &r) && r.kind == LR_SAY && r.spk == NPC_MUGI);   /* 次にムギ */
+    {                                                  /* 行に付いた手がかり: シオンの「Mac が爆弾」の行は C_SHION_MAC */
+        unsigned found = 0, none = 0;
+        for (k = 0; k < rows; k++) {
+            u8 c = log_clue(1, (u16)k);
+            if (c == C_SHION_MAC) { found++; CHECK(log_replay(1, (u16)k, &r) && r.spk == NPC_SHION); }
+            if (c == 0xFF) none++;
+        }
+        CHECK(found == 1 && none > rows - 10);
+    }
 }
 
 static void test_night2(void)
@@ -90,6 +100,46 @@ static void test_docs(void)
     CHECK(has_clue(C_SHION_MAC));
 }
 
+/* 依頼: メールで頼むと次の夜の始めに報告が届く。同じ人に同じ依頼は 1 回だけ。表に無い組み合わせは断りがすぐ届く */
+static unsigned reports(void)
+{
+    unsigned n = 0, i;
+    for (i = 0; i < REPORT_MAX; i++) if (g_save.rpt_night[i]) n++;
+    return n;
+}
+
+static void test_requests(void)
+{
+    u8 t, npc, made = 0, nt;
+    unsigned before;
+    save_new(&g_save);
+    g_save.met = 0xFF;
+    g_save.night = 5;
+    vm_start(5);
+    g_save.clock = 23 * 60;
+    vm_reload();
+    nt = req_types();
+    CHECK(nt >= 12);
+    before = reports();
+    for (t = 0; t < nt && !made; t++)
+        for (npc = 1; npc <= NPC_COUNT && !made; npc++)
+            if (req_avail(t, npc)) {
+                g_req_via = VIA_MAIL;
+                req_make(t, npc);
+                CHECK(!req_avail(t, npc));            /* 2 回目は並ばない */
+                made = 1;
+            }
+    CHECK(made);
+    g_save.clock = 25 * 60;
+    vm_reload();
+    CHECK(reports() == before);                        /* メールの返事はこの夜には来ない */
+    g_save.night = 6;
+    vm_start(6);
+    g_save.clock = 23 * 60;
+    vm_reload();
+    CHECK(reports() == before + 1);                    /* 次の夜の始め（接続した時点）に届く */
+}
+
 int main(void)
 {
     static const u8 first[16] = { 1, 1, 1, 3, 1, 1 };
@@ -121,6 +171,7 @@ int main(void)
     CHECK(g_save.trust[NPC_SHION - 1] == 5 + 1 - 1);
     test_night2();
     test_docs();
+    test_requests();
     CHECK_DONE("vm");
     return 0;
 }

@@ -11,7 +11,8 @@
 #define SAVE_MAGIC    0x4C4C5356UL   /* "VSLL" */
 #define SAVE_VERSION  1
 
-typedef struct { u8 req; u8 npc; u8 night; u16 at; } PendingReq;        /* 依頼の結果が届く夜と時刻（req = 0 は空き） */
+/* 届くのを待っている依頼の結果・突きつけ・断り（kind = 0 は空き。core/request.c） */
+typedef struct { u8 kind, idx, npc, night; u16 at; } PendingReq;
 typedef struct { u8 stream; u8 night; u16 line; } MemoRef;              /* 写した行（stream = 0 は空き） */
 typedef struct { u8 sex, age, job, same_as, trust; } PersonNote;        /* 人物メモ: プレイヤーのいまの考え（0 = 未記入） */
 
@@ -43,6 +44,11 @@ typedef struct {
     u8  met;                         /* 一度でも部屋で会った人物（人物メモに並べる） */
     u8  visits[NPC_MAX];             /* 自分がその人のページを開いた回数（カウンタに足す） */
     u8  doc_seen[32];                /* 読んだ文書（メールの未読の印。文書 255 個まで） */
+    u8  rpt_night[REPORT_MAX];       /* 報告のメールが届いた夜（0 = まだ） */
+    u16 rpt_min[REPORT_MAX];         /* その夜の分 */
+    u8  asked[REQ_TYPE_MAX];         /* 依頼の種類ごとに、もう頼んだ人物のビット */
+    u8  gone_night[NPC_MAX];         /* 消えた夜（0 = 消えていない）。その時刻から発言も入室もしない */
+    u16 gone_min[NPC_MAX];
 } SaveData;
 
 #define SET_AUTO_RELOAD 0x01

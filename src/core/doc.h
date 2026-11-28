@@ -17,6 +17,7 @@
 #define DA_HEADER 64        /* メールのヘッダ（ヘッダを出すときだけ） */
 #define DA_MARQUEE 128      /* 右から左へ流れる文字 */
 #define DOC_NONE  0xFF
+#define DOC_REPORT 0xFE     /* 見え始める夜がこれなら依頼の報告（DH_MIN = 報告の番号） */
 
 /* 文書の見出し（build_doc.py の並びのとおり） */
 #define DH_KIND 0
@@ -49,6 +50,7 @@ u8   doc_page(u8 site, u8 page);                     /* そのページの、い
 extern u8 g_doclist[DOCLIST_MAX];
 u8   doc_list_tmp(u8 kind, u8 group);                /* doc_list の結果を g_doclist に（別のバンクから呼ぶ入口） */
 u16  doc_rows(u8 i);
+u16  doc_when(u8 i);                                 /* 届いた日時（夜 × 2048 + 分） */
 void doc_row(u8 i, u16 k, DocRow *r);                /* k 行目。手がかりの行なら手がかりを得る */
 u16  doc_word(u8 i, u8 at);                          /* 見出しの 16bit の欄 */
 u8   doc_byte(u8 i, u8 at);
@@ -57,4 +59,5 @@ u32  doc_counter(u8 i);                              /* アクセスカウンタ
 /* 過去ログ: その夜にチャットに出た k 行目（実行した出来事と選んだ発言から再生する）。無ければ 0 */
 u8   log_replay(u8 night, u16 k, LogRow *out);
 u16  log_rows(u8 night);
+u8   log_clue(u8 night, u16 k);                      /* その行に付いている手がかり（無ければ 0xFF） */
 #endif

@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /* memo.c — メモ帳（仕様 §8.2）。写した行を、出典（どこで・誰が・いつ）つきで 1 件 2 行で並べる。
- * 中身は持たず、チャットの行は過去ログの再生から、文書の行は文書から、そのつど取り出す。SPACE で消す */
+ * 中身は持たず、チャットの行は過去ログの再生から、文書の行は文書から、そのつど取り出す。
+ * SPACE で「突きつける」か「消す」。突きつけは 2 件を組にして、相手と場所（チャット＝みんなの前 / メール＝その人にだけ）を
+ * 選ぶ。組の手がかり（その行に付いた clue）で core/request.c の表を引く */
 #include "screen.h"
 #include "common.h"
 #include "popup.h"
@@ -11,6 +13,8 @@
 #include "../data/text_ids.h"
 #include "../data/scn_ids.h"
 #include "../core/doc.h"
+#include "../core/request.h"
+#include "../core/scn_vm.h"
 #include "../sys/vdp.h"
 #include "../sys/text.h"
 #include "../sys/input.h"
@@ -46,7 +50,8 @@ static void source(const MemoRef *m, u8 y, u8 bg)
     switch (doc_byte(m->night, DH_KIND)) {
     case DK_MAIL:
         cx = txt_id(1, y, T_MEMO_SRC_MAIL, COL_GRAY, bg);
-        cx = txt_id((u8)(cx + 1), y, doc_word(m->night, DH_META), COL_GRAY, bg);
+        if (doc_word(m->night, DH_META)) cx = txt_id((u8)(cx + 1), y, doc_word(m->night, DH_META), COL_GRAY, bg);
+        else cx = ui_date((u8)(cx + 1), y, doc_when(m->night), COL_GRAY, bg);   /* 依頼の報告は届いた日時 */
         g_txt_maxcol = 63;
         txt_id((u8)(cx + 1), y, doc_word(m->night, DH_META2), COL_GRAY, bg);
         g_txt_maxcol = 0;
@@ -115,6 +120,60 @@ FAR(void, memo_draw, (void))
     ui_status(T_MEMO_HELP);
 }
 
+/* メモの行に付いている手がかり（無ければ 0xFE。0xFE どうしは表に無いので、外れとして流される） */
+static u8 clue_of(const MemoRef *m)
+{
+    DocRow d;
+    u8 c;
+    if (m->stream == 1) { c = log_clue(m->night, m->line); return c == 0xFF ? 0xFE : c; }
+    doc_row(m->night, m->line, &d);
+    return d.attr & DA_CLUE ? d.arg : 0xFE;
+}
+
+static void contra(u8 first, u8 second)
+{
+    u8 mask = g_save.met, npc, k;
+    for (k = 0; k < NPC_COUNT; k++) if (g_save.gone_night[k]) mask &= (u8)~(1 << k);
+    npc = pick_npc(mask, T_CONTRA_WHO);
+    if (!npc) return;
+    g_popup[0] = T_CONTRA_VIA; g_popup[1] = T_CONTRA_CHAT; g_popup[2] = T_CONTRA_MAIL;
+    k = popup_run(2);
+    if (!k) return;
+    g_req_target = npc;
+    g_req_via = k == 1 ? VIA_CHAT : VIA_MAIL;
+    contra_make(clue_of(&g_save.memo[first]), clue_of(&g_save.memo[second]));
+    if (g_req_via == VIA_CHAT) vm_log_ask(T_CONTRA_SAY, npc);      /* みんなの前で見せた（ログに残る） */
+    g_save.clock += 2;
+    popup_msg(T_CONTRA_SENT);
+}
+
+static void act(void)
+{
+    u8 i = nth((u8)g_view.cur);
+    if (g_step) {                                    /* 2 件目を選んだ */
+        g_step = 0;
+        ui_status(T_MEMO_HELP);
+        if (i != g_view.list[0]) contra(g_view.list[0], i);
+        return;
+    }
+    g_popup[0] = T_MEMO_ACT; g_popup[1] = T_MEMO_ACT_CONTRA; g_popup[2] = T_MEMO_ACT_DEL;
+    switch (popup_run(2)) {
+    case 1:
+        g_step = 1;
+        g_view.list[0] = i;
+        ui_status(T_MEMO_PICK2);
+        break;
+    case 2:
+        g_save.memo[i].stream = 0;
+        g_view.total = count();
+        if (g_view.cur && g_view.cur >= g_view.total) g_view.cur--;
+        g_dirty = 1;
+        break;
+    default:
+        break;
+    }
+}
+
 FAR(void, memo_update, (void))
 {
     u8 p = input_pressed();
@@ -125,16 +184,11 @@ FAR(void, memo_update, (void))
     if (g_view.cur >= g_view.top + PER) g_view.top = (u16)(g_view.cur - PER + 1);
     if (top != g_view.top) draw_entries();
     else if (old != g_view.cur) { entry((u8)(old - top)); entry((u8)(g_view.cur - top)); }
-    if (p & BTN_CANCEL) screen_change(&scr_desk);
-    if ((p & BTN_OK) && g_view.total) {
-        g_popup[0] = T_MEMO_DEL; g_popup[1] = T_YES; g_popup[2] = T_NO;
-        if (popup_run(2) == 1) {
-            g_save.memo[nth((u8)g_view.cur)].stream = 0;
-            g_view.total = count();
-            if (g_view.cur && g_view.cur >= g_view.total) g_view.cur--;
-            g_dirty = 1;
-        }
+    if (p & BTN_CANCEL) {
+        if (g_step) { g_step = 0; ui_status(T_MEMO_HELP); }
+        else screen_change(&scr_desk);
     }
+    if ((p & BTN_OK) && g_view.total) act();
 }
 
 SCREEN(scr_memo, memo_init, memo_update, memo_draw, 0)

@@ -70,7 +70,7 @@ def load_ui(path):
         if key in seen:
             die(f"{path}:{ln}: キー '{key}' が重複")
         seen.add(key)
-        sj = encode(text, f"{path}:{ln}")
+        sj = b"\x03".join(encode(t, f"{path}:{ln}") for t in text.split("{相手}"))   # {相手} = 依頼の相手の名前（03h）
         if width(sj) > TEXT_COLS:
             die(f"{path}:{ln}: {width(sj)} 桁で 1 行（{TEXT_COLS} 桁）に入らない")
         rows.append((key, sj))

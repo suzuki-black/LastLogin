@@ -20,6 +20,9 @@
 static const u16 npc_names[NPC_COUNT] = { NPC_NAME_IDS };
 static const u8 npc_colors[NPC_COUNT] = { NPC_COLORS };
 
+static const u16 npc_hosts[NPC_COUNT] = { NPC_HOST_IDS };
+static const char *npc_host(u8 npc) { return txt_ptr(npc_hosts[(npc ? npc : 1) - 1]); }
+
 static u8 name_color(u8 spk) { return spk == SPK_PLAYER ? COL_NAVY : npc_colors[spk - 1]; }
 
 /* 名前を描いて次の桁を返す（y < 0 相当の「描かずに幅だけ」は draw = 0） */
@@ -45,10 +48,21 @@ static void row_body(const LogRow *r, u8 y)
         cx = txt_id(1, y, T_CHAT_STAR, COL_GRAY, CHAT_BG);
         txt_id(cx, y, r->text, COL_DGRAY, CHAT_BG);
         break;
+    case LR_ASK:                                     /* 自分の依頼・突きつけ: 03h は相手の名前 */
+        cx = name_at(1, y, SPK_PLAYER, 1);
+        cx = txt_id(cx, y, T_CHAT_ARROW, COL_GRAY, CHAT_BG);
+        g_txt_target = r->spk;
+        txt_id(cx, y, r->text, COL_BLACK, CHAT_BG);
+        break;
     default:
         cx = txt_id(1, y, T_CHAT_STAR, COL_GRAY, CHAT_BG);
         cx = name_at(cx, y, r->spk, 1);
-        txt_id(cx, y, r->kind == LR_ENTER ? T_CHAT_ENTER : T_CHAT_LEAVE, COL_DGRAY, CHAT_BG);
+        cx = txt_id(cx, y, r->kind == LR_ENTER ? T_CHAT_ENTER : T_CHAT_LEAVE, COL_DGRAY, CHAT_BG);
+        if (r->kind == LR_ENTER && (r->text & ENTER_HOST)) {   /* 管理人がホストを出す設定にした夜から（なりすましは実際の人） */
+            g_txt_maxcol = TIME_COL - 1;
+            txt_draw((u8)(cx + 1), y, npc_host((u8)r->text), COL_GRAY, CHAT_BG);
+            g_txt_maxcol = 0;
+        }
     }
     ui_clock(TIME_COL, y, r->time, COL_GRAY, CHAT_BG);
 }
@@ -102,11 +116,11 @@ void chat_scroll(u8 older)
 
 void chat_draw_buttons(void)
 {
-    static const u8 col[4] = { 32, 39, 50, 57 };
-    static const u8 wid[4] = { 6, 10, 6, 6 };
-    static const u16 ids[4] = { T_CHAT_BTN_SAY, T_CHAT_BTN_RELOAD, T_CHAT_BTN_LEAVE, T_CHAT_BTN_AUTO };
+    static const u8 col[BTN_COUNT] = { 25, 38, 49, 56, 31 };
+    static const u8 wid[BTN_COUNT] = { 5, 10, 6, 6, 6 };
+    static const u16 ids[BTN_COUNT] = { T_CHAT_BTN_SAY, T_CHAT_BTN_RELOAD, T_CHAT_BTN_LEAVE, T_CHAT_BTN_AUTO, T_CHAT_BTN_ASK };
     u8 i, y = ROW_Y(2);
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < BTN_COUNT; i++) {
         u8 sel = (u8)(i == g_cursor);
         u8 bg = sel ? COL_NAVY : COL_GRAY;
         u8 fg = (i == BTN_SAY && g_chat_can_say) ? COL_YELLOW : (i == BTN_AUTO && g_chat_auto) ? COL_CYAN : COL_WHITE;

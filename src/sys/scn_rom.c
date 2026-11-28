@@ -4,6 +4,7 @@
 #include "bank.h"
 #include "../config.h"
 #include "../core/doc.h"
+#include "../core/request.h"
 #include "../data/rompages.h"
 
 const u8 *scn_night(u8 night)
@@ -39,6 +40,17 @@ const u8 *scn_doc(u8 i)
     const u8 *dir = doc_dir() + 2 + i * 3;
     u8 page = dir[0];
     u16 off = (u16)(dir[1] | (dir[2] << 8));
+    bank_dataA((u8)(PAGE_SCN0 + page));
+    return (const u8 *)(WIN_DATAA + PAGE_HDR_SIZE + off);
+}
+
+/* 依頼の表: 文書の目次の後ろの {ページ, 位置}（tools/build_scn.py） */
+const u8 *scn_req(void)
+{
+    const u8 *d = doc_dir();
+    const u8 *e = d + 2 + (d[0] | (d[1] << 8)) * 3;
+    u8 page = e[0];
+    u16 off = (u16)(e[1] | (e[2] << 8));
     bank_dataA((u8)(PAGE_SCN0 + page));
     return (const u8 *)(WIN_DATAA + PAGE_HDR_SIZE + off);
 }
