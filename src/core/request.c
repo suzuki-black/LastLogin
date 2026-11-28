@@ -39,6 +39,9 @@ FAR(u8, req_avail, (u8 t, u8 npc))
     return (u8)(!c || scn_cond(b + c));
 }
 
+/* 表の経路の欄に合うか（0 = 何でも。ささやきは、相手にしか見えないのでメールの行にも合う） */
+static u8 via_ok(u8 v) { return (u8)(!v || v == g_req_via || (g_req_via == VIA_WHISPER && v == VIA_MAIL)); }
+
 static void push(u8 kind, u8 idx, u8 npc, u8 night, u16 at)
 {
     u8 i;
@@ -80,7 +83,7 @@ FAR(void, req_make, (u8 t, u8 npc))
         u16 c = rd16(r + 3);
         u8 night;
         u16 at;
-        if (r[0] != t || (r[1] && r[1] != npc) || (r[2] && r[2] != g_req_via)) continue;
+        if (r[0] != t || (r[1] && r[1] != npc) || !via_ok(r[2])) continue;
         if (c && !scn_cond(b + c)) continue;
         due(r[5], rd16(r + 6), &night, &at);
         push(PK_RESULT, i, npc, night, at);
@@ -96,7 +99,7 @@ FAR(void, contra_make, (u8 a, u8 c))
     u16 at;
     for (i = 0, r++; i < n; i++, r += CONTRA_SIZE) {
         if (!((r[0] == a && r[1] == c) || (r[0] == c && r[1] == a))) continue;
-        if ((r[2] && r[2] != npc) || (r[3] && r[3] != g_req_via)) continue;
+        if ((r[2] && r[2] != npc) || !via_ok(r[3])) continue;
         due(DK_NOW, 0, &night, &at);
         push(PK_CONTRA, i, npc, night, at);
         return;

@@ -69,8 +69,8 @@ src/data/text_ids.h: $(B)/text.stamp
 	@:
 
 # シナリオは画面の文言の後ろの文字列のページを使い、曲と PCM の名前を引くので、それらの後に作る
-$(B)/scn.stamp: tools/build_scn.py tools/build_doc.py tools/build_art.py tools/build_req.py tools/scn_expr.py tools/build_data.py \
-                data/npc.csv $(wildcard data/*.csv data/scn/*.scn data/doc/*.doc data/art/*.py) $(B)/text.stamp $(B)/bgm.stamp $(B)/pcm.stamp
+$(B)/scn.stamp: tools/build_scn.py tools/build_doc.py tools/build_art.py tools/build_req.py tools/build_end.py tools/scn_expr.py tools/build_data.py \
+                data/npc.csv $(wildcard data/*.csv data/*.txt data/scn/*.scn data/doc/*.doc data/art/*.py) $(B)/text.stamp $(B)/bgm.stamp $(B)/pcm.stamp
 	$(PYTHON) tools/build_scn.py src/data/scn_ids.h $(SCN_PAGES) $(TEXT_PAGES)
 	@touch $@
 src/data/scn_ids.h src/data/art_ids.h: $(B)/scn.stamp
@@ -126,7 +126,7 @@ $(DSK): tools/mkblank_dsk.py
 
 # ---- PC 単体テスト ----
 TESTS := $(wildcard tests/test_*.c)
-CORE_PC := src/core/save.c src/core/fat12.c src/core/rng.c src/core/scn_vm.c src/core/scn_cond.c src/core/doc.c src/core/replay.c src/core/request.c tests/pc_stubs.c
+CORE_PC := src/core/save.c src/core/fat12.c src/core/rng.c src/core/scn_vm.c src/core/scn_cond.c src/core/doc.c src/core/replay.c src/core/request.c src/core/ending.c tests/pc_stubs.c
 test: $(B)/scn.stamp
 	@mkdir -p $(B)/tests
 	@set -e; for t in $(TESTS); do \

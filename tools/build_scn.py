@@ -10,6 +10,7 @@
     @dial normal|busy|slow    その夜の接続の演出（仕様 §4.3）
     @at 23:10 [if 条件]       ここから次の @at までが 1 つの出来事。その時刻を過ぎて最初のリロードで、条件を見て出す
     chat 話者 本文            発言（話者は npc.csv の id）。本文の {あなた} はプレイヤーのハンドル
+    whisper 話者 本文         話者からプレイヤーへのささやき（1 対 1 の内緒話。ほかの人には見えない。第 10 夜から）
                               行末の @hint(話者, 性格) は lint 用の印（画面には出ない。仕様 §7.4）
     sys 本文                  入室・退室以外のシステムの行
     enter 話者 / leave 話者   入退室（入室者一覧と「〜さんが入室しました」の行）
@@ -17,6 +18,7 @@
     set F_x / clr F_x / clue C_x / trust 話者 +1 / count N_x +1
     bgm 名前 / bgm off / pcm 名前 / host on|off
     open mail|bbs|log|memo|people / open web 人物      情報源を開ける（docs/DOC_FORMAT.md）
+    open whisper / open verdict                         ささやき（第 10 夜）・推理の提出（第 12 夜）を使えるようにする
     choice until 23:20        自分の発言を選ぶ（次の行から > の行が 2〜4 個、- の行が 0〜1 個）
       > 本文 -> 効果 …        選んだときの効果（set F_x  clr F_x  clue C_x  trust(話者,±n)  count(N_x,±n)）
           chat 話者 返事      > より深く字下げした行は、その選択肢の返事（自分の発言の次のリロードで出る）
@@ -45,7 +47,7 @@ OP = {"SAY": 1, "CONT": 2, "SYS": 3, "SET": 4, "CLR": 5, "CLUE": 6, "TRUST": 7, 
       "ENTER": 9, "LEAVE": 10, "BGM": 11, "PCM": 12, "HOST": 13, "CHOICE": 14, "OPEN": 15, "ENTERBY": 16,
       "GONE": 17, "PANIC": 18, "END": 0xFF}
 GLYPHS = {"①": 1}          # {字:①}: 漢字ROM に無い字。src/sys/text.c の専用の字形（02h + 番号）
-OPEN = {"mail": 1, "bbs": 2, "web": 3, "log": 4, "memo": 5, "people": 6}
+OPEN = {"verdict": 0, "mail": 1, "bbs": 2, "web": 3, "log": 4, "memo": 5, "people": 6, "whisper": 7}   # src/core/scn_ops.h
 DIAL = {"normal": 0, "busy": 1, "slow": 2, "fast": 3}
 NO_HANG = set("、。，．」』）〕］｝〉》！？!?)]}ー～…・ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ")
 FLAG_MAX, CLUE_MAX, COUNTER_MAX, NPC_MAX = 256, 128, 32, 8
@@ -194,7 +196,7 @@ class Builder(ExprMixin):
         return self.npc_no[name]
 
     # ---- 1 行の命令 ----
-    def say(self, who, text, where):
+    def say(self, who, text, where, whisper=False):
         hint = re.search(r"@hint\(\s*(\w+)\s*,\s*(\w+)\s*\)\s*$", text)
         if hint:
             text = text[:hint.start()].rstrip()
@@ -205,7 +207,7 @@ class Builder(ExprMixin):
         out = bytearray()
         for k, r in enumerate(rows):
             tid = self.texts.add(r)
-            out += bytes([OP["SAY"], spk]) if k == 0 else bytes([OP["CONT"]])
+            out += bytes([OP["SAY"], spk | (0x40 if whisper else 0)]) if k == 0 else bytes([OP["CONT"]])
             out += tid.to_bytes(2, "little")
         return out
 
@@ -218,6 +220,11 @@ class Builder(ExprMixin):
                 self.npc(m.group(2), where)
                 self.as_lines.append((m.group(1), m.group(2), where))
             return self.say(m.group(1), m.group(3), where)
+        if word == "whisper":
+            m = re.match(r"(\w+)\s+(.+)", rest)
+            if not m:
+                die(f"{where}: whisper 話者 本文")
+            return self.say(m.group(1), m.group(2), where, whisper=True)
         if word == "sys":
             rows = wrap(sj_text(rest, where), TEXT_COLS - 3, where)
             return b"".join(bytes([OP["SYS"]]) + self.texts.add(r).to_bytes(2, "little") for r in rows)
@@ -248,7 +255,7 @@ class Builder(ExprMixin):
         if word == "open":
             m = re.fullmatch(r"(\w+)(?:\s+(\w+))?", rest.strip())
             if not m or m.group(1) not in OPEN or (m.group(1) == "web") != bool(m.group(2)):
-                die(f"{where}: open mail|bbs|log|memo|people、または open web 人物")
+                die(f"{where}: open mail|bbs|log|memo|people|whisper|verdict、または open web 人物")
             return bytes([OP["OPEN"], OPEN[m.group(1)], self.npc(m.group(2), where) if m.group(2) else 0])
         if word == "host":
             return bytes([OP["HOST"], 1 if rest.strip() == "on" else 0])
@@ -448,12 +455,17 @@ def main(out_h, max_pages, text_pages):
     req, b.req_rows = ReqBuilder(b, sj_text, db.reports if docs else {}).blob()
     if len(req) > PAGE_BODY:
         die(f"依頼の表が {len(req)} B で 1 ページに入らない")
-    # SCN0 の先頭: [夜の数][{ページ, 位置} × 夜][文書の数 u16][{ページ, 位置} × 文書][依頼の表の {ページ, 位置}]
-    head = 1 + 3 * len(blobs) + 2 + 3 * len(docs) + 3
+    from build_end import EndBuilder
+    end, end_names = EndBuilder(b, sj_text, wrap).blob()
+    if len(end) > PAGE_BODY:
+        die(f"結末の表が {len(end)} B で 1 ページに入らない")
+    Path("build/ending_names.txt").write_text("".join(f"{k}\t{n}\n" for k, n in enumerate(end_names)), encoding="utf-8")
+    # SCN0 の先頭: [夜の数][{ページ, 位置} × 夜][文書の数 u16][{ページ, 位置} × 文書][依頼の表の {ページ, 位置}][結末の表の {ページ, 位置}]
+    head = 1 + 3 * len(blobs) + 2 + 3 * len(docs) + 6
     pages = [bytearray(head)]
     pages[0][0] = len(blobs)
     pages[0][1 + 3 * len(blobs):3 + 3 * len(blobs)] = len(docs).to_bytes(2, "little")
-    for k, blob in enumerate(blobs + docs + [req]):
+    for k, blob in enumerate(blobs + docs + [req, end]):
         if len(pages[-1]) + len(blob) > PAGE_BODY:
             pages.append(bytearray())
         pos = len(pages[-1])

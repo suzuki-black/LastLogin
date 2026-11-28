@@ -120,7 +120,8 @@ static u8 name(u8 cx, u8 y, u8 spk, u8 bg)
 static void draw_chat(const LogRow *r, u8 y, u8 fg, u8 bg)
 {
     u8 cx = 1;
-    if (r->kind == LR_SAY || r->kind == LR_CONT) {
+    if (r->kind == LR_SAY || r->kind == LR_CONT || r->kind == LR_WHISPER) {
+        if (r->kind == LR_WHISPER) { cx = name(1, y, r->spk, bg); cx = txt_id(cx, y, T_CHAT_WHISPER, COL_PURPLE, bg); }
         if (r->kind == LR_SAY) { cx = name(1, y, r->spk, bg); cx = txt_id(cx, y, T_CHAT_ARROW, COL_GRAY, bg); }
         else cx = 4;
         txt_id(cx, y, r->text, fg, bg);

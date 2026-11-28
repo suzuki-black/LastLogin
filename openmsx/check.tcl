@@ -25,6 +25,7 @@ set ::A_STAT  [sym _g_save_status]
 set ::A_SAVE  [sym _g_save]
 set ::A_KEYS  [sym _g_test_keys]
 set ::A_DIGIT [sym _g_test_digit]
+set ::NIGHT_LAST 12                                   ;# 最終夜（data/scn の夜の数）
 
 proc say {msg} { puts $::log $msg ; flush $::log }
 # cond は式の文字列（呼んだ側で評価する）。msg は呼んだ側で置き換え済み
@@ -409,7 +410,63 @@ proc n6_start {} {
 proc n6_chat {} {
     ok {[reports_got] > $::rep0} "第 6 夜: 頼んだことの報告のメールが届いた（[expr {[reports_got] - $::rep0}] 通）"
     key 7 0x04
-    wait_screen _scr_browser {key 7 0x04 ; wait_screen _scr_desk {digit 2 ; wait_screen _scr_mail {shot n6_mail ; key 8 0x01 ; wait_screen _scr_view {shot n6_report ; finish}}}}
+    wait_screen _scr_browser {key 7 0x04 ; wait_screen _scr_desk {digit 2 ; wait_screen _scr_mail {shot n6_mail ; key 8 0x01 ; wait_screen _scr_view {shot n6_report ; n6_to_last}}}}
+}
+# ---- 最終夜（Phase 4）: 第 6 夜で切断して保存し、夜の扉で夜を最終夜に書き換えて入る。推理を提出し、結末からタイトルへ ----
+proc n6_to_last {} {
+    key 7 0x04
+    wait_screen _scr_mail {key 7 0x04 ; wait_screen _scr_desk n6_skip}
+}
+# 夜の番号を最終夜の 1 つ前にしてから切断する（切断が 1 つ進めて保存し、夜の扉が最終夜を始める）
+proc n6_skip {} {
+    debug write memory [expr {$::A_SAVE + $::O(night)}] [expr {$::NIGHT_LAST - 1}]
+    digit 0 ; after time 1.5 {digit 1} ; wait_screen _scr_night n12_enter 400
+}
+proc n12_enter {} {
+    ok {[debug read memory [expr {$::A_SAVE + $::O(night)}]] == $::NIGHT_LAST} "最終夜へ飛んだ（night [debug read memory [expr {$::A_SAVE + $::O(night)}]]）"
+    enter_chat $::NIGHT_LAST n12_chat
+}
+# 「伝える」が出るまでリロード
+proc n12_chat {{n 60}} {
+    if {[debug read memory [expr {$::A_SAVE + $::O(opened)}]] & 1} { shot n12_chat ; digit 5 ; wait_screen _scr_verdict n12_verdict ; return }
+    if {$n <= 0} { say "NG   最終夜: 推理の提出が開かない" ; incr ::fail ; shot n12_noverdict ; finish ; return }
+    if {[debug read memory $::A_UIS] == 1} { digit 2 }
+    after time 1.0 [list n12_chat [expr {$n - 1}]]
+}
+# 答えを ← → で選び、証拠の欄からメモ帳へ行って 1 件選び、「この推理を伝える」→「はい」
+proc n12_verdict {} {
+    set ::steps {}
+    step 1.0 key 8 0x80                                  ;# (1) →（画面が出るのを待ってから）
+    step 0.4 key 8 0x40
+    step 0.4 key 8 0x80                                  ;# (2) →
+    step 0.4 key 8 0x40
+    step 0.4 key 8 0x80                                  ;# (3) →
+    step 0.4 key 8 0x40
+    step 0.4 key 8 0x80                                  ;# (4) →
+    step 0.4 key 8 0x40
+    step 1.5 key 8 0x01                                  ;# (5) 証拠 1 → メモ帳
+    step 1.5 eval {ok {[rd16 [sym _g_screen_cur]] == [sym _scr_memo]} "最終夜: 証拠の欄からメモ帳を開ける" ; shot n12_memo ; key 8 0x01}
+    step 1.5 eval {ok {[rd16 [sym _g_screen_cur]] == [sym _scr_verdict] && [debug read memory [sym _g_vev]]} "最終夜: メモを証拠に添えた" ; shot n12_verdict}
+    step 0.4 key 8 0x40
+    step 0.4 key 8 0x40
+    step 0.4 key 8 0x40
+    step 0.4 key 8 0x40                                  ;# 「この推理を伝える」
+    step 1.0 key 8 0x01
+    step 1.0 eval {shot n12_sure ; digit 1}
+    step 2.0 n12_ending
+    run_steps
+}
+proc n12_ending {{pages 0}} {
+    set cur [rd16 [sym _g_screen_cur]]
+    if {$cur == [sym _scr_title]} {
+        ok {$pages >= 3} "最終夜: 結末（[debug read memory [sym _g_ending]] 番）からスタッフロールを経てタイトルへ（$pages 回 SPACE）"
+        shot n12_title ; finish ; return
+    }
+    if {$cur != [sym _scr_ending]} { say "NG   最終夜: 結末の画面にならない" ; incr ::fail ; shot n12_noend ; finish ; return }
+    if {$pages > 60} { say "NG   最終夜: 結末が終わらない" ; incr ::fail ; finish ; return }
+    if {$pages < 8} { shot n12_end$pages }
+    key 8 0x01
+    after time 2.0 [list n12_ending [expr {$pages + 1}]]
 }
 proc memo_count {} {
     set n 0

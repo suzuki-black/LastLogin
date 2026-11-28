@@ -28,16 +28,17 @@
 | 2 | 6000h コード | UI_DEBUG | code: src/ui/diag.c src/ui/diag_text.c src/ui/diag_sound.c | 診断画面（タイトルで ESC） |
 | 3 | 6000h コード | UI_START | code: src/ui/title.c src/ui/dialer.c | タイトル・ダイヤラ |
 | 4 | 6000h コード | CORE_SAVE | code: src/core/save.c src/core/fat12.c src/ui/savedisk.c src/sys/rtc.c | セーブ（LLSAVE.DAT）・本体の時計 |
-| 5 | 6000h コード | CORE_SCN | code: src/core/scn_vm.c src/core/request.c | シナリオの実行器、依頼と突きつけの解決 |
+| 5 | 6000h コード | CORE_SCN | code: src/core/scn_vm.c src/core/request.c src/core/ending.c | シナリオの実行器、依頼と突きつけの解決、結末の判定 |
 | 6 | 6000h コード | UI_CHAT | code: src/ui/chat.c src/ui/chat_draw.c | チャット画面 |
 | 7 | 6000h コード | UI_DESK | code: src/ui/popup.c src/ui/desktop.c src/ui/nightcard.c src/ui/name.c | 選択の箱・切断と保存・デスクトップ・夜の扉・ハンドル入力 |
-| 8 | 6000h コード | UI_VIEW | code: src/core/replay.c src/ui/view.c src/ui/memo.c | 過去ログの再生、行を読む画面、メモ帳 |
-| 9 | 6000h コード | UI_INFO | code: src/ui/lists.c src/ui/people.c | 受信箱・掲示板・ブックマーク・過去ログの一覧、人物メモ |
+| 8 | 6000h コード | UI_VIEW | code: src/core/replay.c src/ui/view.c | 過去ログの再生、行を読む画面 |
+| 9 | 6000h コード | UI_INFO | code: src/ui/lists.c src/ui/people.c src/ui/memo.c src/ui/verdict.c | 受信箱・掲示板・ブックマーク・過去ログの一覧、人物メモ、メモ帳、推理の提出（メモ帳の行を同じバンクで描く） |
 | 10 | 6000h コード | UI_ANIM | code: src/ui/anim.c | ページの飾りの動き（流れる文字・画像） |
 | 11 | 6000h コード | BGM | code: src/sys/bgmdrv.c | OPLL の BGM と効果音のドライバ（割り込みの入口が窓 6000h をこのバンクに切り替えて呼ぶ） |
-| 12-21 | 6000h コード | - | - | コード（予備） |
+| 12 | 6000h コード | UI_END | code: src/ui/ending.c | 結末・最終ログインの一覧・スタッフロール |
+| 13-21 | 6000h コード | - | - | コード（予備） |
 | 22-27 | 8000h データA | SCN | build/scn{n}.bin | シナリオのバイトコードと表（Phase 1） |
-| 28-67 | A000h データB | TEXT | build/text{n}.dat | 文字列の目次と本体（続いていること。text.c は TEXT0 + n を開く） |
+| 28-67 | A000h データB | TEXT | build/text{n}.dat | 文字列の目次と本体（続いていること。text.c は TEXT0 + n を開く）。目次が 2,724 本を超える集まり（シナリオの文字列）は、目次を続くページに分ける（DECISIONS #54） |
 | 68-107 | A000h データB | PCM | build/pcm{n}.bin | PCM の素材（tools/gen_pcm.py。続けて詰め、ページをまたぐ） |
 | 108-110 | 8000h データA | BGMDATA | build/bgm{n}.bin | OPLL の曲データ（割り込みから窓 A に載せて読む。tools/mml.py） |
 | 111-122 | A000h データB | ART | build/art{n}.bin | ホームページの画像（tools/build_art.py。地の色ごと。ART0 の先頭に目次） |

@@ -18,6 +18,7 @@ ScnVm g_vm;
 u8 g_doc_count;
 u8 g_doclist[DOCLIST_MAX];
 LogRow g_log[LOG_MAX];
+LogRow g_logrow;
 
 /* シナリオの PC 版: build/scn0.bin（ROM の SCN ページと同じもの）を読む。夜は 1 ページに収まっている前提 */
 static unsigned char scn_pages[6][8192];
@@ -56,12 +57,14 @@ static const u8 *doc_dir(void)
 
 void scn_doc_init(void) { g_doc_count = doc_dir()[0]; }
 
-const u8 *scn_req(void)
+static const u8 *table(int k)
 {
     const u8 *d = doc_dir();
-    const u8 *e = d + 2 + (d[0] | (d[1] << 8)) * 3;
+    const u8 *e = d + 2 + (d[0] | (d[1] << 8)) * 3 + k * 3;
     return scn_pages[e[0]] + (e[1] | (e[2] << 8));
 }
+const u8 *scn_req(void) { return table(0); }
+const u8 *scn_end(void) { return table(1); }
 u8 g_req_target, g_req_via;
 
 const u8 *scn_doc(u8 i)

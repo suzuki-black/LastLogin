@@ -15,6 +15,7 @@
 #include "../data/text_ids.h"
 #include "../core/scn_vm.h"
 #include "../core/request.h"
+#include "../core/scn_ops.h"
 #include "../sys/vdp.h"
 #include "../sys/input.h"
 #include "../sys/psg.h"
@@ -92,15 +93,23 @@ static void say(void)
 /* 頼む: 部屋にいる人から 1 人、いま頼める依頼から 1 つ。発言は全員に見える（仕様 §7.2） */
 static void ask(void)
 {
-    u8 npc = pick_npc(g_vm.members, T_ASK_WHO), t;
+    u8 npc, t, w = 0;
+    if (g_save.opened & (1 << OPEN_VERDICT)) { screen_change(&scr_verdict); return; }   /* 最終夜: 推理を伝える */
+    npc = pick_npc(g_vm.members, T_ASK_WHO);
     if (!npc) return;
     t = pick_req(npc);
     if (t == REQ_NONE) return;
+    if (g_save.opened & (1 << OPEN_WHISPER)) {            /* 第 10 夜から: みんなの前か、ささやきか */
+        g_popup[0] = T_ASK_HOW; g_popup[1] = T_ASK_OPENLY; g_popup[2] = T_ASK_WHISPER;
+        w = popup_run(2);
+        if (!w) return;
+        w--;
+    }
     g_txt_target = npc;
     chat_type(req_ask(t));
     chat_draw_field();
-    vm_log_ask(req_ask(t), npc);
-    g_req_via = VIA_CHAT;
+    vm_log_ask(req_ask(t), (u16)(npc | (w ? SPK_WHISPER : 0)));
+    g_req_via = w ? VIA_WHISPER : VIA_CHAT;
     req_make(t, npc);
     reload(SAY_MIN);
 }

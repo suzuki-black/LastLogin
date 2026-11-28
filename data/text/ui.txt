@@ -103,6 +103,7 @@ CHAT_BTN_LEAVE	退室
 CHAT_BTN_AUTO	自動
 CHAT_MEMBERS	入室者：
 CHAT_ARROW	＞
+CHAT_WHISPER	≫
 CHAT_STAR	＊
 CHAT_ENTER	さんが入室しました
 CHAT_LEAVE	さんが退室しました
@@ -188,5 +189,38 @@ CONTRA_WHO	誰に見せますか？
 CONTRA_VIA	どこで見せますか？
 CONTRA_CHAT	チャットで（みんなの前で）
 CONTRA_MAIL	メールで（その人にだけ）
+CONTRA_WHISPER	ささやきで（チャットで、その人にだけ）
 CONTRA_SAY	{相手}さん、これを見てください
 CONTRA_SENT	見せました。返事を待ちましょう
+CHAT_BTN_TELL	伝える
+ASK_HOW	どうやって頼みますか？
+ASK_OPENLY	チャットで（みんなの前で）
+ASK_WHISPER	ささやきで（その人にだけ）
+MEMO_PICK_EV	推理に添えるメモを選んで SPACE（ESC：やめる）
+VD_TITLE	推理をまとめる
+VD_LEAD	1人目は12/4の夜、2人目は12/9の夜に「シオン」で入ってきた人。
+VD_HELP	↑↓：項目　←→：変える　SPACE：選ぶ　ESC：チャットへ
+VD_Q1	(1) 1人目の「シオン」
+VD_Q2	(2) 2人目の「シオン」
+VD_Q3	(3) シオンに起きたこと
+VD_Q4	(4) 責任があるのは
+VD_EV1	(5) 裏づけのメモ 1
+VD_EV2	    裏づけのメモ 2
+VD_EV3	    裏づけのメモ 3
+VD_Q6	(6) 誰に託すか
+VD_GO	この推理を伝える
+VD_UNSET	（まだ決めていない）
+VD_EV_NONE	（SPACE でメモ帳から選ぶ）
+VD_SELF	シオン本人
+VD_OUTSIDER	部屋の外の誰か
+VD_NOBODY	誰もいない
+VD_EVENT	事件に巻き込まれた
+VD_ACCIDENT	事故にあった
+VD_VANISH	自分から姿を消した
+VD_STAGED	自作自演だった
+VD_TO_POLICE	に警察へ行ってもらう
+VD_TO_ALL	部屋の全員の前で言う
+VD_TO_ONLY	本人にだけ言う（ささやき）
+VD_TO_NOONE	誰にも言わない
+VD_SURE	この推理を伝えますか？（やり直せません）
+END_NEXT	SPACE ▼

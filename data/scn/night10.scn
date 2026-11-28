@@ -1,0 +1,335 @@
+# SPDX-License-Identifier: MIT
+# 第 10 夜: ささやき（1 対 1）の解禁。汐見市民病院の身元の分からない男性の話。ハルの失言「彼は……いえ、彼女は」。
+# 病院への問い合わせの結果（C_HOSPITAL_UNKNOWN / C_HOSPITAL_WATCH）は依頼の報告で届く（data/requests.csv の HOSPITAL）。
+# 第 9 夜に頼んでいれば、その報告はこの夜の始めに届いている（F_HOSP_YUKI / F_HOSP_MARON）。ここで F_N10_HOSP を立てて、
+# 第 11・12 夜が「いつ分かったか」で書き分ける。
+# KEN-1 の録音（昼休みの音。音そのものは Phase 5）はナツメの「最後に鳴ってるの、何の音？」と、ゆきうさぎの
+# 「学校のチャイムみたい」で、文字だけでも「高校生」に届く（C_KEN_HIGHSCHOOL）。
+# 「合理的な依頼が正解とは限らない」: 病院を KEN-1 に頼むと乗り込んで追い返される（requests.csv）。チャットで頼むとハルに見える。
+# ここに置く手がかり:
+#   C_KEIBU_TRAFFIC  警部「交通課に確認した。落ちた人は軽い怪我で歩いて帰った」（嘘。第 11 夜に崩れる）
+#   C_KEN_HIGHSCHOOL ナツメ「最後に鳴ってるの、何の音？」→ キンコンカンコン
+#   C_HARU_SAYS_HE   ハル「彼は……いえ、彼女は」
+#   C_HARU_MAIL      まろんのささやき「兄のメール、ハルさんとのが一番多い」（打ち明けた後）
+
+@night 10 +3d
+@end 26:00
+@dial normal
+@bgm CHAT
+
+@at 23:00
+host on
+open whisper
+here MUGI
+here YUKI
+sys {あなた}さんが入室しました
+chat MUGI いらっしゃい～ (^o^)
+chat YUKI こんばんは、{あなた}さん…
+
+@at 23:01
+chat MUGI {あなた}さん、今日から「ささやき」を入れたの
+chat MUGI 相手を選んで「ささやき」にすると、その人にだけ届くのよ
+chat MUGI 最近、ここもいろいろあるでしょ。揉めごとは、ささやきでお願いね(^o^) @hint(MUGI, JUSTICE)
+
+@at 23:02
+whisper MUGI こんな感じ。ほかの人には見えないの
+whisper MUGI 人前で言いにくいことは、こっちでね
+
+@at 23:03
+choice until 23:06
+  > ささやき、便利ですね -> trust(MUGI,+1)
+      chat MUGI でしょ？ でも、内緒話ばかりになっても寂しいけどね(^o^)
+  > 内緒話が増えるのは、ちょっと怖いかも -> set F_N10_WHISPER_FEAR
+      chat MUGI そうね…だから、決まりは同じ。人の嫌がることはしない、ね
+  - ->
+
+@at 23:05
+chat YUKI 週末ね、ずっと考えてたの…病院のこと…
+chat YUKI 28 日の夕方に歩道橋で落ちた人、どうなったのかなって…
+
+# 第 9 夜に頼んだ病院の問い合わせの報告が、この夜の始めに届いている
+@at 23:05 if F_HOSPITAL_CALLED
+set F_N10_HOSP
+chat MUGI {あなた}さん、病院のこと、何か分かったの？
+
+@at 23:05 if F_HOSP_YUKI
+chat YUKI わたし、電話したの…{あなた}さんに頼まれたから…がんばった…
+chat YUKI 市民病院に、身元の分からない男の人が、まだ入院してるって…
+chat YUKI 持ってたのは、銀色の腕時計だけだって…
+chat MUGI ゆきちゃん、電話できたのね。えらいわ(^o^)
+
+@at 23:05 if !F_HOSPITAL_CALLED
+chat YUKI 電話、してみようと思ったの。でも受話器を持ったら、手が震えて…(;_;)
+chat MUGI 無理しなくていいのよ
+
+@at 23:07 if !F_HOSPITAL_CALLED
+choice until 23:10
+  > ゆきうさぎさんなら、きっとできる -> trust(YUKI,+1) set F_N10_CHEER_YUKI
+      chat YUKI …{あなた}さんがそう言うなら…頼まれたら、やってみる…
+  > 病院は、家族じゃないと教えてくれないかも -> set F_N10_FAMILY_ONLY
+      chat MUGI そうね…シオンちゃんのご家族が分かれば、いちばんいいんだけど
+  > 無理しないで。ほかの方法を考えよう -> trust(YUKI,+1) set F_N10_NOT_YUKI
+      chat YUKI ……ありがとう。ちょっと、ほっとした(*^_^*)
+  - ->
+
+@at 23:10
+enter MARON
+
+@at 23:10 if F_HOSP_MARON
+chat MARON こんばんは。{あなた}さん、メール、見てくれましたか
+chat MARON 明日、母と市民病院に行きます。腕時計が兄のものか、確かめに
+chat YUKI 兄…？ まろんさん、それって…
+
+@at 23:10 if F_HOSP_YUKI && !F_HOSP_MARON
+chat MUGI まろんちゃん、ゆきちゃんがね、市民病院に電話してくれたの
+chat MARON 病院…？ 身元の分からない男の人…？ 銀色の、腕時計…？
+chat MARON ……それ、兄かもしれません (>_<)
+chat MARON 明日、母と行きます。ごめんなさい、今日はこれで
+
+@at 23:10 if !F_HOSPITAL_CALLED && F_MARON_CONFESSED
+chat MARON こんばんは。……母と、汐見の警察にもう一度行ってきました
+chat MARON 大人の男の人だから、事件じゃないとすぐには探せないって。また同じことを
+chat YUKI まろんさん…(;_;)
+
+@at 23:10 if !F_HOSPITAL_CALLED && !F_MARON_CONFESSED
+chat MARON こんばんは…(>_<)
+chat MARON シオンさん、今日も来てないですか…
+chat MUGI 今日も、まだよ
+
+@at 23:12 if !F_HOSPITAL_CALLED && F_MARON_CONFESSED
+whisper MARON {あなた}さん、ちょっといいですか
+whisper MARON 兄のメール、ハルさんとのが一番多いんです
+clue C_HARU_MAIL
+whisper MARON ハルさん、部屋では何も言わないけど
+
+@at 23:12 if !F_HOSPITAL_CALLED && !F_MARON_CONFESSED
+whisper MARON {あなた}さん、ささやきなら、わたし…
+whisper MARON いえ。聞かれたら、話せるかも (>_<)
+
+@at 23:13 if F_HOSP_YUKI && !F_HOSP_MARON
+chat MARON 落ちます
+leave MARON
+
+@at 23:15
+enter NATSUME
+chat NATSUME ばんわ
+chat MUGI ナツメさん、ささやき入れたのよ(^o^)
+chat NATSUME 見た。内緒話の機能。いまさら
+
+@at 23:16
+chat MUGI 今日の夜食は？
+chat NATSUME 年末進行。夜食どころじゃない
+chat YUKI ちゃんと食べてね…
+chat NATSUME ブロック。今日はフルーツ味
+chat MUGI 変えたのね(^o^)
+
+@at 23:20
+enter KEIBU
+
+@at 23:20 if !F_KEIBU_CAUGHT
+chat KEIBU こんばんは～。本日も無事、勤務終了であります（爆）
+chat KEIBU 例の歩道橋の件、署の交通課に確認しましたぞ（爆）
+chat KEIBU 落ちた人は軽い怪我で、その日のうちに歩いて帰ったそうであります @hint(KEIBU, LIAR)
+clue C_KEIBU_TRAFFIC
+chat NATSUME どこの署
+
+@at 23:20 if F_KEIBU_CAUGHT
+chat KEIBU こんばんは…警備のバイト、本日も終わりました
+chat KEIBU 本官は……いえ。もう、余計なことは言わないことにしたであります
+chat MUGI 警部さんは警部さんよ(^o^)
+
+@at 23:22 if !F_KEIBU_CAUGHT && F_HOSPITAL_CALLED
+chat YUKI え…でも、市民病院に、まだ入院してるって…
+chat KEIBU ……そ、それは、別の事故かもしれませんな（爆）
+chat NATSUME 同じ日の、同じ時刻の、同じ歩道橋で
+
+@at 23:23 if !F_KEIBU_CAUGHT
+choice until 23:27
+  > 警部さん、本当に聞いたんですか？ -> trust(KEIBU,-1) set F_N10_DOUBT_KEIBU
+      chat KEIBU ほ、本官を疑うんですか？（爆）
+      chat NATSUME 疑われるようなことを言うから
+  > 帰れたなら、よかった -> set F_N10_BELIEVE_KEIBU
+      chat YUKI ……そう、なのかな…
+  - ->
+
+@at 23:28
+chat MUGI そういえば、もうすぐクリスマスね(^o^)
+chat YUKI 会社の忘年会、金曜日なの…行きたくない…
+chat KEIBU 本官は、24 日も夜勤であります
+chat NATSUME 俺も仕事
+chat MUGI みんな、さみしいわね～。この部屋で、クリスマス会しようかしら(^o^)
+
+@at 23:30
+choice until 23:34
+  > いいですね、クリスマス会 -> trust(MUGI,+1) set F_N10_XMAS
+      chat MUGI じゃあ、24 日は部屋の色を変えておくね(^o^)
+      chat YUKI シオンちゃんも、来られたらいいな…
+  > シオンさんが戻ってからにしましょう -> trust(YUKI,+1) set F_N10_WAIT_SHION
+      chat YUKI うん…それがいい…
+  > 忘年会、行かなくていいんじゃない？ -> set F_N10_BONENKAI
+      chat YUKI 行かないと、月曜日がこわいの…(;_;)
+      chat MUGI 会社って大変ね(^o^)
+  - ->
+
+@at 23:35 if C_FAKE_ADMIN_MAIL
+whisper NATSUME 偽の運営メール。ヘッダを見るなら言って
+whisper NATSUME 部屋では頼むな。ささやきで
+
+@at 23:35 if !C_FAKE_ADMIN_MAIL
+chat NATSUME ホスト表示、慣れた
+chat MUGI 最初はみんな嫌がったけどね(^o^)
+
+@at 23:40 if !F_HOSPITAL_CALLED && !F_MARON_CONFESSED
+chat MARON あの…わたし、そろそろ落ちます (>_<)
+chat MARON シオンさんのこと、何か分かったら教えてください
+leave MARON
+
+@at 23:40 if !F_HOSPITAL_CALLED && F_MARON_CONFESSED
+chat MARON わたし、落ちます。母が、毎晩起きて待ってるので
+chat MUGI まろんちゃん、お母さんにもよろしくね(^o^)
+leave MARON
+
+@at 23:40 if F_HOSP_MARON
+chat MARON 明日、早いので落ちます。行ってきます
+chat YUKI まろんさん、気をつけてね…
+leave MARON
+
+@at 23:45
+chat KEIBU 本官は、これにて。明日も早番であります
+leave KEIBU
+
+@at 23:48
+chat YUKI ねえ、ムギさん。ささやきって、誰でも使えるの？
+chat MUGI 部屋にいる人どうしなら、誰でもよ(^o^)
+chat YUKI じゃあ…ちょっと、使ってみる…
+
+@at 23:49
+whisper YUKI {あなた}さん、聞こえる…？ (*^_^*)
+whisper YUKI 内緒の話って、ちょっとドキドキするね
+
+@at 24:00
+enter HARU
+chat HARU こんばんは。今日は冷えますね。
+
+@at 24:00 if F_HARU_ALERT
+chat HARU ……今日は、少しだけ。
+
+@at 24:01
+chat MUGI ハルさん、今日からささやきを使えるのよ(^o^)
+chat HARU 1 対 1 の。便利になりましたね。
+chat HARU 皆さん、お変わりありませんか。
+
+@at 24:03
+chat MUGI シオンちゃんの日記ね、まだ「旅に出ます」のままなの
+chat MUGI 本当に一人旅ならいいんだけど。誰かと揉めて、逃げてるとかだったら…
+chat HARU シオンさんは、そういう人じゃありません。
+
+@at 24:04
+chat HARU 彼は……いえ、彼女は、揉めごとから逃げるような人じゃない。
+clue C_HARU_SAYS_HE
+chat MUGI ……ハルさん？
+chat HARU すみません。少し、疲れているみたいです（笑）
+
+@at 24:05
+whisper NATSUME 今の。「彼」って言ってから、直した
+
+@at 24:06
+choice until 24:10
+  > ハルさん、いま「彼」って言いました？ -> trust(HARU,-1) set F_HARU_ALERT set F_N10_PRESS_HE
+      chat HARU 言い間違いですよ。疲れていると、よくあるでしょう（笑）
+      chat HARU {あなた}さん、揚げ足を取るのはやめましょう。
+  > ハルさんは、シオンさんと仲がよかったんですね -> set F_N10_HARU_CLOSE
+      chat HARU ……ええ。よく、話を聞いてもらいました。
+  > 疲れてるなら、休んでくださいね -> trust(HARU,+1) set F_N10_HARU_REST
+      chat HARU ありがとうございます。{あなた}さんは優しいですね。
+  - ->
+
+@at 24:10 if F_HARU_WARY && !F_HARU_ALERT
+whisper HARU {あなた}さん、最近、何か調べてますか？
+whisper HARU いえ。気のせいなら、いいんです（笑）
+
+@at 24:10 if !F_HARU_WARY && !F_HARU_ALERT
+whisper HARU ささやき、試してみました（笑）
+whisper HARU いつも、ありがとうございます。
+
+@at 24:15 if !gone(KEN)
+enter KEN
+set F_N10_KEN_IN
+chat KEN ちわーっす！！ やっと親が寝た！！
+
+@at 24:16 if !gone(KEN) && !F_KEN_ADMIT
+chat KEN ナツメさん！！ 新しいマイクで録ったの、聞いてくれました！？ 今日の昼の、大学の食堂の音っす！！
+chat KEN キャンパスライフっす！！
+chat NATSUME 聞いた。食堂のざわざわ
+chat NATSUME 最後に鳴ってるの、何の音？
+
+@at 24:16 if !gone(KEN) && F_KEN_ADMIT
+chat KEN ナツメさん！！ 新しいマイクで録ったの、聞いてくれました！？ 高校の購買の音っす！！ もうバレてるんで！！
+chat NATSUME 聞いた。最後に鳴ってるの、何の音？
+
+@at 24:18 if !gone(KEN) && !F_KEN_ADMIT
+chat KEN 最後……っすか？
+chat NATSUME キンコンカンコン。大学の食堂で
+chat YUKI それ…学校のチャイムみたい…わたしの高校も、それだった…
+chat KEN あ、あれは、その、5 時間目の……じゃなくて、3 限の！！ 3 限の合図っす！！
+clue C_KEN_HIGHSCHOOL
+chat NATSUME 大学は、ふつう鳴らさない
+
+@at 24:18 if !gone(KEN) && F_KEN_ADMIT
+chat KEN 昼休みの終わりのチャイムっす！！ キンコンカンコン！！
+clue C_KEN_HIGHSCHOOL
+chat MUGI 堂々としたものね(^o^)
+
+@at 24:20
+chat NATSUME 落ちる
+leave NATSUME
+
+@at 24:20 if gone(KEN)
+chat MUGI KEN-1くん、今日も来ないわね…
+chat YUKI 掲示板の「行ってくるっす」のまま…(;_;)
+chat HARU ……そうですか。
+
+@at 24:22 if !gone(KEN)
+chat KEN ハルさん！！ 2 回目のシオンさん、新宿から入ってたんすよね！！ ハルさんも新宿っすよね！！
+chat HARU 新宿には、何十万人も住んでいますよ（笑）
+chat KEN そうっすけど！！
+
+@at 24:23 if !gone(KEN)
+choice until 24:27
+  > KEN-1くん、決めつけはだめ -> trust(KEN,+1) set F_N10_CALM_KEN
+      chat KEN ……はいっす
+      chat HARU {あなた}さんの言うとおりですよ。
+  > KEN-1くんの言うことも、一理ある -> trust(HARU,-1) set F_HARU_ALERT set F_N10_SIDE_KEN
+      chat KEN っすよね！！
+      chat HARU ……{あなた}さんまで。
+  - ->
+
+@at 24:30 if F_HARU_ALERT
+chat HARU 今日は、これで失礼します。
+leave HARU
+set F_N10_HARU_LEFT
+
+@at 24:34 if !F_N10_HARU_LEFT
+chat HARU 僕も、そろそろ。皆さん、暖かくして寝てくださいね。
+leave HARU
+set F_N10_HARU_LEFT
+
+@at 24:36
+chat YUKI わたしも寝るね…
+
+@at 24:36 if trust(YUKI) >= 6
+whisper YUKI {あなた}さん…頼まれたら、わたし、やるから
+whisper YUKI 病院でも…ほかのことでも…
+
+@at 24:37
+leave YUKI
+
+@at 24:40 if !gone(KEN)
+chat KEN 寝るっす！！ 明日テスト……じゃなくてレポートっす！！
+leave KEN
+
+@at 24:45
+chat MUGI {あなた}さん、ささやき、うまく使ってね(^o^)
+chat MUGI 部屋のみんなが、仲よくできるように
+whisper MUGI シオンちゃん、早く見つかるといいね
+sys ムギさんは席を外しています

@@ -3,6 +3,11 @@
  * 選択肢・依頼・突きつけを乱択で選んで、全部の夜を何度も遊ぶ。乱択は試験の側だけで、ゲームの筋は乱数を使わない。
  *   - どの道も最後の夜の終わりまで着くこと（詰まない）
  *   - どの道でも一度も実行されない出来事・一度も選ばれない選択肢・一度も届かない報告を一覧にする（死んだ文章）
+ *   - 最終夜に推理を乱択で提出し（半分は正しい答えに寄せる）、7 つの結末すべてに着く道があること。
+ *     結末ごとに、着いた回数と、着いた答えの例を 1 つ出す
+ *   - 3 回に 1 回は「用心深い人」として遊ぶ: 頼みごと・突きつけは少なく、チャット（みんなの前）ではしない（メール・ささやきだけ）。
+ *     最終夜には正しい答え（MARON / HARU / ACCIDENT / HARU）を出し、持っている強い証拠を選んで添える（託す相手は乱択）。
+ *     乱択だけでは、犯人に警戒されず・強い証拠 3 件を添える道（真犯人逮捕・本人にだけ言う）にほとんど届かないため
  * 結果は build/walk_report.txt。引数: 回数（既定 3000） */
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +16,8 @@
 #include "core/save.h"
 #include "core/doc.h"
 #include "core/request.h"
+#include "core/ending.h"
+#include "core/scn_ops.h"
 #include "data/scn_ids.h"
 
 #define MAX_BLOCKS 128
@@ -18,7 +25,10 @@ static unsigned fired_count[NIGHT_COUNT + 1][MAX_BLOCKS];
 static unsigned chosen_count[NIGHT_COUNT + 1][CHOICE_MAX][8];
 static unsigned report_count[REPORT_MAX];
 static unsigned runs_done;
+static unsigned end_count[16];
+static char end_example[16][160];
 static unsigned long long rs = 88172645463325252ULL;
+static u8 careful;                  /* この回は用心深い人（チャットで頼まない・最終夜は狙って答える） */
 
 static unsigned rnd(unsigned n)
 {
@@ -36,8 +46,9 @@ static void ask(void)
     u8 cand_t[256], cand_n[256], cand_v[256];
     for (t = 0; t < nt; t++)
         for (npc = 1; npc <= NPC_COUNT; npc++)
-            for (via = VIA_CHAT; via <= VIA_MAIL; via++) {
-                if (via == VIA_CHAT && !(g_vm.members & (1 << (npc - 1)))) continue;
+            for (via = VIA_CHAT; via <= VIA_WHISPER; via++) {
+                if (via == VIA_CHAT && (careful || !(g_vm.members & (1 << (npc - 1))))) continue;
+                if (via == VIA_WHISPER && (!(g_vm.members & (1 << (npc - 1))) || !(g_save.opened & (1 << OPEN_WHISPER)))) continue;
                 if (via == VIA_MAIL && !can_mail(npc)) continue;
                 if (!req_avail(t, npc)) continue;
                 cand_t[n] = t; cand_n[n] = npc; cand_v[n] = via; n++;
@@ -63,7 +74,9 @@ static void confront(void)
     }
     if (a == b || !has(a) || !has(b) || !can_mail(npc)) return;
     g_req_target = npc;
-    g_req_via = (u8)(1 + rnd(2));
+    g_req_via = (u8)(1 + rnd(3));
+    if (careful && g_req_via == VIA_CHAT) g_req_via = VIA_MAIL;
+    if (g_req_via == VIA_WHISPER && (!(g_save.opened & (1 << OPEN_WHISPER)) || !(g_vm.members & (1 << (npc - 1))))) g_req_via = VIA_MAIL;
     contra_make(a, b);
 }
 
@@ -81,8 +94,8 @@ static void read_docs(void)
 
 static void act(void)
 {
-    if (rnd(6) == 0) ask();
-    if (rnd(12) == 0) confront();
+    if (rnd(careful ? 40 : 6) == 0) ask();             /* 用心深い人は、頼みごとも少ない（1 夜に 2 回ほど） */
+    if (rnd(careful ? 40 : 12) == 0) confront();
     if (rnd(20) == 0) read_docs();
 }
 
@@ -107,11 +120,61 @@ static void play_night(u8 n)
     for (k = 0; k < CHOICE_MAX; k++) chosen_count[n][k][(g_save.chosen[n - 1][k >> 1] >> ((k & 1) * 4)) & 7]++;
 }
 
+/* 人物の番号か、その欄の特別な値（top）を乱択で。半分は want に寄せる */
+static u8 pick(u8 want, u8 top)
+{
+    if (rnd(2)) return want;
+    return (u8)rnd(top + 1);
+}
+
+/* 最終夜の提出: 答えと証拠を乱択で選んで、結末を数える（5 回に 1 回は、提出せずに落ちた＝答えは 0 のまま） */
+static void verdict(void)
+{
+    u8 i, k, e, have[CLUE_BYTES * 8], nh = 0, ev[EV_MAX];
+    for (i = 0; i < CLUE_BYTES * 8; i++) if (has(i)) have[nh++] = i;
+    if (careful) {                                      /* 狙って答える: 正しい答えと、持っている強い証拠（重ならないように） */
+        g_save.counters[N_V1] = NPC_MARON;
+        g_save.counters[N_V2] = NPC_HARU;
+        g_save.counters[N_V3] = V_ACCIDENT;
+        g_save.counters[N_V4] = NPC_HARU;
+        g_save.counters[N_VTO] = (u8)(rnd(3) ? 1 + rnd(V_TO_NOONE) : V_TO_ONLY);
+        if (g_save.counters[N_VTO] <= NPC_COUNT && g_save.gone_night[g_save.counters[N_VTO] - 1]) g_save.counters[N_VTO] = V_TO_ALL;
+        for (k = 0, e = 0; k < nh && e < EV_MAX; k++) if (ending_strong(have[k])) ev[e++] = (u8)(have[k] + 1);
+        while (e < EV_MAX) ev[e++] = nh ? (u8)(have[rnd(nh)] + 1) : 0;
+        for (k = 0; k < EV_MAX; k++) g_save.counters[N_VE1 + k] = ev[k];
+    } else if (rnd(5)) {
+        g_save.counters[N_V1] = pick(NPC_MARON, V_OUTSIDER);
+        g_save.counters[N_V2] = pick(NPC_HARU, V_OUTSIDER);
+        g_save.counters[N_V3] = pick(V_ACCIDENT, V_STAGED);
+        g_save.counters[N_V4] = pick(NPC_HARU, V_OUTSIDER);
+        g_save.counters[N_VTO] = (u8)(rnd(3) ? 1 + rnd(V_TO_NOONE) : V_TO_ONLY);
+        if (g_save.counters[N_VTO] <= NPC_COUNT && g_save.gone_night[g_save.counters[N_VTO] - 1]) g_save.counters[N_VTO] = V_TO_ALL;
+        for (k = 0; k < EV_MAX; k++) {
+            ev[k] = 0;
+            if (!nh || rnd(4) == 0) continue;
+            for (i = 0; i < 8; i++) {                   /* 半分は強い証拠を狙う（持っていれば） */
+                u8 c = have[rnd(nh)];
+                ev[k] = (u8)(c + 1);
+                if (!rnd(2) || ending_strong(c)) break;
+            }
+        }
+        for (k = 0; k < EV_MAX; k++) g_save.counters[N_VE1 + k] = ev[k];
+    }
+    e = ending_eval();
+    if (e >= 16) return;
+    if (!end_count[e]++)
+        snprintf(end_example[e], sizeof end_example[e], "(1)%u (2)%u (3)%u (4)%u 証拠 強%u/計%u 託す%u",
+                 g_save.counters[N_V1], g_save.counters[N_V2], g_save.counters[N_V3], g_save.counters[N_V4],
+                 g_save.counters[N_VSTRONG], g_save.counters[N_VEV], g_save.counters[N_VTO]);
+}
+
 static void run_once(void)
 {
     u8 n, r;
     save_new(&g_save);
+    careful = (u8)(rnd(3) == 0);
     for (n = 1; n <= NIGHT_COUNT; n++) play_night(n);
+    verdict();
     for (r = 0; r < REPORT_MAX; r++) if (g_save.rpt_night[r]) report_count[r]++;
     runs_done++;
 }
@@ -139,10 +202,30 @@ static const char *report_name(u8 k)
     return names[k][0] ? names[k] : "?";
 }
 
+static const char *ending_name(u8 k)
+{
+    static char names[16][24];
+    static int loaded;
+    if (!loaded) {
+        FILE *f = fopen("build/ending_names.txt", "r");
+        char line[64];
+        unsigned i;
+        while (f && fgets(line, sizeof line, f)) {
+            char *tab = strchr(line, '\t');
+            if (!tab || sscanf(line, "%u", &i) != 1 || i >= 16) continue;
+            snprintf(names[i], sizeof names[i], "%s", tab + 1);
+            names[i][strcspn(names[i], "\n")] = 0;
+        }
+        if (f) fclose(f);
+        loaded = 1;
+    }
+    return k < 16 && names[k][0] ? names[k] : "?";
+}
+
 static void report(FILE *f)
 {
     u8 n, k, o;
-    unsigned dead = 0, never_rep = 0;
+    unsigned dead = 0, never_rep = 0, never_end = 0;
     const u8 *t = scn_req();
     const u8 *rows = t + 1 + t[0] * 6;
     const u8 *contra = rows + 1 + rows[0] * 11;
@@ -169,7 +252,12 @@ static void report(FILE *f)
         }
     fprintf(f, "[一度も届かなかった報告]\n");
     for (k = 0; k < reps[0]; k++) if (!report_count[k]) { fprintf(f, "  %s\n", report_name(k)); never_rep++; }
-    fprintf(f, "\n出来事 %u 個・報告 %u 通が、どの道でも出なかった\n", dead, never_rep);
+    fprintf(f, "[結末]\n");
+    for (k = 0; k < ending_count(); k++) {
+        if (end_count[k]) fprintf(f, "  %-9s %6u 回  例: %s\n", ending_name(k), end_count[k], end_example[k]);
+        else { fprintf(f, "  %-9s 着かない\n", ending_name(k)); never_end++; }
+    }
+    fprintf(f, "\n出来事 %u 個・報告 %u 通が、どの道でも出なかった。結末 %u 個に着かなかった\n", dead, never_rep, never_end);
 }
 
 int main(int argc, char **argv)
@@ -183,5 +271,6 @@ int main(int argc, char **argv)
     report(f);
     fclose(f);
     report(stdout);
+    for (i = 0; i < ending_count(); i++) if (!end_count[i]) return 1;   /* 着かない結末があれば失敗 */
     return 0;
 }

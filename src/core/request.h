@@ -6,6 +6,7 @@
 #include "../types.h"
 #define VIA_CHAT 1
 #define VIA_MAIL 2
+#define VIA_WHISPER 3          /* チャットのささやき: すぐ届き、相手にしか見えない（表の mail の行にも合う） */
 #define PK_RESULT 1             /* PendingReq.kind: 依頼の結果の行 */
 #define PK_CONTRA 2             /* 突きつけの行 */
 #define PK_REPORT 3             /* 報告だけ（断り・流す） */

@@ -10,6 +10,7 @@
 #include "../data/scn_ids.h"
 #include "../data/pcm_data.h"
 #include "../core/scn_vm.h"
+#include "../core/scn_ops.h"
 #include "../core/rng.h"
 #include "../sys/vdp.h"
 #include "../sys/text.h"
@@ -38,9 +39,10 @@ static void row_body(const LogRow *r, u8 y)
     u8 cx;
     switch (r->kind) {
     case LR_SAY:
+    case LR_WHISPER:                                 /* ささやき: 自分にしか見えない（紫で「≫」） */
         cx = name_at(1, y, r->spk, 1);
-        cx = txt_id(cx, y, T_CHAT_ARROW, COL_GRAY, CHAT_BG);
-        txt_id(cx, y, r->text, COL_BLACK, CHAT_BG);
+        cx = txt_id(cx, y, r->kind == LR_SAY ? T_CHAT_ARROW : T_CHAT_WHISPER, r->kind == LR_SAY ? COL_GRAY : COL_PURPLE, CHAT_BG);
+        txt_id(cx, y, r->text, r->kind == LR_SAY ? COL_BLACK : COL_PURPLE, CHAT_BG);
         break;
     case LR_CONT:
         txt_id((u8)(name_at(1, y, r->spk, 0) + 2), y, r->text, COL_BLACK, CHAT_BG);
@@ -50,10 +52,11 @@ static void row_body(const LogRow *r, u8 y)
         txt_id(cx, y, r->text, COL_DGRAY, CHAT_BG);
         break;
     case LR_ASK:                                     /* 自分の依頼・突きつけ: 03h は相手の名前 */
+    case LR_ASKW:
         cx = name_at(1, y, SPK_PLAYER, 1);
-        cx = txt_id(cx, y, T_CHAT_ARROW, COL_GRAY, CHAT_BG);
+        cx = txt_id(cx, y, r->kind == LR_ASK ? T_CHAT_ARROW : T_CHAT_WHISPER, r->kind == LR_ASK ? COL_GRAY : COL_PURPLE, CHAT_BG);
         g_txt_target = r->spk;
-        txt_id(cx, y, r->text, COL_BLACK, CHAT_BG);
+        txt_id(cx, y, r->text, r->kind == LR_ASK ? COL_BLACK : COL_PURPLE, CHAT_BG);
         break;
     default:
         cx = txt_id(1, y, T_CHAT_STAR, COL_GRAY, CHAT_BG);
@@ -120,14 +123,14 @@ void chat_draw_buttons(void)
     static const u8 col[BTN_COUNT] = { 25, 38, 49, 56, 31 };
     static const u8 wid[BTN_COUNT] = { 5, 10, 6, 6, 6 };
     static const u16 ids[BTN_COUNT] = { T_CHAT_BTN_SAY, T_CHAT_BTN_RELOAD, T_CHAT_BTN_LEAVE, T_CHAT_BTN_AUTO, T_CHAT_BTN_ASK };
-    u8 i, y = ROW_Y(2);
+    u8 i, y = ROW_Y(2), tell = (u8)((g_save.opened & (1 << OPEN_VERDICT)) != 0);
     for (i = 0; i < BTN_COUNT; i++) {
         u8 sel = (u8)(i == g_cursor);
         u8 bg = sel ? COL_NAVY : COL_GRAY;
         u8 fg = (i == BTN_SAY && g_chat_can_say) ? COL_YELLOW : (i == BTN_AUTO && g_chat_auto) ? COL_CYAN : COL_WHITE;
         if (!sel && fg == COL_WHITE) fg = COL_BLACK;
         vdp_fill((u16)col[i] * 8, y, (u16)wid[i] * 8, ROW_H, bg);
-        txt_id((u8)(col[i] + 1), y, ids[i], fg, bg);
+        txt_id((u8)(col[i] + 1), y, i == BTN_ASK && tell ? T_CHAT_BTN_TELL : ids[i], fg, bg);
         if (sel) ptr_to((u16)col[i] * 8 + (u16)wid[i] * 4, (u8)(y + 9));
     }
 }

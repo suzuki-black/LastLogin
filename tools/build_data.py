@@ -10,6 +10,9 @@ ui.txt の 1 行は「キー<TAB>文字列」。# で始まる行と空行は飛
 （機種依存文字は Phase 1 で {化:①} の書き方を足す。仕様 §5.3）。
 文字列のページ: TEXT0 の先頭に目次 [件数 u16][{ページ u8, 位置 u16} × 件数]、続けて文字列（0 で終わる）。
 文字列はページをまたがない。
+目次が 1 ページに入らない（DIR_PER_PAGE 本を超える）ときは、目次を続くページに分ける: 目次のページ d は
+[件数 u16][id が d × DIR_PER_PAGE から始まる {ページ, 位置} × 最大 DIR_PER_PAGE]。文字列は最後の目次のページの続きから。
+ページの番号は、どれもその集まりの最初のページから数える（src/sys/text.c の txt_ptr と揃える）。
 """
 import re
 import sys
@@ -17,6 +20,7 @@ from pathlib import Path
 
 PAGE_BODY = 8192 - 16
 TEXT_COLS = 64
+DIR_PER_PAGE = (PAGE_BODY - 2) // 3     # 1 ページの目次に入る件数（src/sys/text.c の TXT_DIR_PER_PAGE）
 
 
 def die(msg):
@@ -78,14 +82,21 @@ def load_ui(path):
 
 
 def pack(strings, max_pages):
-    pages = [bytearray(2 + 3 * len(strings))]
-    pages[0][0:2] = len(strings).to_bytes(2, "little")
+    n = len(strings)
+    ndir = max(1, -(-n // DIR_PER_PAGE))
+    pages = []
+    for d in range(ndir):
+        cnt = min(DIR_PER_PAGE, n - d * DIR_PER_PAGE) if n else 0
+        pg = bytearray(2 + 3 * cnt)
+        pg[0:2] = n.to_bytes(2, "little")
+        pages.append(pg)
     for k, s in enumerate(strings):
         body = s + b"\0"
         if len(pages[-1]) + len(body) > PAGE_BODY:
             pages.append(bytearray())
         pos = len(pages[-1])
-        pages[0][2 + k * 3:5 + k * 3] = bytes([len(pages) - 1, pos & 255, pos >> 8])
+        d, e = divmod(k, DIR_PER_PAGE)
+        pages[d][2 + e * 3:5 + e * 3] = bytes([len(pages) - 1, pos & 255, pos >> 8])
         pages[-1] += body
     if len(pages) > max_pages:
         die(f"文字列が {len(pages)} ページで、割り当ての {max_pages} ページに入らない")

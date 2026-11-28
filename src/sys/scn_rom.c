@@ -44,13 +44,16 @@ const u8 *scn_doc(u8 i)
     return (const u8 *)(WIN_DATAA + PAGE_HDR_SIZE + off);
 }
 
-/* 依頼の表: 文書の目次の後ろの {ページ, 位置}（tools/build_scn.py） */
-const u8 *scn_req(void)
+/* 依頼の表（k = 0）と結末の表（k = 1）: 文書の目次の後ろの {ページ, 位置}（tools/build_scn.py） */
+static const u8 *table(u8 k)
 {
     const u8 *d = doc_dir();
-    const u8 *e = d + 2 + (d[0] | (d[1] << 8)) * 3;
+    const u8 *e = d + 2 + (d[0] | (d[1] << 8)) * 3 + k * 3;
     u8 page = e[0];
     u16 off = (u16)(e[1] | (e[2] << 8));
     bank_dataA((u8)(PAGE_SCN0 + page));
     return (const u8 *)(WIN_DATAA + PAGE_HDR_SIZE + off);
 }
+
+const u8 *scn_req(void) { return table(0); }
+const u8 *scn_end(void) { return table(1); }

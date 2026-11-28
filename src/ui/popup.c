@@ -6,6 +6,7 @@
 #include "common.h"
 #include "savedisk.h"
 #include "../far.h"
+#include "../core/ending.h"
 #include "../ram.h"
 #include "../config.h"
 #include "../data/screens.h"
@@ -113,6 +114,13 @@ static void save_now(void)
 FAR(void, disconnect_run, (u8 ask))
 {
     if (ask && !ask_yes_no(T_DISC_ASK)) return;
+    if (g_save.night >= NIGHT_COUNT) {               /* 最終夜: 伝えずに落ちたら、そのときの答えのまま結末へ */
+        bgm_play(0);
+        pcm_play(PCM_HANGUP);
+        g_ending = ending_eval();
+        screen_change(&scr_ending);
+        return;
+    }
     bgm_play(0);
     g_chat_auto = 0;
     pcm_play(PCM_HANGUP);

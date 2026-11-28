@@ -3,6 +3,8 @@
  * チャットに出た行を古い順に 1 行ずつ作る。文章は持たず、毎回バイトコードを頭から歩く（1 夜 128 出来事まで）。
  * 自分の発言と返事は、選択肢が出た出来事の行の後ろに置く（実際は次のリロードで出たので、時刻はその出来事のもの） */
 #include "doc.h"
+#include "../far.h"
+#include "../ram.h"
 #include "save.h"
 #include "scn_ops.h"
 
@@ -40,9 +42,9 @@ static u8 walk(Walk *w, const u8 *b, u16 off, u16 *choice)
     while ((op = *p++) != OP_END) {
         switch (op) {
         case OP_SAY:
-            w->skip = gone(w, p[0]);
-            w->last = p[0];
-            if (!w->skip && emit(w, rd16(p + 1), p[0], LR_SAY)) return 1;
+            w->skip = gone(w, (u8)(p[0] & 0x3F));
+            w->last = (u8)(p[0] & 0x3F);
+            if (!w->skip && emit(w, rd16(p + 1), w->last, p[0] & SPK_WHISPER ? LR_WHISPER : LR_SAY)) return 1;
             p += 3;
             break;
         case OP_CONT: if (!w->skip && emit(w, rd16(p), 0, LR_CONT)) return 1; p += 2; break;
@@ -115,6 +117,10 @@ u8 log_clue(u8 night, u16 k)
     if (!replay(night, k, &r, 1, &c)) return 0xFF;
     return c;
 }
+
+/* 別のバンク（メモ帳・推理の提出）から呼ぶ入口。行は g_logrow に入れる */
+FAR(u8, log_get, (u16 night, u16 k)) { return log_replay((u8)night, k, &g_logrow); }
+FAR(u8, log_clue_far, (u16 night, u16 k)) { return log_clue((u8)night, k); }
 
 /* その夜のチャットの行の数（過去ログの終わり） */
 u16 log_rows(u8 night)

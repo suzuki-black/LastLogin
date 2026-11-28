@@ -15,6 +15,8 @@
 #define LR_ENTER  3         /* 〜さんが入室しました */
 #define LR_LEAVE  4         /* 〜さんが退室しました */
 #define LR_ASK    5         /* 自分の依頼・突きつけ（text = 頼む文、spk = 相手） */
+#define LR_WHISPER 6        /* 人物からプレイヤーへのささやきの 1 行目 */
+#define LR_ASKW   7         /* 自分のささやき（依頼・突きつけ・推理。spk = 相手） */
 /* 入室の行の text: 下位 8 ビット = ホストを出す人物（なりすましなら実際に入った人）、ENTER_HOST = ホストを出す */
 #define ENTER_HOST 0x100
 typedef struct { u16 text; u8 spk; u8 kind; u16 time; } LogRow;

@@ -122,17 +122,20 @@ u8 txt_width(const char *s)
 }
 
 /* 目次: u16 件数, {u8 ページ, u16 位置} × 件数（その文字列の集まりの最初のページの中身の先頭）。
+ * 目次が 1 ページに入らないときは、TXT_DIR_PER_PAGE 件ずつ続くページに分かれている（tools/build_data.py の pack）。
  * id の最上位ビットが立っていればシナリオの文字列（画面の文言のページの後ろ, tools/build_scn.py） */
+#define TXT_DIR_PER_PAGE 2724           /* (8192 - 16 - 2) / 3。tools/build_data.py の DIR_PER_PAGE */
 const char *txt_ptr(u16 id)
 {
     const u8 *dir;
-    u8 base = PAGE_TEXT0, page;
+    u8 base = PAGE_TEXT0, page, dpage = 0;
     u16 off;
     if (id & 0x8000) {
         base += SCN_TEXT_PAGE;
         id &= 0x7FFF;
     }
-    bank_dataB(base);
+    while (id >= TXT_DIR_PER_PAGE) { id -= TXT_DIR_PER_PAGE; dpage++; }
+    bank_dataB((u8)(base + dpage));
     dir = (const u8 *)(WIN_DATAB + PAGE_HDR_SIZE + 2 + id * 3);
     page = dir[0];
     off = (u16)(dir[1] | (dir[2] << 8));

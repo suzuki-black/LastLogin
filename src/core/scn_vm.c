@@ -82,9 +82,11 @@ static void gone(u8 who, u16 time)
 
 static void say(u8 who, u16 text, u16 time)
 {
+    u8 kind = who & SPK_WHISPER ? LR_WHISPER : LR_SAY;
+    who &= (u8)~SPK_WHISPER;
     g_vm.skip = vm_gone(who, g_vm.night, time);       /* 消えた人は発言しない（続きの行も） */
     g_vm.last_spk = who;
-    if (!g_vm.skip) log_add(text, who, LR_SAY, time);
+    if (!g_vm.skip) log_add(text, who, kind, time);
 }
 
 static void ops_p(const u8 *b, const u8 *p, u16 time)
@@ -129,7 +131,8 @@ static void ops(const u8 *b, u16 off, u16 time) { ops_p(b, b + off, time); }
 void vm_exec(const u8 *p, u16 time) { ops_p(0, p, time); }
 
 /* 自分の依頼・突きつけの発言をチャットのログに足す（相手は npc。描くときに 03h が相手の名前になる） */
-FAR(void, vm_log_ask, (u16 text, u16 npc)) { log_add(text, (u8)npc, LR_ASK, g_save.clock); }
+/* npc に SPK_WHISPER を足すと、ささやき（自分と相手にしか見えない） */
+FAR(void, vm_log_ask, (u16 text, u16 npc)) { log_add(text, (u8)(npc & 0x3F), npc & SPK_WHISPER ? LR_ASKW : LR_ASK, g_save.clock); }
 
 /* 選択肢の命令: [op][until u16][n]{[本文 u16][返事 u16]}×n [黙っていたとき u16] */
 static void expire_choice(const u8 *b, u16 now)

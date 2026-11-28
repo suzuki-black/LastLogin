@@ -198,6 +198,7 @@ leave YUKI
 
 @at 24:15 if !gone(KEN)
 enter KEN
+set F_N9_KEN_IN
 chat KEN ちわーっす！！ やっと親が寝た！！
 
 @at 24:16 if !gone(KEN) && F_KEN_ADMIT

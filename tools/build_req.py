@@ -5,7 +5,7 @@ tools/build_scn.py から呼ばれ、条件・効果・人物の番号・報告�
 
 並び（リトルエンディアン。src/core/request.c と揃える）:
   [種類の数] {名前 u16, 頼む文 u16, 並ぶ条件 u16（0 = 常に）} × 種類
-  [結果の行の数] {種類, 人物（0 = 誰でも）, 経路（0 = 何でも, 1 = チャット, 2 = メール）, 条件 u16,
+  [結果の行の数] {種類, 人物（0 = 誰でも）, 経路（0 = 何でも, 1 = チャット, 2 = メール, 3 = ささやき）, 条件 u16,
                    遅れの種類（0 = 次のリロード, 1 = 分, 2 = 次の夜）, 遅れ u16, 報告, 効果 u16} × 行
   [突きつけの行の数] {手がかり A, 手がかり B, 人物, 経路, 報告, 効果 u16} × 行
   [報告の数] {文書の番号} × 報告
@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-VIA = {"*": 0, "chat": 1, "mail": 2}
+VIA = {"*": 0, "chat": 1, "mail": 2, "whisper": 3}   # whisper の依頼は mail の行にも合う（src/core/request.c）
 KINDS = {"DONE", "PARTIAL", "FAKE", "REFUSE", "BLUNDER", "MISSING"}
 NONE = 0xFF
 REPORT_MAX = 128            # src/config.h と揃える

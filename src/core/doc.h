@@ -59,5 +59,7 @@ u32  doc_counter(u8 i);                              /* アクセスカウンタ
 /* 過去ログ: その夜にチャットに出た k 行目（実行した出来事と選んだ発言から再生する）。無ければ 0 */
 u8   log_replay(u8 night, u16 k, LogRow *out);
 u16  log_rows(u8 night);
-u8   log_clue(u8 night, u16 k);                      /* その行に付いている手がかり（無ければ 0xFF） */
+u8   log_clue(u8 night, u16 k);
+u8   log_get(u16 night, u16 k);                      /* 別のバンクから: k 行目を g_logrow に */
+u8   log_clue_far(u16 night, u16 k);                      /* その行に付いている手がかり（無ければ 0xFF） */
 #endif

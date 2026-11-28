@@ -28,5 +28,8 @@
 #define OPEN_LOG 4
 #define OPEN_MEMO 5
 #define OPEN_PEOPLE 6
+#define OPEN_WHISPER 7         /* ささやき（第 10 夜から） */
+#define OPEN_VERDICT 0         /* 推理の提出（第 12 夜） */
+#define SPK_WHISPER 0x40       /* OP_SAY の話者に足す: プレイヤーへのささやき */
 #define NIGHT_HDR_SIZE 9
 #endif

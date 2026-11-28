@@ -15,6 +15,7 @@
 #include "../core/doc.h"
 #include "../core/request.h"
 #include "../core/scn_vm.h"
+#include "../core/scn_ops.h"
 #include "../sys/vdp.h"
 #include "../sys/text.h"
 #include "../sys/input.h"
@@ -37,14 +38,13 @@ static void source(const MemoRef *m, u8 y, u8 bg)
 {
     u8 cx;
     if (m->stream == 1) {
-        LogRow r;
         cx = txt_id(1, y, T_NIGHT_DAI, COL_GRAY, bg);
         cx = txt_num(cx, y, m->night, COL_GRAY, bg);
         cx = txt_id(cx, y, T_NIGHT_YA, COL_GRAY, bg);
-        if (log_replay(m->night, m->line, &r)) {
-            ui_clock((u8)(cx + 1), y, r.time, COL_GRAY, bg);
+        if (log_get(m->night, m->line)) {
+            ui_clock((u8)(cx + 1), y, g_logrow.time, COL_GRAY, bg);
             cx = txt_id((u8)(cx + 7), y, T_MEMO_SRC_CHAT, COL_GRAY, bg);
-            who((u8)(cx + 1), y, r.spk, bg);
+            who((u8)(cx + 1), y, g_logrow.spk, bg);
         }
         return;
     }
@@ -68,23 +68,24 @@ static void source(const MemoRef *m, u8 y, u8 bg)
     }
 }
 
-static void body(const MemoRef *m, u8 y, u8 fg, u8 bg)
+void memo_body(const MemoRef *m, u8 x, u8 y, u8 fg, u8 bg)
 {
     if (m->stream == 1) {
         LogRow r;
         u8 cx;
-        if (!log_replay(m->night, m->line, &r)) return;
-        if (r.kind == LR_SYS) { txt_id(3, y, r.text, fg, bg); return; }
-        cx = who(3, y, r.spk, bg);
+        if (!log_get(m->night, m->line)) return;
+        r = g_logrow;
+        if (r.kind == LR_SYS) { txt_id(x, y, r.text, fg, bg); return; }
+        cx = who(x, y, r.spk, bg);
         if (r.kind == LR_ENTER || r.kind == LR_LEAVE) { txt_id(cx, y, r.kind == LR_ENTER ? T_CHAT_ENTER : T_CHAT_LEAVE, fg, bg); return; }
-        cx = txt_id(cx, y, T_CHAT_ARROW, COL_GRAY, bg);
+        cx = txt_id(cx, y, r.kind == LR_WHISPER ? T_CHAT_WHISPER : T_CHAT_ARROW, COL_GRAY, bg);
         txt_id(cx, y, r.text, fg, bg);
         return;
     }
     {
         DocRow d;
         doc_row(m->night, m->line, &d);
-        txt_id(3, y, d.text, fg, bg);
+        txt_id(x, y, d.text, fg, bg);
     }
 }
 
@@ -106,7 +107,7 @@ static void entry(u8 k)
     if (i == 0xFF) return;
     if (sel) ptr_to(120, (u8)(y + ROW_H + 9));
     source(&g_save.memo[i], y, bg);
-    body(&g_save.memo[i], (u8)(y + ROW_H), sel ? COL_WHITE : COL_BLACK, bg);
+    memo_body(&g_save.memo[i], 3, (u8)(y + ROW_H), sel ? COL_WHITE : COL_BLACK, bg);
 }
 
 static void draw_entries(void) { u8 k; for (k = 0; k < PER; k++) entry(k); }
@@ -119,15 +120,15 @@ FAR(void, memo_draw, (void))
     ui_frame(T_APP_NAME, T_MEMO_TITLE);
     if (!g_view.total) ui_row_at(2, 4, T_LIST_EMPTY, COL_GRAY, COL_WHITE);
     else draw_entries();
-    ui_status(T_MEMO_HELP);
+    ui_status(g_vpick ? T_MEMO_PICK_EV : T_MEMO_HELP);
 }
 
 /* メモの行に付いている手がかり（無ければ 0xFE。0xFE どうしは表に無いので、外れとして流される） */
-static u8 clue_of(const MemoRef *m)
+u8 memo_clue(const MemoRef *m)
 {
     DocRow d;
     u8 c;
-    if (m->stream == 1) { c = log_clue(m->night, m->line); return c == 0xFF ? 0xFE : c; }
+    if (m->stream == 1) { c = log_clue_far(m->night, m->line); return c == 0xFF ? 0xFE : c; }
     doc_row(m->night, m->line, &d);
     return d.attr & DA_CLUE ? d.arg : 0xFE;
 }
@@ -138,13 +139,14 @@ static void contra(u8 first, u8 second)
     for (k = 0; k < NPC_COUNT; k++) if (g_save.gone_night[k]) mask &= (u8)~(1 << k);
     npc = pick_npc(mask, T_CONTRA_WHO);
     if (!npc) return;
-    g_popup[0] = T_CONTRA_VIA; g_popup[1] = T_CONTRA_CHAT; g_popup[2] = T_CONTRA_MAIL;
-    k = popup_run(2);
+    g_popup[0] = T_CONTRA_VIA; g_popup[1] = T_CONTRA_CHAT; g_popup[2] = T_CONTRA_MAIL; g_popup[3] = T_CONTRA_WHISPER;
+    /* ささやきは第 10 夜から、いま部屋にいる人にだけ */
+    k = popup_run((u8)((g_save.opened & (1 << OPEN_WHISPER)) && (g_vm.members & (1 << (npc - 1))) ? 3 : 2));
     if (!k) return;
     g_req_target = npc;
-    g_req_via = k == 1 ? VIA_CHAT : VIA_MAIL;
-    contra_make(clue_of(&g_save.memo[first]), clue_of(&g_save.memo[second]));
-    if (g_req_via == VIA_CHAT) vm_log_ask(T_CONTRA_SAY, npc);      /* みんなの前で見せた（ログに残る） */
+    g_req_via = k;                                   /* 1 チャット / 2 メール / 3 ささやき（VIA_* と同じ番号） */
+    contra_make(memo_clue(&g_save.memo[first]), memo_clue(&g_save.memo[second]));
+    if (g_req_via != VIA_MAIL) vm_log_ask(T_CONTRA_SAY, (u16)(npc | (g_req_via == VIA_WHISPER ? SPK_WHISPER : 0)));   /* ログに残る */
     g_save.clock += 2;
     popup_msg(T_CONTRA_SENT);
 }
@@ -152,6 +154,12 @@ static void contra(u8 first, u8 second)
 static void act(void)
 {
     u8 i = nth((u8)g_view.cur);
+    if (g_vpick) {                                   /* 推理の提出の証拠を選んでいる */
+        g_vev[g_vpick - 1] = (u8)(i + 1);
+        g_vpick = 0;
+        screen_change(&scr_verdict);
+        return;
+    }
     if (g_step) {                                    /* 2 件目を選んだ */
         g_step = 0;
         ui_status(T_MEMO_HELP);
@@ -188,6 +196,7 @@ FAR(void, memo_update, (void))
     else if (old != g_view.cur) { entry((u8)(old - top)); entry((u8)(g_view.cur - top)); }
     if (p & BTN_CANCEL) {
         if (g_step) { g_step = 0; ui_status(T_MEMO_HELP); }
+        else if (g_vpick) { g_vpick = 0; screen_change(&scr_verdict); }
         else screen_change(&scr_desk);
     }
     if ((p & BTN_OK) && g_view.total) act();
