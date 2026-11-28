@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* ram.c — RAM 変数の実体。初期値は crt0 がゼロ化するので書かない */
 #include "ram.h"
+#include "core/doc.h"
 
 u8 g_cart_slot;
 u8 g_bank_code, g_bank_dataA, g_bank_dataB;
@@ -51,5 +52,8 @@ u16 g_chat_frames;
 u8 g_view_off;
 u8 g_dial_tried;
 ScnVm g_vm;
+u8 g_doc_count;
+u8 g_doclist[DOCLIST_MAX];
 LogRow g_log[LOG_MAX];
+View g_view;
 u16 g_measure[4];

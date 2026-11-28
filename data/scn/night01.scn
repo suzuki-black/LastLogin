@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT
-# 第 1 夜: はじめての夜。常連の紹介。事件はまだ起きない（仕様 Phase 1）。
+# 第 1 夜: はじめての夜。事件はまだ起きない（仕様 Phase 1）。
+# 常連が部屋で演じている人となりが、雑談の中でプレイヤーに分かるようにする（作者の指示, 2026-11-28）。
+# 長めの夜で、最後にシオンとムギが「今日はいつもよりにぎやかだった」と言い、ふだんはここまで長くないことも伝える。
 # ここに置く手がかり（docs/SCENARIO.md の一覧と揃える）:
 #   C_SHION_MAC      シオンは Mac（Performa）を使っている → 機種依存文字を打てない
 #   C_SHION_CLAIM    シオンの自称（二十歳の専門学校生）
@@ -20,7 +22,7 @@ here YUKI
 sys {あなた}さんが入室しました
 chat MUGI いらっしゃい～ はじめての方かな？(^o^)
 chat YUKI こんばんは～ (*^_^*)
-choice until 23:06
+choice until 23:05
   > はじめまして。ここ、雑談していいんですか？ -> trust(MUGI,+1) set F_N1_POLITE
       chat MUGI もちろん～。ここは夜ふかしさんの溜まり場だから、ゆっくりしてってね(^o^)
   > こんばんは！ 検索で見つけて来ました -> trust(MUGI,+1)
@@ -28,25 +30,38 @@ choice until 23:06
   - -> set F_N1_SILENT
       chat MUGI あれ、ROM さんかな？ 見てるだけでも大歓迎だよ(^o^)
 
+@at 23:01
+chat MUGI わたしはこの部屋の管理人のムギです。昼間は本物の喫茶店のマスターなの
+chat YUKI ムギさんのお店、ケーキがおいしいんだって。わたしは行ったことないけど…
+chat MUGI 夜はこっちのマスター(^o^) 決まりは「人の嫌がることはしない」だけね @hint(MUGI, JUSTICE)
+
 @at 23:02
 enter SHION
 chat SHION こんばんわ～ (^^; あ、新しい人だ～
 chat MUGI シオンちゃん、いらっしゃい
+chat YUKI シオンちゃん、こんばんは～(*^_^*)
+
+@at 23:03
 chat SHION {あなた}さん、はじめまして～。シオンです。ここ、ゆるい部屋だから気楽にね～
+chat YUKI シオンちゃんは聞き上手なの。わたしも最初、シオンちゃんに話しかけてもらったんだよ
+chat SHION えへへ～。新しい人のお話、聞くの好きなんだ～(^^;
 
 @at 23:04
 chat YUKI シオンちゃん、今日は早いね～
 chat SHION テレホ始まった瞬間に入ったよ～(^^; うちの Performa、また爆弾出て再起動してたけど(笑)
 clue C_SHION_MAC
+chat MUGI この部屋で Mac の人って、シオンちゃんだけだよね
+chat SHION そうなの～。みんなの顔文字、たまに変な字に化けて見えるんだよ～(^^;
 
 @at 23:06
 enter HARU
 chat HARU こんばんは。おや、見ない方がいますね。ハルといいます。よろしく。
 chat SHION ハルさんこんばんわ～ (^^;
+chat MUGI ハルさん、いらっしゃい。今日もお仕事おつかれさま
 
-@at 23:08
+@at 23:07
 chat HARU {あなた}さんは、どちらから？ ああ、言いたくなければ結構ですよ（笑）
-choice until 23:12
+choice until 23:11
   > 関東です。ハルさんは？ -> trust(HARU,+1)
       chat HARU 僕も関東ですよ。会社員なので、平日はこの時間からです（笑）
   > ナイショです -> trust(HARU,+1)
@@ -55,23 +70,36 @@ choice until 23:12
   - ->
       chat HARU 緊張しなくていいですよ（笑）
 
-@at 23:10
+@at 23:09
 chat YUKI そういえばシオンちゃん、この前言ってた駅前のケーキ屋さん、行ってみたよ～
 chat SHION え、ほんと？ どうだった～？
 chat YUKI モンブランおいしかった(*^_^*) 同じ市に住んでるって、なんかうれしいね
 clue C_YUKI_SAMECITY
 chat SHION ね～。でもオフで会うのはナシだよ～(^^; 恥ずかしいもん
+chat MUGI ケーキの話なら負けないよ～。うちのモンブランも食べに来てほしいな(^o^)
 
-@at 23:12
+@at 23:11
 chat HARU ゆきうさぎさん、夜道は気をつけてくださいね。最近物騒ですから。
 chat YUKI うん…わたし、夜は怖くて、近くのコンビニにも行けないの(;_;) @hint(YUKI, COURAGE)
 chat MUGI ゆきちゃんは怖がりさんだからね～
+chat YUKI だって…遊園地のお化け屋敷でも、入口で泣いちゃったんだもん(;_;) @hint(YUKI, COURAGE)
+
+@at 23:13
+chat SHION ねえねえ、恒例のあれやろ～。今夜の夜食発表～！
+chat MUGI はいはい(^o^) わたしはお店の残りのプリン
+chat YUKI わたしはホットミルク…(*^_^*)
+chat HARU 帰りに買ったコンビニのおにぎりです（笑） 鮭。
+chat SHION あたしはポテチ～。課題やりながらだと止まらないの～(^^;
 
 @at 23:14
 enter KEIBU
 chat KEIBU こんばんは～。本日も無事、勤務終了であります（爆）
-chat MUGI 警部さん、おつかれさま～
+chat MUGI 警部さん、おつかれさま～。夜食発表やってるよ(^o^)
+chat KEIBU 本官は張り込みの定番、あんぱんと牛乳であります（爆）
+
+@at 23:15
 chat KEIBU 新顔さんですな。本官は警部と申します。職業はその名のとおり、ってやつで（爆） @hint(KEIBU, LIAR)
+chat YUKI 警部さんは、本物のおまわりさんなんだって
 
 @at 23:16
 chat SHION 警部さん、今日はどんな事件だったの～？(^^;
@@ -85,19 +113,37 @@ choice until 23:20
       chat SHION あはは、警部さん慌ててる～(^^;
   - ->
 
+@at 23:18
+chat MUGI 警部さんのお話は、話半分で聞いてあげてね(^o^)
+chat KEIBU ひどいであります、マスター（爆）
+
 @at 23:20
 enter NATSUME
 chat NATSUME ばんわ
 chat MUGI ナツメさん、いらっしゃい
 chat NATSUME 仕事の合間。すぐ落ちる
+
+@at 23:21
+chat SHION ナツメさん、夜食は～？
+chat NATSUME 栄養補助のブロック。チーズ味
+chat YUKI ナツメさん、いつも同じ…
+chat NATSUME 考えなくていい @hint(NATSUME, REASON)
+
+@at 23:22
 chat SHION ナツメさん、またお仕事～？ プログラマって大変だね～
 chat NATSUME 納期前はこんなもん。客のサーバが落ちたから、ログ追ってる @hint(NATSUME, REASON)
 
-@at 23:22
+@at 23:23
 chat HARU ナツメさんは相変わらず、ぶっきらぼうですね（笑）
 chat NATSUME 別に
 chat KEIBU ナツメ君、本官のパソコンが最近遅いんだが、見てくれんかね（爆）
 chat NATSUME 自分でやって。めんどい @hint(NATSUME, COOP)
+
+@at 23:24
+chat KEIBU そこをなんとか（爆）
+chat NATSUME メモリ増やせ。以上
+chat KEIBU ……それだけでありますか（爆）
+chat MUGI ナツメさんの「以上」が出たら、もう何も出てこないよ(^o^)
 
 @at 23:25
 chat SHION ねえねえ、{あなた}さんは何してる人なの～？ 学生さん？
@@ -124,37 +170,78 @@ clue C_HARU_WATCH
 chat SHION え～？ 何の話～？(^^; ハルさん誰かと間違えてるでしょ～
 chat HARU ああ、失礼。ホームページの写真の話でした（笑）
 
-@at 23:36
+@at 23:34
 chat YUKI シオンちゃんのページ、写真なんてあったっけ？
 chat HARU 前にあった気がしたんですが…記憶違いかな（笑）
 chat SHION 写真なんて載せないよ～(^^; 恥ずかしいもん
+
+@at 23:36
+chat SHION そうだ、あたしのページ、もうすぐカウンタが 1200 なの～。キリ番踏んだ人いる～？
+chat KEIBU 本官が踏んで差し上げましょう（爆）
+chat MUGI キリ番の自己申告は、ちゃんとシオンちゃんのゲストブックにね(^o^)
+
+@at 23:38
+chat HARU シオンさんの課題、ポスターでしたっけ。
+chat SHION そう～。締め切り来週なの～(^^; 全然できてない～
+chat HARU 手伝えることがあれば言ってくださいね。
+chat SHION ハルさん優しい～。みんなにそうなのかな～(笑) @hint(HARU, COOP)
 
 @at 23:40
 chat NATSUME 落ちる
 leave NATSUME
 chat MUGI おつかれ～
+chat KEIBU ナツメ君は、いつも風のように去っていくのであります（爆）
+
+@at 23:42
+chat KEIBU そういえば昔、本官が追いかけた犯人がですな、パトカーで…いや、自転車で逃げましてな（爆） @hint(KEIBU, LIAR)
+chat YUKI 警部さんが自転車で追いかけたの？
+chat KEIBU 地域の安全は足で守るのであります（爆）
 
 @at 23:44
-chat KEIBU 本官も明日は早番なので、これにて失礼（爆）
+chat KEIBU おっと、本官も明日は早番なので、これにて失礼（爆）
 leave KEIBU
+
+@at 23:46
+chat SHION 警部さんの話、毎回ちょっとずつ違うよね～(笑)
+chat MUGI それも芸のうち(^o^)
 
 @at 23:48
 chat MUGI そうだ、{あなた}さん、部屋の掲示板もよかったら書いてってね(^o^)
-chat MUGI ここはわたしが趣味でやってる部屋だから、決まりは「人の嫌がることはしない」だけ。
+chat MUGI ここはわたしが趣味でやってる部屋だから、決まりは「人の嫌がることはしない」だけ。 @hint(MUGI, JUSTICE)
+
+@at 23:50
+chat YUKI わたし、ここに来て半年くらいなの。最初はずっと見てるだけで…
+chat SHION ゆきちゃん、最初の 1 か月ずっと ROM だったよね～(^^;
+chat YUKI シオンちゃんが話しかけてくれなかったら、いまも ROM だったかも(*^_^*)
 
 @at 23:52
 chat YUKI わたしもそろそろ寝なきゃ…明日もお仕事だから
 chat SHION ゆきちゃん、おやすみ～(^^;
 leave YUKI
 
+@at 23:54
+chat SHION ハルさんって、いつもみんなのこと見てるよね～
+chat HARU そうですか？（笑） 年長者の務めですよ。 @hint(HARU, COOP)
+
+@at 23:56
+chat MUGI 明日は土曜だから、お店のケーキ多めに焼かなきゃ
+chat SHION 土曜日は混むもんね～
+
 @at 24:00
 chat SHION 日付変わった～。金曜日おわり～
 chat HARU もう土曜日ですね。
+
+@at 24:02
+chat MUGI {あなた}さん、テレホの時間は長いからね。眠くなったら遠慮なく落ちてね(^o^)
 
 @at 24:05
 chat HARU シオンさん、例の件、メールしておきましたので。
 chat SHION あ、うん…ありがと(^^;
 clue C_HARU_MAIL
+
+@at 24:07
+chat MUGI 最近は、ハルさんとシオンちゃんが最後まで残ってるね
+chat SHION あたし、夜型なの～(^^;
 
 @at 24:10
 chat SHION なんか、ここの部屋好きなんだよね～。ここだと、あたしでいられるっていうか(^^;
@@ -170,9 +257,16 @@ enter KEN
 chat KEN ちわーっす！！ やっと親が寝た！！
 clue C_KEN_PARENTS
 chat MUGI KEN-1くん、こんばんは～
+
+@at 24:16
 chat KEN あれ、新しい人？ オレ、KEN-1っす。大学生っす！！
 chat SHION 「親が寝た」って、大学生なのに実家暮らし～？(^^;
 chat KEN あ、いや、その、自宅から通ってるんで！！
+
+@at 24:18
+chat KEN 夜食、冷蔵庫あさったら親父のビール…じゃなくて麦茶っす！！
+chat MUGI KEN-1くん、夜食発表はもう終わったよ(^o^)
+chat KEN マジっすか！！ 出遅れた！！
 
 @at 24:20
 chat KEN そういや今日、学校で…じゃなくて大学で肝試しの話になって、オレ一人で廃病院行ってきたっす！！ @hint(KEN, COURAGE)
@@ -185,14 +279,24 @@ choice until 24:26
       chat KEN えー、大丈夫っすよ～！！
   - ->
 
+@at 24:26
+chat KEN ねえねえ、{あなた}さんってどんなパソコン使ってるんすか！！ オレのは親のお下がりっす！！ @hint(KEN, CURIOSITY)
+chat MUGI KEN-1くん、声が大きいよ(^o^)
+chat KEN 文字なのに！！
+
 @at 24:30
 chat HARU さて、僕もそろそろ。シオンさん、また。
 chat SHION うん、ハルさんまたね～(^^;
 leave HARU
 
-@at 24:34
+@at 24:32
 chat KEN シオンさんとハルさんって仲いいっすよね。あやしい～！！
 chat SHION な、なに言ってんの～(^^; そんなんじゃないよ～
+
+@at 24:36
+chat SHION 今日はいつもより盛り上がったね～。いつもはもっと、まったりなのに～(^^;
+chat MUGI ほんとね。こんなに長くにぎやかなの、久しぶり。{あなた}さんが来たからかな(^o^)
+chat KEN オレ、いなかった時間のほうが長いっすけど！！
 
 @at 24:40
 chat SHION あたしもそろそろ落ちよっかな。{あなた}さん、今日はありがとね～。また来てね～(^^;

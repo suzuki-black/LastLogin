@@ -4,7 +4,7 @@
 #   make              bin/LastLogin.rom と bin/save.dsk
 #   make test         core/ の PC 単体テスト (gcc)
 #   make run          openMSX (FS-A1ST, FDD あり) で起動（作者が遊ぶ用。本体の設定のまま）
-#   make check        ヘッドレスで起動 → 診断・保存 → 第 1 夜を自動で最後まで → 続きから第 2 夜（スクリーンショットと自己診断）
+#   make check        ヘッドレスで起動 → 診断・保存 → 第 1〜3 夜を自動で最後まで → 続きから → 第 4 夜に情報源を全部開く
 #   make check-nodisk ディスク無しでも起動することを確認
 #   make check-msx2   MSX2 機種で「turboR 専用」表示を確認
 #   make clean
@@ -123,7 +123,7 @@ $(DSK): tools/mkblank_dsk.py
 
 # ---- PC 単体テスト ----
 TESTS := $(wildcard tests/test_*.c)
-CORE_PC := src/core/save.c src/core/fat12.c src/core/rng.c src/core/scn_vm.c tests/pc_stubs.c
+CORE_PC := src/core/save.c src/core/fat12.c src/core/rng.c src/core/scn_vm.c src/core/scn_cond.c src/core/doc.c src/core/replay.c tests/pc_stubs.c
 test: $(B)/scn.stamp
 	@mkdir -p $(B)/tests
 	@set -e; for t in $(TESTS); do \
@@ -150,7 +150,7 @@ check: all $(B)/save_offsets.tcl
 	@cp $(ROM) $(B)/run/LastLogin.rom
 	@$(PYTHON) tools/mkblank_dsk.py $(B)/run/save.dsk >/dev/null
 	@$(OMSX_COPY)
-	-OUT=$(abspath $(B))/run/check.txt SHOTDIR=$(abspath $(B))/run MAP=$(abspath $(MAP)) timeout 600 \
+	-OUT=$(abspath $(B))/run/check.txt SHOTDIR=$(abspath $(B))/run MAP=$(abspath $(MAP)) timeout 1300 \
 	  $(OPENMSX_T) -machine $(MACHINE) -carta $(abspath $(B))/run/LastLogin.rom -romtype ASCII8 \
 	  -diska $(abspath $(B))/run/save.dsk -script $(abspath openmsx/check.tcl) >/dev/null 2>&1
 	@$(call KILL_RUN,run)

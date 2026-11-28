@@ -38,6 +38,11 @@ typedef struct {
     u8  endings_seen;                /* 見た結末のビット（クリア後の記録） */
     u8  fired[NIGHT_MAX][NIGHT_FIRED_BYTES];   /* 夜ごとに、実行した出来事（過去ログの再生に使う） */
     u8  chosen[NIGHT_MAX][CHOICE_MAX / 2];     /* 夜ごとに、選んだ発言（4 ビットずつ。0 = 黙っていた） */
+    u8  opened;                      /* 開いた情報源（ビット = core/scn_ops.h の OPEN_*） */
+    u8  sites;                       /* ブックマークに入ったホームページ（ビット k = 人物 k+1） */
+    u8  met;                         /* 一度でも部屋で会った人物（人物メモに並べる） */
+    u8  visits[NPC_MAX];             /* 自分がその人のページを開いた回数（カウンタに足す） */
+    u8  doc_seen[32];                /* 読んだ文書（メールの未読の印。文書 255 個まで） */
 } SaveData;
 
 #define SET_AUTO_RELOAD 0x01

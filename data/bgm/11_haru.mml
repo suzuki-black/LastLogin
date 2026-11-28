@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+# ハルのページ: ゆっくりした、端正なジャズ風のピアノ。低いところに一つだけ不安な音が残る（書き下ろし）
+# 4 小節のループ。Dm7 G7 Cmaj7 A7。1 小節 = 144 フレーム
+A: T9 @3 v2 L o5 a4 f8 e8 d4 c4 b-2 a8 g8 f4 e4 g8 b8 >d4 c4< c+2 r4 e4
+B: T9 @3 v8 s1 L o4 f1 f1 e1 g1
+C: T9 @3 v8 s1 L o4 c1 <b1 b1> c+1
+D: T9 @14 v3 q2 L o2 d4 f4 a4 >c4< g4 b4 >d4 f4< c4 e4 g4 b4 a4 >c+4 e4 g4<
+E: T9 @1 v11 L o3 r1 r1 f+1 r1

@@ -1,0 +1,57 @@
+/* SPDX-License-Identifier: MIT */
+/* doc.h — 文書（メール・掲示板の書き込み・ホームページ。tools/build_doc.py）と、過去ログの再生。
+ * ハード非依存: 文書の中身は scn_doc() で受け取る。画面はここから 1 行ずつ取り出して描く */
+#ifndef CORE_DOC_H
+#define CORE_DOC_H
+#include "../types.h"
+#include "scn_vm.h"
+
+#define DK_MAIL 1
+#define DK_POST 2
+#define DK_PAGE 3
+#define DA_LINK   4         /* ページへのリンク（arg = ページ） */
+#define DA_CLUE   8         /* 出したら手がかり（arg） */
+#define DA_GUEST  16        /* そのサイトのゲストブックへ */
+#define DA_SITE   32        /* 別のサイトへ（arg = 人物） */
+#define DA_HEADER 64        /* メールのヘッダ（ヘッダを出すときだけ） */
+#define DOC_NONE  0xFF
+
+/* 文書の見出し（build_doc.py の並びのとおり） */
+#define DH_KIND 0
+#define DH_WHO 1
+#define DH_GROUP 2
+#define DH_NO 3
+#define DH_NIGHT 4
+#define DH_MIN 5
+#define DH_COND 7
+#define DH_TITLE 9
+#define DH_META 11
+#define DH_META2 13
+#define DH_COUNTER 15
+#define DH_CINC 19
+#define DH_BGM 20
+#define DH_BG 21
+#define DH_NROWS 22
+#define DH_SIZE 24
+
+typedef struct { u16 text; u8 color, col, attr, arg; } DocRow;
+
+const u8 *scn_doc(u8 i);        /* 文書の先頭（MSX: 窓 8000h に載せる / PC: ファイル） */
+extern u8 g_doc_count;          /* 文書の数（起動時に SCN0 の目次から。scn_doc_init） */
+void scn_doc_init(void);
+u8   doc_visible(u8 i);         /* いまの夜と時計で見えるか（条件も見る） */
+u8   doc_list(u8 kind, u8 group, u8 *out, u8 max);   /* 見える文書を新しい順に。group = 0xFF なら組を問わない */
+u8   doc_page(u8 site, u8 page);                     /* そのページの、いま見える最後の版（無ければ DOC_NONE） */
+#define DOCLIST_MAX 40
+extern u8 g_doclist[DOCLIST_MAX];
+u8   doc_list_tmp(u8 kind, u8 group);                /* doc_list の結果を g_doclist に（別のバンクから呼ぶ入口） */
+u16  doc_rows(u8 i);
+void doc_row(u8 i, u16 k, DocRow *r);                /* k 行目。手がかりの行なら手がかりを得る */
+u16  doc_word(u8 i, u8 at);                          /* 見出しの 16bit の欄 */
+u8   doc_byte(u8 i, u8 at);
+u32  doc_counter(u8 i);                              /* アクセスカウンタ（夜ごとの増え方と、自分が開いた回数を足す） */
+
+/* 過去ログ: その夜にチャットに出た k 行目（実行した出来事と選んだ発言から再生する）。無ければ 0 */
+u8   log_replay(u8 night, u16 k, LogRow *out);
+u16  log_rows(u8 night);
+#endif

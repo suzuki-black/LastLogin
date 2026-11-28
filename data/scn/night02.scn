@@ -1,10 +1,221 @@
 # SPDX-License-Identifier: MIT
-# 第 2 夜: 文章は docs/SCENARIO.md の承認の後に書く（仕様 §5.4）。いまは「続きから第 2 夜の冒頭に入れる」確認のための枠だけ
+# 第 2 夜: 普段の雑談（祝日の夜）。シオン「土曜日、ある人と会う」、ハル「土曜は用事が」。ナツメが ISDN の話。
+# この夜からメール・掲示板・各人のホームページが読める。
+# ここに置く手がかり（docs/SCENARIO.md の一覧と揃える）:
+#   C_NATSUME_ISDN    ナツメは ISDN（入室が速い。ホストに isdn が出る伏線）
+#   C_SHION_MOJIBAKE  シオン（Mac）の丸数字は、プレイヤー（Windows）の画面で化ける
+#   C_SHION_MEET      シオンは土曜日に「ある人」と会う
+#   C_HARU_BUSY_SAT   ハルは土曜に用事がある（どこへ行くかは言わない）
+
 @night 2 +3d
 @end 26:00
+@dial normal
 @bgm CHAT
 
 @at 23:00
+open mail
+open bbs
+open web SHION
+open web HARU
+open web KEN
+open web YUKI
+open web KEIBU
+open web NATSUME
+open web MUGI
 here MUGI
+here HARU
 sys {あなた}さんが入室しました
-sys （第 2 夜の文章は、筋書きの承認の後に書きます）
+chat MUGI あ、{あなた}さん、また来てくれたのね～(^o^)
+chat MUGI この前はにぎやかだったね～。新しい人が来ると、みんな張り切っちゃうのよ(^o^)
+chat HARU 警部さんがいつもより多めに爆発していましたからね（笑）
+chat MUGI ようこそのメール、送っておいたよ。部屋の掲示板と、みんなのホームページの場所も書いておいたからね
+chat HARU こんばんは。祝日の夜は、なんだかのんびりしますね。
+choice until 23:04
+  > メール読みました。ありがとうございます -> trust(MUGI,+1) set F_N2_READ_MAIL
+      chat MUGI よかった～。常連さんのページ、けっこう個性的だから見てみてね(^o^)
+  > ホームページ、みんな持ってるんですね -> trust(MUGI,+1)
+      chat MUGI そうなの。ここの人たち、作るの好きなのよね～。わたしのは部屋の案内だけだけど(^o^)
+  - ->
+      chat MUGI 掲示板もあるから、気が向いたら書いてってね(^o^)
+
+@at 23:03
+enter NATSUME
+chat NATSUME ばんわ
+chat MUGI ナツメさん、いらっしゃい
+chat HARU ナツメさんは、いつも入ってくるのが早いですね。テレホの始まりと同時だ。
+
+@at 23:05
+chat NATSUME ISDN。つなぐのに 3 秒かからない
+clue C_NATSUME_ISDN
+chat NATSUME モデムのピーガーを待たなくていい
+chat MUGI いいな～。うちはまだ 28.8k なのよ(^o^)
+
+@at 23:07
+enter SHION
+chat SHION こんばんわ～ (^^; 祝日なのに、ずっと課題やってた～
+chat MUGI シオンちゃん、おつかれさま～
+chat SHION あ、{あなた}さんまた来てる～。うれしいな～
+
+@at 23:09
+chat HARU 課題、大変そうですね。今度はどんなものですか？
+chat SHION えっとね、ポスターの課題、・・・・って順番に出さなきゃいけないの～
+clue C_SHION_MOJIBAKE
+chat HARU シオンさん、いま字が化けていますよ（笑）
+chat SHION あ、また化けた？ Mac だから丸数字ダメなんだよね～(^^;
+
+@at 23:11
+chat NATSUME Mac の丸数字は、Win だと読めない。符号の場所が違う @hint(NATSUME, REASON)
+chat SHION そうなんだ～。ナツメさん物知り～
+chat NATSUME 常識
+chat SHION 常識なんだ～(^^; あたし、いまだに「拡張機能」って何なのか分かってないのに～
+chat NATSUME 爆弾の原因、たぶんそれ
+chat SHION え～、そうなの？ 昨日も 2 回出たよ～。爆弾マークにも慣れてきちゃった(笑)
+chat MUGI 慣れちゃだめよ～(^o^)
+
+@at 23:15
+enter YUKI
+chat YUKI こんばんは～ (*^_^*)
+chat SHION ゆきちゃん、こんばんわ～
+chat YUKI さっき宅配便のチャイムが鳴っただけで、心臓が止まるかと思った…(;_;) @hint(YUKI, PANIC)
+chat MUGI ゆきちゃん、こんな時間に宅配便？
+chat YUKI ううん、夕方の話…思い出したらまたドキドキしてきた…
+
+@at 23:18
+chat SHION あ、そうだ。今日も夕方のチャイム、ちゃんと鳴ってたね～
+chat YUKI うん、5 時のね。祝日でも鳴るんだよね～(*^_^*)
+chat HARU チャイム、ですか？
+chat YUKI 町の放送なの。毎日夕方に音楽が流れて…シオンちゃんも同じ市だから
+
+@at 23:20
+enter KEIBU
+chat KEIBU こんばんは～。本日は祝日出勤であります（爆）
+chat MUGI 警部さん、祝日もお仕事なのね。おつかれさま～
+chat KEIBU 午前は交通取締り、午後は白バイで巡回、夕方は殺人事件の現場でありました（爆） @hint(KEIBU, LIAR)
+choice until 23:26
+  > 一日で全部ですか。大変ですね -> trust(KEIBU,+1)
+      chat KEIBU 人手不足でしてね（爆） 本官が出ないと回らんのです
+  > 白バイも乗るんですか？ 警部なのに？ -> trust(KEIBU,-1) set F_N2_DOUBT_KEIBU
+      chat KEIBU え？ あ、いや、たまたま空いていたのでね（爆） @hint(KEIBU, LIAR)
+      chat NATSUME 警部が白バイ
+      chat KEIBU ナツメ君、細かいことはいいのであります（爆）
+  - ->
+      chat SHION 警部さん、いつも忙しそうだね～(^^;
+
+@at 23:24
+chat NATSUME 前から思ってた。その（爆）、何が爆発してるの
+chat KEIBU 本官の心であります（爆）
+chat SHION あはは、あたしの Performa と一緒だ～(^^;
+chat YUKI 爆発って書かれると、ちょっとびくっとしちゃう…(;_;)
+chat KEIBU ゆきうさぎ殿、これは安全な爆発でありますから（爆）
+
+@at 23:26
+chat HARU {あなた}さん、部屋には慣れましたか？ 分からないことがあれば、何でも聞いてください。 @hint(HARU, COOP)
+chat SHION ハルさん、面倒見いいよね～。あたしも最初、いろいろ教えてもらったの～
+chat HARU 大したことはしていませんよ（笑）
+
+@at 23:30
+chat SHION ねえねえ、聞いて～
+chat SHION 土曜日ね、ある人と会うんだ～。緊張する～(^^;
+clue C_SHION_MEET
+chat YUKI えっ、えっ、誰と？ デート？
+chat SHION ナイショ～(^^;
+choice until 23:36
+  > 誰と会うの？ -> trust(SHION,-1) set F_N2_ASK_WHO
+      chat SHION ナイショだってば～(^^; 会えたら、また話すね～
+  > オフでは会わないって言ってなかった？ -> set F_N2_ASK_OFF
+      chat SHION あ～、覚えてた？(^^; うん、この人は特別っていうか…ずっとメールしてた人なの～
+  > 楽しんできてね -> trust(SHION,+1) set F_N2_CHEER
+      chat SHION ありがと～ {あなた}さん優しい～(^^;
+  - ->
+      chat SHION あはは、みんな静かになっちゃった～(^^;
+
+@at 23:36
+chat MUGI シオンちゃん、オフで会うのはいいけど、気をつけてね。会ったことない人なんでしょ？
+chat SHION うん、大丈夫だよ～。すごく優しい人だから～
+chat HARU ……
+chat HARU 人の多い場所で会うのがいいですよ。昼間とか、夕方とか。 @hint(HARU, COOP)
+
+@at 23:40
+chat YUKI じゃあ土曜の夜は、みんなでシオンちゃんの報告を聞く会だね～(*^_^*)
+chat MUGI いいわね～。ハルさんは土曜の夜、来られる？
+chat HARU 僕は、土曜は用事がありまして。夜も来られないかもしれません。
+clue C_HARU_BUSY_SAT
+chat MUGI あら残念。土曜は人が少なそうね(^o^)
+choice until 23:45
+  > ハルさん、どこかへお出かけですか？ -> set F_N2_ASK_HARU
+      chat HARU ええ、ちょっとした野暮用です（笑）
+      chat HARU 僕のことはいいですから。シオンさんの報告、楽しみですね。
+  > 土曜日はみんな忙しいんですね -> trust(HARU,+1)
+      chat HARU 週末ですからね（笑）
+  - ->
+
+@at 23:46
+chat NATSUME 落ちる。客のサーバ見てくる
+chat MUGI 祝日なのに～。おつかれ～
+leave NATSUME
+
+@at 23:52
+chat KEIBU 本官も明日は早朝から張り込みなので、これにて失礼（爆）
+leave KEIBU
+chat SHION 警部さん、またね～
+
+@at 24:00
+chat YUKI 日付変わっちゃった…明日はお仕事だから、わたしも寝なきゃ
+chat YUKI シオンちゃん、土曜のこと、また聞かせてね(*^_^*)
+chat SHION うん～。ゆきちゃんおやすみ～
+leave YUKI
+
+@at 24:10
+enter KEN
+chat KEN ちわーっす！！ やっと親が寝た！！
+chat MUGI KEN-1くん、こんばんは～
+chat KEN 親の部屋の前、忍び足で通ってきたっす！！ 床がギシッて鳴って死ぬかと思ったっす！！
+chat SHION KEN くん、毎晩スパイ映画みたいだね～(^^;
+chat KEN 今日、川に落ちた猫を助けに飛び込んだっす！！ @hint(KEN, COURAGE)
+chat HARU 11 月の川にですか？ 風邪をひきますよ。
+chat KEN 飛び込んでから寒いって気づいたっす！！ @hint(KEN, REASON)
+
+@at 24:14
+chat SHION KEN くん、聞いて～。あたし、土曜日にある人と会うの～(^^;
+chat KEN マジっすか！！ オレ、こっそり見に行っていいっすか！！ @hint(KEN, COURAGE)
+chat SHION ダメ～(^^; 場所もナイショ～
+chat KEN どこでも行くっすよ！！ チャリなら 1 時間くらい余裕っす！！ @hint(KEN, REASON)
+chat MUGI KEN-1くん、それはダメ。人の嫌がることはしない、でしょ @hint(MUGI, JUSTICE)
+chat KEN す、すんません！！
+
+@at 24:18
+chat KEN じゃあムギさん、管理人なら、シオンさんがどこから入ってるか分かるんすか？
+chat MUGI 分かっても見せないよ～。それは管理人の決まり(^o^) @hint(MUGI, COOP)
+choice until 24:24
+  > ムギさんの言うとおりだと思う -> trust(MUGI,+1) trust(KEN,-1)
+      chat KEN ちぇー。わかったっす！！
+      chat MUGI {あなた}さん、ありがとね(^o^)
+  > 管理人だと、そういうのも見えるんですね -> set F_N2_ASK_LOG
+      chat MUGI 見えるけど、見ないようにしてるの。見せることも、まずないわね @hint(MUGI, JUSTICE)
+  > KEN-1くん、見に行ったらだめだよ -> trust(KEN,+1) set F_N2_STOP_KEN
+      chat KEN う、{あなた}さんにまで言われた！！ 行かないっす！！
+  - ->
+      chat KEN 冗談っすよ、冗談！！
+
+@at 24:30
+chat HARU さて、僕はそろそろ。明日も仕事なので。
+chat HARU シオンさん、課題、がんばってくださいね。
+chat SHION うん、ハルさんまたね～(^^;
+leave HARU
+
+@at 24:36
+chat KEN ハルさんって、シオンさんにだけ優しくないっすか？
+chat SHION そ、そんなことないよ～(^^; ハルさんは誰にでも優しいの～
+
+@at 24:45
+chat SHION あたしも落ちよっかな。課題の続き～
+chat SHION {あなた}さん、今日もありがとね～。またね～(^^;
+leave SHION
+
+@at 24:52
+chat KEN オレもテスト…じゃなくてレポートがあるんで寝るっす！！ おやすみなさい！！
+leave KEN
+
+@at 25:00
+chat MUGI 今日もありがとう～。またね、{あなた}さん(^o^)
+sys ムギさんは席を外しています

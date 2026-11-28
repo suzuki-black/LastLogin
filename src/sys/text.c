@@ -142,6 +142,23 @@ u8 txt_num(u8 cx, u8 y, u32 v, u8 fg, u8 bg)
     return txt_draw(cx, y, buf, fg, bg);
 }
 
+/* 0 で埋めた width 桁（アクセスカウンタの「001234」） */
+u8 txt_num_pad(u8 cx, u8 y, u32 v, u8 width, u8 fg, u8 bg)
+{
+    char buf[11];
+    u8 i = width;
+    if (i > 10) i = 10;
+    buf[i] = 0;
+    while (i--) {
+        u8 d = 0;
+        u32 q = v / 10;
+        d = (u8)(v - q * 10);
+        v = q;
+        buf[i] = (char)('0' + d);
+    }
+    return txt_draw(cx, y, buf, fg, bg);
+}
+
 u8 txt_hex(u8 cx, u8 y, u16 v, u8 digits, u8 fg, u8 bg)
 {
     char buf[5];

@@ -9,6 +9,7 @@
 #include "sys/psg.h"
 #include "ui/screen.h"
 #include "ui/savedisk.h"
+#include "core/doc.h"
 #include "data/screens.h"
 
 /* ページ HOTCODE を RAM の HOT_ADDR へ写す（MEMORY_MAP の hot: 行, 前作 DECISIONS #72）。窓 A だけを使う */
@@ -28,6 +29,7 @@ void main(void)
     vdp_init_screen7();
     bgm_install();
     psg_init();
+    scn_doc_init();
     savedisk_boot();
     screen_change(&scr_title);
     g_boot_magic = BOOT_MAGIC;

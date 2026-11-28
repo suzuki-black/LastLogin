@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "core/scn_vm.h"
+#include "core/doc.h"
 #include "core/save.h"
 #include "core/fat12.h"
 #include "sys/disk.h"
@@ -13,14 +14,15 @@ FatInfo g_fat;
 u8 g_sector[512];
 u8 *g_pc_disk;
 ScnVm g_vm;
+u8 g_doc_count;
+u8 g_doclist[DOCLIST_MAX];
 LogRow g_log[LOG_MAX];
 
 /* シナリオの PC 版: build/scn0.bin（ROM の SCN ページと同じもの）を読む。夜は 1 ページに収まっている前提 */
 static unsigned char scn_pages[6][8192];
-const u8 *scn_night(u8 night)
+static void scn_load(void)
 {
     static int loaded;
-    const u8 *dir;
     if (!loaded) {
         int i;
         for (i = 0; i < 6; i++) {
@@ -35,7 +37,27 @@ const u8 *scn_night(u8 night)
         if (i == 0) { fprintf(stderr, "pc_stubs: build/scn0.bin が無い（make を先に）\n"); exit(2); }
         loaded = 1;
     }
+}
+
+const u8 *scn_night(u8 night)
+{
+    const u8 *dir;
+    scn_load();
     dir = scn_pages[0] + 1 + (night - 1) * 3;
+    return scn_pages[dir[0]] + (dir[1] | (dir[2] << 8));
+}
+
+static const u8 *doc_dir(void)
+{
+    scn_load();
+    return scn_pages[0] + 1 + scn_pages[0][0] * 3;
+}
+
+void scn_doc_init(void) { g_doc_count = doc_dir()[0]; }
+
+const u8 *scn_doc(u8 i)
+{
+    const u8 *dir = doc_dir() + 2 + i * 3;
     return scn_pages[dir[0]] + (dir[1] | (dir[2] << 8));
 }
 u16 g_pc_disk_secs;

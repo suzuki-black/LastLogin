@@ -1,10 +1,13 @@
 /* SPDX-License-Identifier: MIT */
 /* test_vm.c — シナリオの実行器（core/scn_vm.c）を本物の第 1 夜（build/scn0.bin）で回す。
- * 同じ選び方なら同じ結果（憲法 2）、選択肢の効果、黙っていたとき、手がかり、夜の終わりまで落ちないこと */
+ * 同じ選び方なら同じ結果（憲法 2）、選択肢の効果、黙っていたとき、手がかり、夜の終わりまで落ちないこと。
+ * 過去ログの再生（core/replay.c）と文書（core/doc.c）も本物のデータで確かめる */
 #include <string.h>
 #include "check.h"
 #include "core/scn_vm.h"
 #include "core/save.h"
+#include "core/doc.h"
+#include "core/scn_ops.h"
 #include "data/scn_ids.h"
 
 /* 23:00 から 2 分ずつリロードし、選択肢が出たら pick[i]（0 = 黙る）を選ぶ。行の数を返す */
@@ -32,6 +35,61 @@ static int play(const u8 *pick, unsigned *rows)
 static int has_clue(int c) { return (g_save.clues[c >> 3] >> (c & 7)) & 1; }
 static int has_flag(int f) { return (g_save.flags[f >> 3] >> (f & 7)) & 1; }
 
+static void test_replay(unsigned rows)
+{
+    LogRow r;
+    unsigned k = 0;
+    while (log_replay(1, (u16)k, &r)) k++;
+    CHECK(k == rows);                                  /* チャットに出た行と同じ数（自分の発言と返事も） */
+    CHECK(log_replay(1, 0, &r) && r.kind == LR_SYS && r.time == 23 * 60);   /* 最初は 23:00 の「入室しました」 */
+    CHECK(log_replay(1, 1, &r) && r.kind == LR_SAY && r.spk == NPC_MUGI);   /* 次にムギ */
+}
+
+static void test_night2(void)
+{
+    g_save.night = 2;
+    vm_start(2);
+    g_save.clock = 23 * 60;
+    vm_reload();
+    CHECK(g_vm.log_n >= 2);
+    CHECK((g_save.opened & (1 << OPEN_MAIL)) && (g_save.opened & (1 << OPEN_BBS)) && (g_save.opened & (1 << OPEN_WEB)));
+    CHECK(g_save.sites & (1 << (NPC_SHION - 1)));
+}
+
+static void test_docs(void)
+{
+    u8 list[64], n, i, top;
+    u32 c2;
+    u16 k;
+    DocRow r;
+    scn_doc_init();
+    CHECK(g_doc_count > 40);
+    save_new(&g_save);
+    g_save.night = 2;                                  /* 第 2 夜の始め: ページは見え、夜の途中に届くメールはまだ */
+    g_save.clock = 23 * 60;
+    top = doc_page(NPC_SHION, 0);
+    CHECK(top != DOC_NONE && doc_byte(top, DH_KIND) == DK_PAGE);
+    n = doc_list(DK_MAIL, 0xFF, list, 64);
+    g_save.clock = 26 * 60;
+    CHECK(doc_list(DK_MAIL, 0xFF, list, 64) > n);
+    n = doc_list(DK_POST, 0, list, 64);                /* 部屋の掲示板は新しい順 */
+    CHECK(n >= 5);
+    for (i = 1; i < n; i++) CHECK(doc_byte(list[i - 1], DH_NO) > doc_byte(list[i], DH_NO));
+    c2 = doc_counter(top);                             /* カウンタは夜ごとに増え、自分が開くと 1 増える */
+    g_save.night = 4;
+    top = doc_page(NPC_SHION, 0);
+    CHECK(doc_counter(top) >= c2);
+    c2 = doc_counter(top);
+    g_save.visits[NPC_SHION - 1]++;
+    CHECK(doc_counter(top) == c2 + 1);
+    memset(g_save.clues, 0, sizeof g_save.clues);    /* 手がかりの行を出すと得る（推奨環境 = C_SHION_MAC） */
+    for (i = 0; i < g_doc_count; i++) {
+        if (doc_byte(i, DH_KIND) != DK_PAGE || doc_byte(i, DH_GROUP) != NPC_SHION) continue;
+        for (k = 0; k < doc_rows(i); k++) doc_row(i, k, &r);
+    }
+    CHECK(has_clue(C_SHION_MAC));
+}
+
 int main(void)
 {
     static const u8 first[16] = { 1, 1, 1, 3, 1, 1 };
@@ -49,25 +107,20 @@ int main(void)
     CHECK(g_vm.members == (1 << (NPC_MUGI - 1)));      /* 最後はムギだけが残る */
     CHECK(g_save.chosen[0][0] == (1 | (1 << 4)));      /* 1 番目と 2 番目の選択肢で 1 を選んだ */
     CHECK(g_save.chosen[0][1] == (1 | (3 << 4)));
+    test_replay(rows);
     a = g_save;
-    /* 同じ選び方なら同じ結果 */
-    play(first, &rows2);
+    play(first, &rows2);                               /* 同じ選び方なら同じ結果 */
     CHECK(rows == rows2 && memcmp(&a, &g_save, sizeof a) == 0);
-    /* 黙っていると、黙っていたときの効果が出る */
-    play(silent, &rows2);
+    play(silent, &rows2);                              /* 黙っていると、黙っていたときの効果が出る */
     CHECK(has_flag(F_N1_SILENT) && !has_flag(F_N1_POLITE));
     CHECK(g_save.trust[NPC_SHION - 1] == 5 && g_save.chosen[0][0] == 0);
-    /* 警部を疑うと信頼が下がり、条件つきの出来事（23:31 のシオンの自己紹介）は質問しなければ出る */
-    play(second, &rows2);
+    test_replay(rows2);
+    play(second, &rows2);                              /* 警部を疑うと信頼が下がる。23:31 の自己紹介は質問しなければ出る */
     CHECK(has_flag(F_N1_DOUBT_KEIBU) && g_save.trust[NPC_KEIBU - 1] == 4);
     CHECK(has_clue(C_SHION_CLAIM));
     CHECK(g_save.trust[NPC_SHION - 1] == 5 + 1 - 1);
-    /* 第 2 夜も始められる */
-    g_save.night = 2;
-    vm_start(2);
-    g_save.clock = 23 * 60;
-    vm_reload();
-    CHECK(g_vm.log_n >= 2 && g_vm.members == (1 << (NPC_MUGI - 1)));
+    test_night2();
+    test_docs();
     CHECK_DONE("vm");
     return 0;
 }

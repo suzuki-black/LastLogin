@@ -1,12 +1,12 @@
-id,handle,color,trust,courage,reason,coop,justice,liar,curiosity,panic,claim,truth,pronoun,face
+id,handle,color,trust,courage,reason,coop,justice,liar,curiosity,panic,claim,truth,pronoun,face,mail,host
 # SPDX-License-Identifier: MIT
 # 人物と隠しパラメータ（仕様 §7.1。0〜9。画面には出さない）。color は名前の色（config.h の COL_*）。trust は信頼度の初期値
-# claim = 自称、truth = 実像、pronoun / face = 文体の決まり（lint 用。偽者の発言は @as で区別する）
-SHION,シオン,14,5,4,6,7,4,8,6,5,20歳・女・専門学校生,34歳・男・会社員,あたし,(^^;
-HARU,ハル,10,5,5,8,8,5,6,5,4,28歳・男・会社員,自称どおり,僕,（笑）
-KEN,KEN-1,7,5,9,2,7,7,4,9,5,大学生・男,高校2年生・男,オレ,！！
-YUKI,ゆきうさぎ,12,5,2,6,8,6,1,4,2,OL・女,自称どおり（シオンと同じ市）,わたし,(*^_^*)
-KEIBU,警部,6,5,3,4,5,4,9,6,4,現職の警察官・男,警備会社のアルバイト,本官,（爆）
-NATSUME,ナツメ,13,2,5,9,3,6,2,7,8,プログラマ・男,プログラマ・女,俺,-
-MUGI,ムギ,5,5,4,6,4,7,2,3,5,部屋の管理人・自営業,自称どおり,わたし,(^o^)
-MARON,まろん,9,4,6,4,6,6,5,9,2,新入り,シオンの妹,わたし,(>_<)
+# claim = 自称、truth = 実像、pronoun / face = 文体の決まり（lint 用。偽者の発言は @as で区別する）。mail / host はメールのアドレスとリモートホスト（架空のプロバイダ）
+SHION,シオン,14,5,4,6,7,4,8,6,5,20歳・女・専門学校生,34歳・男・会社員,あたし,(^^;,shion_t@hoshinet.ne.jp,dial23.shiomi.hoshinet.ne.jp
+HARU,ハル,10,5,5,8,8,5,6,5,4,28歳・男・会社員,自称どおり,僕,（笑）,haru-k@kumonet.or.jp,ppp-112.shinjuku.kumonet.or.jp
+KEN,KEN-1,7,5,9,2,7,7,4,9,5,大学生・男,高校2年生・男,オレ,！！,ken-1@wavenet.ne.jp,p07.chiba.wavenet.ne.jp
+YUKI,ゆきうさぎ,12,5,2,6,8,6,1,4,2,OL・女,自称どおり（シオンと同じ市）,わたし,(*^_^*),yukiusagi@hoshinet.ne.jp,dial05.shiomi.hoshinet.ne.jp
+KEIBU,警部,6,5,3,4,5,4,9,6,4,現職の警察官・男,警備会社のアルバイト,本官,（爆）,keibu@nijinet.ne.jp,ts3.ichikawa.nijinet.ne.jp
+NATSUME,ナツメ,13,2,5,9,3,6,2,7,8,プログラマ・男,プログラマ・女,俺,-,natsume@lattice.or.jp,isdn-04.osaka.lattice.or.jp
+MUGI,ムギ,5,5,4,6,4,7,2,3,5,部屋の管理人・自営業,自称どおり,わたし,(^o^),mugi@v-town.or.jp,cafe.v-town.or.jp
+MARON,まろん,9,4,6,4,6,6,5,9,2,新入り,シオンの妹,わたし,(>_<),maron_m@hoshinet.ne.jp,dial23.shiomi.hoshinet.ne.jp

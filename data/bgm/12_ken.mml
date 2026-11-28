@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MIT
+# KEN-1 のページ: 速いロック調。勢いだけで走るドラムとベースに、ちょっと調子っぱずれな主旋律（書き下ろし）
+# 4 小節のループ。1 小節 = 64 フレーム
+A: T4 @15 v2 L o5 l8 e e g a b- a g e d d e g a g e d e e g a b a g e g g a b >d< b a g
+B: T4 @13 v2 q1 L o2 l8 e e e e e e e e d d d d d d d d e e e e e e e e g g g g a a a a
+R: T4 v1,2,4,3,4 L [bh8 h8 sh8 h8]8

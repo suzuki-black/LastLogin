@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MIT
+# ゆきうさぎのページ: フルートとハープの小品。ゆっくりで音が少なく、ところどころ止まる（書き下ろし）
+# 8 小節のループ。1 小節 = 160 フレーム
+A: T10 @4 v3 L o5 g2. e4 d2 r2 e4 g4 a4 g4 e1 c2. d4 e2 r2 d4 c4 <a4> c4 c1
+B: T10 @2 v6 L o4 l8 c e g >c< g e c r <b> d g b g d <b> r c e a >c< a e c r <b> e g b g e <b> r
+B:   c f a >c< a f c r c e g >c< g e c r <b> d g b g d <b> r c e g >c< g e c r

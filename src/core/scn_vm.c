@@ -6,41 +6,14 @@
 #include "save.h"
 #include "../far.h"
 
-/* 命令（build_scn.py の OP / COND と揃える） */
-#define OP_SAY 1
-#define OP_CONT 2
-#define OP_SYS 3
-#define OP_SET 4
-#define OP_CLR 5
-#define OP_CLUE 6
-#define OP_TRUST 7
-#define OP_COUNT 8
-#define OP_ENTER 9
-#define OP_LEAVE 10
-#define OP_BGM 11
-#define OP_PCM 12
-#define OP_HOST 13
-#define OP_CHOICE 14
-#define OP_END 0xFF
-#define C_FLAG 1
-#define C_NOT 2
-#define C_AND 3
-#define C_OR 4
-#define C_COUNT 5
-#define C_CONST 6
-#define C_CLUE 7
-#define C_TRUST 8
-#define C_GE 9
-#define C_LT 10
-#define C_EQ 11
-#define C_NE 12
-#define C_GT 13
-#define C_LE 14
-#define HDR_SIZE 9
+#include "scn_ops.h"
+
+u8 scn_cond(const u8 *p);       /* scn_cond.c（カーネル。文書の条件にも使う） */
+
+#define HDR_SIZE NIGHT_HDR_SIZE
 #define TRUST_MAX 9
 
 static u16 rd16(const u8 *p) { return (u16)(p[0] | (p[1] << 8)); }
-static u8 bit(const u8 *bits, u8 n) { return (u8)((bits[n >> 3] >> (n & 7)) & 1); }
 static void bit_set(u8 *bits, u8 n, u8 on)
 {
     if (on) bits[n >> 3] |= (u8)(1 << (n & 7));
@@ -64,40 +37,6 @@ static void log_add(u16 text, u8 spk, u8 kind, u16 time)
     r = &g_log[g_vm.log_n++];
     r->text = text; r->spk = spk; r->kind = kind; r->time = time;
     if (g_vm.log_new < g_vm.log_n) g_vm.log_new++;
-}
-
-/* ---- 条件（逆ポーランドの小さなスタック機械） ---- */
-static u8 cmp(u8 op, u8 a, u8 b)
-{
-    switch (op) {
-    case C_GE: return (u8)(a >= b);
-    case C_LT: return (u8)(a < b);
-    case C_EQ: return (u8)(a == b);
-    case C_NE: return (u8)(a != b);
-    case C_GT: return (u8)(a > b);
-    default:   return (u8)(a <= b);
-    }
-}
-
-static u8 cond(const u8 *p)
-{
-    u8 st[8], sp = 0, op;
-    while ((op = *p++) != 0xFF && sp < 8) {
-        switch (op) {
-        case C_FLAG:  st[sp++] = bit(g_save.flags, *p++); break;
-        case C_CLUE:  st[sp++] = bit(g_save.clues, *p++); break;
-        case C_COUNT: st[sp++] = g_save.counters[*p++]; break;
-        case C_TRUST: st[sp++] = g_save.trust[(u8)(*p++ - 1)]; break;
-        case C_CONST: st[sp++] = *p++; break;
-        case C_NOT:   st[sp - 1] = (u8)!st[sp - 1]; break;
-        default:
-            if (sp < 2) return 0;
-            sp--;
-            st[sp - 1] = op == C_AND ? (u8)(st[sp - 1] && st[sp]) : op == C_OR ? (u8)(st[sp - 1] || st[sp])
-                                                                 : cmp(op, st[sp - 1], st[sp]);
-        }
-    }
-    return (u8)(sp && st[sp - 1]);
 }
 
 /* ---- 本文 ---- */
@@ -141,6 +80,7 @@ static void ops(const u8 *b, u16 off, u16 time)
         case OP_ENTER:
             a = *p++;
             g_vm.members |= (u8)(1 << ((a & 0x7F) - 1));
+            g_save.met |= (u8)(1 << ((a & 0x7F) - 1));
             if (!(a & 0x80)) log_add(0, a, LR_ENTER, time);
             break;
         case OP_LEAVE: a = *p++; g_vm.members &= (u8)~(1 << (a - 1)); log_add(0, a, LR_LEAVE, time); break;
@@ -148,6 +88,11 @@ static void ops(const u8 *b, u16 off, u16 time)
         case OP_PCM:   g_vm.req_pcm = *p++; break;
         case OP_HOST:  g_vm.host = *p++; break;
         case OP_CHOICE: p = choice_op(b, p, time); break;
+        case OP_OPEN:
+            g_save.opened |= (u8)(1 << p[0]);
+            if (p[0] == OPEN_WEB) g_save.sites |= (u8)(1 << (p[1] - 1));
+            p += 2;
+            break;
         default: return;                         /* 壊れたバイトコード: そこで止める */
         }
     }
@@ -200,7 +145,7 @@ FAR(void, vm_reload, (void))
         u16 t = rd16(e), c = rd16(e + 2);
         if (t > now) break;
         if (g_vm.choice && rd16(b + g_vm.choice + 1) <= t) expire_choice(b, t);
-        if (!c || cond(b + c)) {
+        if (!c || scn_cond(b + c)) {
             bit_set(g_save.fired[g_vm.night - 1], g_vm.pos, 1);
             ops(b, rd16(e + 4), t);
         }

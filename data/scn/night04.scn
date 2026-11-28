@@ -1,0 +1,156 @@
+# SPDX-License-Identifier: MIT
+# 第 4 夜: シオンが来ない。まだ誰も深刻に考えない。ゆきうさぎが回覧板の話（駅の歩道橋の事故。日時と場所だけ）。
+# 事件（11/28 土）は第 3 夜と第 4 夜の間に起きている。ハルは土曜の話になると歯切れが悪い。
+# ここに置く手がかり（docs/SCENARIO.md の一覧と揃える）:
+#   C_NEWS_BRIDGE  28 日の夕方、汐見駅前の歩道橋で事故（誰が、は書かれていない）
+
+@night 4 +5d
+@end 26:00
+@dial normal
+@bgm CHAT
+
+@at 23:00
+here MUGI
+here YUKI
+here KEIBU
+sys {あなた}さんが入室しました
+chat MUGI いらっしゃい～ (^o^)
+chat YUKI こんばんは～ (*^_^*)
+chat KEIBU おお、{あなた}殿。週の始めから夜ふかしとは、感心しませんな（爆）
+
+@at 23:03
+chat YUKI ねえ、土曜の夜って、誰か来てた？
+chat MUGI 少しだけね。KEN-1くんと警部さんが来て、すぐ帰っちゃった(^o^)
+chat KEIBU 本官は土曜も夜勤でしてな。ちょっと顔を出しただけであります（爆）
+chat YUKI シオンちゃん、来なかったんだ…報告、楽しみにしてたのに
+
+@at 23:06
+chat MUGI そういえばシオンちゃん、土曜から見てないわね
+chat KEIBU 本官の経験では、デートの後は 3 日は浮かれて連絡が来ないもんです（爆）
+chat YUKI 浮かれてるなら、いいんだけど…
+choice until 23:12
+  > 楽しくて忙しいのかもね -> trust(YUKI,+1) set F_N4_OPTIMIST
+      chat YUKI そっか…そうだよね(*^_^*) 帰ってきたら、いっぱい聞いちゃお
+  > メールしてみた人はいますか？ -> set F_N4_ASK_MAIL
+      chat YUKI わたし、昨日送ったの。まだ返事は来てないけど…
+      chat MUGI シオンちゃん、メールの返事はいつも早いのにね
+  > 少し心配ですね -> trust(YUKI,+1) set F_N4_WORRY
+      chat YUKI {あなた}さんもそう思う？ わたしだけかと思った…
+      chat MUGI まだ 2 日よ。週末は誰だって忙しいもの(^o^)
+  - ->
+
+@at 23:12
+enter NATSUME
+chat NATSUME ばんわ
+chat MUGI ナツメさん、いらっしゃい
+chat YUKI ナツメさん、シオンちゃんから何か聞いてない？
+chat NATSUME 聞いてない。土曜から 2 日。騒ぐほどじゃない @hint(NATSUME, REASON)
+
+@at 23:14
+chat KEIBU ナツメ君、この前言われてから、本官は（爆）を控えるよう努力しておるのです（爆）
+chat NATSUME 控えてない
+chat MUGI 警部さんの（爆）が無くなったら、この部屋さびしくなっちゃうわ(^o^)
+chat YUKI わたし、やっと慣れてきたところなのに…(*^_^*)
+
+@at 23:16
+chat YUKI そういえばね、今日、回覧板が回ってきたの
+chat YUKI 回覧板にね、駅の歩道橋で事故があったって…28 日の夕方、汐見駅前の歩道橋だって
+clue C_NEWS_BRIDGE
+chat YUKI 「見た人は警察に連絡してください」って書いてあった…
+chat MUGI 28 日って、土曜日ね。怖いわね
+
+@at 23:19
+chat YUKI あの歩道橋、毎日通るのに…もう怖くて通れない…どうしよう…(;_;) @hint(YUKI, PANIC)
+chat YUKI 明日から遠回りする…踏切、また開かないけど…暗いのも嫌だし…どっちも嫌… @hint(YUKI, COURAGE)
+chat KEIBU 事故の件なら、本官が署の交通課に聞いておきましょう（爆） @hint(KEIBU, LIAR)
+chat NATSUME 汐見は管轄外じゃないの
+chat KEIBU ……警察というのは、横のつながりがあるのであります（爆）
+choice until 23:25
+  > どんな事故だったんですか？ -> set F_N4_ASK_ACCIDENT
+      chat YUKI 書いてなかったの…日にちと場所だけ。階段のところ、って
+  > ゆきうさぎさん、昼間なら大丈夫だよ -> trust(YUKI,+1)
+      chat YUKI うん…昼間なら、たぶん大丈夫…ありがとう(*^_^*)
+  > 警部さん、本当に聞けるんですか？ -> trust(KEIBU,-1) set F_N4_DOUBT_KEIBU
+      chat KEIBU も、もちろんであります。ただ、捜査情報なので、皆さんには言えないかもしれませんな（爆） @hint(KEIBU, LIAR)
+  - ->
+
+@at 23:26
+enter HARU
+chat HARU こんばんは。週の始めは疲れますね。
+chat MUGI ハルさん、いらっしゃい～
+chat YUKI ハルさん、聞いて…汐見の駅前で、土曜に事故があったんだって
+chat HARU ……事故、ですか。
+chat HARU 物騒ですね。ゆきうさぎさんも、気をつけてくださいね。 @hint(HARU, COOP)
+
+@at 23:30
+chat MUGI そうだ、ハルさん、土曜の用事はどうだったの？
+chat HARU ああ……ええ、まあ。大したことでは。
+chat HARU それより、ゆきうさぎさん、夜道はなるべく明るいところを。
+chat YUKI う、うん…
+choice until 23:36
+  > ハルさん、土曜はどちらへ？ -> trust(HARU,-1) set F_N4_ASK_HARU
+      chat HARU 野暮用ですよ（笑） 一日つぶれてしまいましたが。
+  > ハルさん、なんだか元気ないですね -> trust(HARU,+1) set F_N4_HARU_TIRED
+      chat HARU 少し風邪気味でして。ご心配なく。
+  - ->
+
+@at 23:36
+chat YUKI ハルさんは、シオンちゃんから何か連絡あった？
+chat HARU いえ、僕は特には。
+chat MUGI あら、ハルさんなら知ってるかと思ったのに(^o^)
+chat HARU 忙しいんでしょう。会う人がいるって言っていましたし。
+
+@at 23:42
+chat KEIBU 本官も明日は朝から署で書類仕事なので、失礼するであります（爆）
+leave KEIBU
+
+@at 23:48
+chat NATSUME 落ちる
+chat YUKI ナツメさん、シオンちゃんのこと、何か分かったら…
+chat NATSUME 分かることがあればね
+leave NATSUME
+
+@at 23:58
+chat YUKI わたしも寝るね…シオンちゃん、明日は来るといいな
+chat MUGI 来たら、掲示板にも書いておくね(^o^)
+leave YUKI
+
+@at 24:15
+enter KEN
+chat KEN ちわーっす！！ やっと親が寝た！！
+chat MUGI KEN-1くん、こんばんは～
+chat KEN あれ、シオンさんは？ 土曜の報告、聞きに来たんすけど！！
+chat MUGI 今日も来てないのよ
+
+@at 24:18
+chat KEN マジっすか！！ フラれて落ち込んでるとか！！
+chat KEN オレ、シオンさんちまで見に行きましょうか！！ @hint(KEN, COURAGE)
+chat KEN ……って、住所知らないっす！！ @hint(KEN, REASON)
+chat MUGI 知ってても行っちゃだめ。人のおうちを探すのは、この部屋の決まりに反するわよ @hint(MUGI, JUSTICE)
+choice until 24:25
+  > ムギさんの言うとおりだよ -> trust(MUGI,+1)
+      chat KEN はーい……
+  > KEN-1くん、心配してくれてありがとう -> trust(KEN,+1) set F_N4_THANK_KEN
+      chat KEN へへ、当然っす！！ 部屋の仲間なんで！！
+  > ムギさんなら、連絡先わかりますか？ -> trust(MUGI,-1) set F_N4_ASK_MUGI
+      chat MUGI 分かっても、わたしからは教えられないの。ごめんね @hint(MUGI, COOP)
+  - ->
+
+@at 24:30
+chat HARU KEN-1くん、シオンさんは忙しいだけですよ。そのうち、ひょっこり来ますから。
+chat KEN そうっすかね！！ じゃあ待ってるっす！！
+chat HARU 僕はこれで。おやすみなさい。
+leave HARU
+
+@at 24:40
+chat KEN ムギさん、オレ、なんか落ち着かないっす
+chat MUGI 大丈夫よ。掲示板に「待ってるよ」って書いておくから(^o^)
+chat MUGI みんなで待ちましょ。ここは、帰ってこられる場所だもの
+
+@at 24:50
+chat KEN 寝るっす！！ シオンさん来たら、オレの分もよろしくって言っといてください！！
+leave KEN
+
+@at 25:00
+chat MUGI 今日はありがとう、{あなた}さん。シオンちゃん、早く来るといいね(^o^)
+sys ムギさんは席を外しています

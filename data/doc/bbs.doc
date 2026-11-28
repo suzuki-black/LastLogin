@@ -1,0 +1,309 @@
+# SPDX-License-Identifier: MIT
+# 掲示板（ROOM = 部屋の掲示板、GUEST_<人物> = その人のゲストブック）。書式は docs/DOC_FORMAT.md
+# 手がかり: C_SHION_GB_HARU / C_HARU_MAIL（シオンのゲストブックに、ハルの 10 月の書き込み）
+
+# ===== 部屋の掲示板 =====
+
+@post ROOM P_ROOM_RULES
+who MUGI
+name ムギ（管理人）
+date 1998-09-01 12:00
+「夜ふかし喫茶」の掲示板です(^o^)
+部屋の決まりは「人の嫌がることはしない」だけ。
+住所や電話番号など、個人の情報は書かないでね。
+揉めごとは、ささやきでお願いします。
+@end
+
+@post ROOM P_ROOM_SHION_HP
+who SHION
+date 1998-09-20 23:41
+ページ作ったよ～(^^;
+まだ工事中だらけだけど、よかったら見にきてね～。
+Mac で作ったから、Windows の人はちゃんと見えるか教えてほしいな～
+@end
+
+@post ROOM P_ROOM_KEIBU
+who KEIBU
+date 1998-10-06 00:10
+本日、本官のページを開設いたしました（爆）
+「本官の一日」では、警察官の仕事を紹介しております。
+守秘義務の範囲内でありますが（爆）
+@end
+
+@post ROOM P_ROOM_HARU
+who HARU
+date 1998-10-18 23:30
+最近読んだミステリーの話を、ページの日記に書きました。
+犯人が最初から出ている話は、読み返すと面白いですね（笑）
+@end
+
+@post ROOM P_ROOM_KEN_OFF
+who KEN
+date 1998-11-04 00:40
+オフ会しましょうよ！！ みんなに会ってみたいっす！！
+オレ、どこでもチャリで行くっす！！
+@end
+
+@post ROOM P_ROOM_SHION_OFF
+who SHION
+date 1998-11-04 23:15
+あたしはパス～(^^; 恥ずかしいもん
+ここでお話しするのが一番楽しいよ～
+@end
+
+@post ROOM P_ROOM_MUGI_OFF
+who MUGI
+name ムギ（管理人）
+date 1998-11-04 23:50
+オフ会は、部屋としては開きません(^o^)
+個人で会うのは自由だけど、自己責任でね。
+会ったことのない人と会うときは、昼間に、人の多いところで。
+@end
+
+@post ROOM P_ROOM_NATSUME
+who NATSUME
+date 1998-11-10 23:05
+部屋に入るとき、壁紙の画像が重い。
+28.8k の人は待たされてるはず。軽くして
+@end
+
+@post ROOM P_ROOM_MUGI_NATSUME
+who MUGI
+name ムギ（管理人）
+date 1998-11-11 13:00
+ナツメさん、ご指摘ありがとう(^o^) 壁紙、軽くしました。
+@end
+
+@post ROOM P_ROOM_WELCOME
+who MUGI
+name ムギ（管理人）
+date 1998-11-21 10:30
+昨夜は新しく{あなた}さんが来てくれました(^o^)
+みなさん、よろしくね。
+@end
+
+@post ROOM P_ROOM_SHION_N2
+who SHION
+date 2:24:55
+今日もありがと～(^^;
+土曜日、がんばってくるね～。
+課題も、がんばる～
+@end
+
+@post ROOM P_ROOM_YUKI_N4
+who YUKI
+date 1998-11-29 21:40
+土曜の夜、ちょっとだけ入ったけど、誰もいなかった…
+シオンちゃん、お話聞かせてね(*^_^*)
+@end
+
+@post ROOM P_ROOM_MUGI_N4
+who MUGI
+name ムギ（管理人）
+date 4:24:45
+シオンちゃん、みんな待ってるよ(^o^)
+落ち着いたら、顔を出してね。
+@end
+
+# ===== シオンのゲストブック =====
+
+@post GUEST_SHION P_GS_MUGI
+who MUGI
+date 1998-09-21 12:10
+ページ開設おめでとう(^o^)
+お花の絵、とってもきれいね。
+@end
+
+@post GUEST_SHION P_GS_YUKI
+who YUKI
+date 1998-09-22 22:30
+シオンちゃん、ページできたんだね～ (*^_^*)
+色がやさしくて、見てると落ち着くよ。
+@end
+
+@post GUEST_SHION P_GS_HARU
+who HARU
+date 1998-10-13 00:20
+シオンさん、先日は例のもの、ありがとうございました。
+clue C_SHION_GB_HARU
+大切にします。こちらの件は、またメールしますね。
+clue C_HARU_MAIL
+@end
+
+@post GUEST_SHION P_GS_SHION
+who SHION
+date 1998-10-13 23:10
+ハルさん、こちらこそ本当に助かりました～(^^;
+ここで書くとはずかしいから、続きはメールでね～
+@end
+
+@post GUEST_SHION P_GS_KEN
+who KEN
+date 1998-11-09 00:50
+キリ番 4444 踏んだっす！！ 不吉っす！！
+でもおめでとうっす！！
+@end
+
+@post GUEST_SHION P_GS_YUKI_N4
+who YUKI
+date 1998-11-29 21:45
+シオンちゃん、土曜日どうだった？
+報告、待ってるね(*^_^*)
+@end
+
+# ===== ハルのゲストブック =====
+
+@post GUEST_HARU P_GH_SHION
+who SHION
+date 1998-07-02 23:40
+ハルさんのページ、落ち着く～
+本の感想、あたしも読んでみたくなったよ～(^^;
+@end
+
+@post GUEST_HARU P_GH_MUGI
+who MUGI
+date 1998-07-10 12:30
+ハルさん、いつも部屋を盛り上げてくれてありがとう(^o^)
+@end
+
+@post GUEST_HARU P_GH_KEIBU
+who KEIBU
+date 1998-10-21 00:05
+ミステリーの話、本官も好きであります。
+しかし現実の事件は、もっと地味なものでありますよ（爆）
+@end
+
+@post GUEST_HARU P_GH_YUKI
+who YUKI
+date 4:23:40
+ハルさん、日記見ました。風邪、大丈夫ですか…？
+あったかくしてくださいね(*^_^*)
+@end
+
+# ===== KEN-1 のゲストブック =====
+
+@post GUEST_KEN P_GK_MUGI
+who MUGI
+date 1998-10-25 12:00
+KEN-1くん、ページ開設おめでとう(^o^)
+元気いっぱいのページね。
+@end
+
+@post GUEST_KEN P_GK_NATSUME
+who NATSUME
+date 1998-10-26 23:10
+背景が黄色で、字が赤い。目が痛い
+@end
+
+@post GUEST_KEN P_GK_KEN
+who KEN
+date 1998-10-28 00:30
+ナツメさん、これがオレの魂の色っす！！
+@end
+
+@post GUEST_KEN P_GK_SHION
+who SHION
+date 1998-11-12 23:20
+KEN くんのページ、元気が出るね～(^^;
+日記の文化祭の話、おもしろかったよ～
+@end
+
+@post GUEST_KEN P_GK_KEIBU
+who KEIBU
+date 1998-11-16 00:15
+自転車での遠出は、ほどほどにするであります。
+本官からの指導であります（爆）
+@end
+
+# ===== ゆきうさぎのゲストブック =====
+
+@post GUEST_YUKI P_GY_SHION
+who SHION
+date 1998-08-30 23:30
+ゆきちゃんの日記のケーキ屋さん、あたしも知ってる～
+同じ町の人がいるなんて、うれしいな～(^^;
+@end
+
+@post GUEST_YUKI P_GY_MUGI
+who MUGI
+date 1998-09-03 12:20
+うさぎの絵がかわいいわね(^o^)
+@end
+
+@post GUEST_YUKI P_GY_HARU
+who HARU
+date 1998-10-02 23:50
+夕方のチャイムの話、いいですね。
+東京にいると、そういう音はあまり聞きませんから。
+@end
+
+@post GUEST_YUKI P_GY_KEN
+who KEN
+date 1998-11-19 00:35
+ゆきうさぎさん、夜道が怖いなら、オレがチャリで迎えに行くっす！！
+@end
+
+@post GUEST_YUKI P_GY_YUKI
+who YUKI
+date 1998-11-19 22:10
+KEN-1くん、ありがとう…でも遠いからいいよ(;_;)
+@end
+
+# ===== 警部のゲストブック =====
+
+@post GUEST_KEIBU P_GKB_KEN
+who KEN
+date 1998-10-07 00:30
+警部さん、かっけーっす！！ 本物の警察官って初めて見たっす！！
+@end
+
+@post GUEST_KEIBU P_GKB_NATSUME
+who NATSUME
+date 1998-10-07 23:15
+「本官の一日」。交番と白バイと捜査を一日で全部やるの？
+@end
+
+@post GUEST_KEIBU P_GKB_KEIBU
+who KEIBU
+date 1998-10-08 00:40
+ナツメ君、警察は人手不足なのであります（爆）
+@end
+
+@post GUEST_KEIBU P_GKB_YUKI
+who YUKI
+date 1998-11-01 22:40
+警部さん、いつもお仕事おつかれさまです(*^_^*)
+夜の見回り、寒くないですか？
+@end
+
+# ===== ナツメのゲストブック =====
+
+@post GUEST_NATSUME P_GN_MUGI
+who MUGI
+date 1998-08-20 12:40
+ナツメさんのページ、本当に字だけなのね(^o^)
+@end
+
+@post GUEST_NATSUME P_GN_KEN
+who KEN
+date 1998-10-29 00:20
+ナツメさんのページ、音楽鳴らないっすね！！ 壊れてるっすか！！
+@end
+
+@post GUEST_NATSUME P_GN_NATSUME
+who NATSUME
+date 1998-10-29 23:00
+壊れてない。鳴らさない
+@end
+
+@post GUEST_NATSUME P_GN_KEIBU
+who KEIBU
+date 1998-11-03 00:10
+ナツメ君、本官のパソコンの件、まだでありますか（爆）
+@end
+
+@post GUEST_NATSUME P_GN_NATSUME2
+who NATSUME
+date 1998-11-03 23:20
+自分でやって
+@end

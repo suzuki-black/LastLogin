@@ -12,6 +12,7 @@
 #include "ui/screen.h"
 #include "ui/popup.h"
 #include "core/scn_vm.h"
+#include "ui/view.h"
 
 /* sys/: バンクと描画 */
 extern u8 g_cart_slot;
@@ -65,6 +66,7 @@ extern u8 g_chat_can_say;     /* 答えを待っている選択肢がある（�
 extern u16 g_chat_frames;     /* 自動リロードまでの数え */
 extern u8 g_view_off;         /* チャットのログをどれだけ古い方へ送って読んでいるか */
 extern u8 g_dial_tried;       /* この夜、一度かけて話し中だった */
+extern View g_view;           /* 行を読む画面と一覧の画面（ui/view.h） */
 extern u16 g_measure[4];      /* 診断画面の計測値: [0] 全画面の描画 [1] 1 行の差し込み（フレーム）[2] バンクの NG 数 [3] PCM の後の確認 */
 
 /* crt0.s が置く静的 RAM の終端 */

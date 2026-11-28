@@ -107,3 +107,61 @@ CHAT_LATE	そろそろ寝ないと…
 CHAT_EXTEND	もう少しだけ（３０分）
 CHAT_HANGUP	切断する
 CHAT_HELP	←→か1～4：ボタン　SPACE：押す　↑↓：ログ　ESC：戻る
+
+# 行を読む画面（メール・掲示板・ホームページ・過去ログ）
+VIEW_SUBJECT	件名：
+VIEW_FROM	差出人：
+VIEW_DATE	日付：
+VIEW_NO	No.
+VIEW_COUNTER1	あなたは
+VIEW_COUNTER2	人目のお客様です
+VIEW_COPY	メモ帳に写す
+VIEW_COPIED	メモ帳に写しました
+VIEW_DUP	もう写してあります
+VIEW_FULL	メモ帳がいっぱいです。いらないものを消してください
+VIEW_NOSITE	そのページは、まだブックマークにありません
+VIEW_LOADING	読み込み中…（SPACE で文字だけ先に）
+VIEW_HELP	↑↓：行を選ぶ　SPACE：リンク／メモ帳に写す　ESC：戻る
+VIEW_HELP_MAIL	↑↓：行を選ぶ　SPACE：メモ帳に写す　1：ヘッダ　ESC：戻る
+VIEW_MAIL	メール
+VIEW_BBS	掲示板
+VIEW_LOG	過去ログ
+
+# 一覧の画面
+LIST_HELP	↑↓：選ぶ　SPACE：開く　ESC：デスクトップ
+LIST_EMPTY	（まだ何もありません）
+LIST_UNREAD	＊
+MAIL_TITLE	受信箱
+BBS_TITLE	掲示板
+BBS_ROOM	３丁目・夜ふかし喫茶の掲示板
+BBS_GUEST	さんのゲストブック
+BBS_POSTS	件
+WEB_TITLE	ブックマーク
+LOG_TITLE	過去ログ
+
+# メモ帳と人物メモ（仕様 §8.2）
+MEMO_TITLE	メモ帳
+MEMO_HELP	↑↓：選ぶ　SPACE：消す　ESC：デスクトップ
+MEMO_DEL	このメモを消しますか？
+MEMO_SRC_CHAT	チャット
+MEMO_SRC_MAIL	メール
+MEMO_SRC_POST	掲示板
+MEMO_SRC_PAGE	ページ
+PEOPLE_TITLE	人物メモ
+PEOPLE_HELP	↑↓：人　←→：項目　SPACE：考えを変える　ESC：デスクトップ
+PEOPLE_H_SEX	性別
+PEOPLE_H_AGE	年齢
+PEOPLE_H_JOB	職業
+PEOPLE_H_SAME	同一人物
+PEOPLE_H_TRUST	信用
+PV_NONE	－
+PV_MALE	男
+PV_FEMALE	女
+PV_10S	10代
+PV_20S	20代
+PV_30S	30代～
+PV_TRUE	本当
+PV_LIE	嘘
+PV_ALONE	いない
+PV_YES	する
+PV_NO	しない

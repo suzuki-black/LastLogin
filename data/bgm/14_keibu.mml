@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MIT
+# 警部のページ: 勇ましい行進曲のつもりが、テンポがゆるく、ところどころ音を外す（書き下ろし）
+# 4 小節のループ。1 小節 = 160 フレーム
+A: T10 @7 v2 L o5 c8 c8 c4 e8 e8 e4 g8 g8 g4 f+8 e8 d4 e8 e8 e4 d8 d8 d4 c4 <g4> c2
+B: T10 @14 v4 q2 L o3 c4 g4 c4 g4 g4 d4 g4 d4 c4 g4 g4 d4 c4 <g4> c2
+R: T10 v2,1,5,5,5 L [s8 s8 b4]8

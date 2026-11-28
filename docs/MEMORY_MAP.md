@@ -31,7 +31,9 @@
 | 5 | 6000h コード | CORE_SCN | code: src/core/scn_vm.c | シナリオの実行器 |
 | 6 | 6000h コード | UI_CHAT | code: src/ui/chat.c src/ui/chat_draw.c | チャット画面 |
 | 7 | 6000h コード | UI_DESK | code: src/ui/popup.c src/ui/desktop.c src/ui/nightcard.c src/ui/name.c | 選択の箱・切断と保存・デスクトップ・夜の扉・ハンドル入力 |
-| 8-21 | 6000h コード | - | - | コード（予備） |
+| 8 | 6000h コード | UI_VIEW | code: src/core/doc.c src/core/replay.c src/ui/view.c src/ui/memo.c | 文書の判定（別のバンクからは中継で）、過去ログの再生、行を読む画面、メモ帳 |
+| 9 | 6000h コード | UI_INFO | code: src/ui/lists.c src/ui/people.c | 受信箱・掲示板・ブックマーク・過去ログの一覧、人物メモ |
+| 10-21 | 6000h コード | - | - | コード（予備） |
 | 22-27 | 8000h データA | SCN | build/scn{n}.bin | シナリオのバイトコードと表（Phase 1） |
 | 28-67 | A000h データB | TEXT | build/text{n}.dat | 文字列の目次と本体（続いていること。text.c は TEXT0 + n を開く） |
 | 68-107 | A000h データB | PCM | build/pcm{n}.bin | PCM の素材（tools/gen_pcm.py。続けて詰め、ページをまたぐ） |

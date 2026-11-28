@@ -13,6 +13,7 @@ int main(void)
     printf("set ::O(clock) %u\n", (unsigned)offsetof(SaveData, clock));
     printf("set ::O(clues) %u\n", (unsigned)offsetof(SaveData, clues));
     printf("set ::O(chosen) %u\n", (unsigned)offsetof(SaveData, chosen));
+    printf("set ::O(memo) %u\n", (unsigned)offsetof(SaveData, memo));
     printf("set ::O(vm_end) %u\n", (unsigned)offsetof(ScnVm, end));
     printf("set ::O(size) %u\n", (unsigned)sizeof(SaveData));
     return 0;

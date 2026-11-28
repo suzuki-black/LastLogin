@@ -1,0 +1,487 @@
+# SPDX-License-Identifier: MIT
+# 各人のホームページ（第 2 夜から読める）。書式は docs/DOC_FORMAT.md。まろんはページを持たない。
+# 手がかり: C_SHION_MAC / C_SHION_CLAIM / C_SHION_NOPHOTO（シオン）、C_KEN_PARENTS / C_KEN_HIGHSCHOOL（KEN-1）、
+#           C_YUKI_SAMECITY / C_YUKI_CHIME（ゆきうさぎ）、C_KEIBU_110 / C_KEIBU_PAGE（警部）
+# 色は config.h の COL_*（0 黒 1 紺 2 濃灰 3 灰 4 白 5 赤 6 茶 7 橙 8 黄 9 緑 10 濃緑 11 水 12 青 13 紫 14 桃 15 クリーム）
+
+# ===================== シオン =====================
+
+@page SHION TOP from=2
+# 曲の趣味: オルゴール風のゆったりした三拍子のワルツ。高音の澄んだ音色で、少し寂しげな短調が混ざる（やさしく見せているが、どこか秘密がある）
+title シオンのお部屋
+url http://www.hoshinet.ne.jp/~shion_t/
+bg 15
+bgm SHION
+counter 4702 +9
+updated 1998-11-22
+center 14 ようこそ！ シオンのお部屋へ
+center 13 ～ since 1998.9 ～
+
+center 6 キリ番を踏んだ方は、ゲストブックで教えてね～
+
+left 13 ここは、デザインの勉強をしているシオンのお部屋です。
+left 13 描いた絵や、毎日のことを、ゆるゆる載せていきます(^^;
+
+link PROFILE ・プロフィール
+link DIARY ・にっき
+left 3 ・ギャラリー（工事中です～）
+link GUEST ・ゲストブック
+
+left 13 ＜リンク＞
+link SITE:MUGI ・夜ふかし喫茶（ムギさん）
+link SITE:YUKI ・ゆきうさぎの小部屋（ゆきちゃん）
+link SITE:HARU ・ハルの書斎（ハルさん）
+
+center 3 推奨環境: Mac で作りました。Windows だと字が化けるかも～
+clue C_SHION_MAC
+center 3 リンクフリーです。バナーは工事中(^^;
+@end
+
+@page SHION PROFILE from=2
+title シオンのお部屋 - プロフィール
+url http://www.hoshinet.ne.jp/~shion_t/profile.html
+bg 15
+bgm SHION
+counter 1380 +3
+updated 1998-09-20
+center 14 ＊ プロフィール ＊
+
+left 13 なまえ: シオン
+left 13 とし: 20歳
+left 13 しごと: 専門学校生（デザインの勉強をしています）
+clue C_SHION_CLAIM
+left 13 すきなもの: お花、ケーキ、夜ふかし
+left 13 にがてなもの: 早起き、Performa の爆弾マーク(^^;
+left 13 パソコン: Mac（Performa）
+
+left 6 写真は恥ずかしいので載せません(^^;
+clue C_SHION_NOPHOTO
+left 6 顔とか声とか、関係ないもんね～
+
+link TOP ・トップへもどる
+@end
+
+@page SHION DIARY from=2
+title シオンのお部屋 - にっき
+url http://www.hoshinet.ne.jp/~shion_t/diary.html
+bg 15
+bgm SHION
+counter 2215 +5
+updated 1998-11-22
+center 14 ＊ にっき ＊
+
+left 13 ■11月22日
+left 0 課題がおわらない～。ポスターの締め切りが近いの。
+left 0 夜はお部屋に行って、みんなとおしゃべり。新しい人が来て、なんだかうれしい～
+
+left 13 ■11月15日
+left 0 駅前のケーキ屋さんで、モンブランを買ったよ～。
+left 0 ゆきちゃんも好きなんだって。同じ町の人がいるって、うれしいね(^^;
+
+left 13 ■11月3日
+left 0 Performa がまた爆弾。描きかけの絵が消えた～(;_;)
+left 0 こまめに保存しなきゃ…
+
+link TOP ・トップへもどる
+@end
+
+@page SHION DIARY from=3
+title シオンのお部屋 - にっき
+url http://www.hoshinet.ne.jp/~shion_t/diary.html
+bg 15
+bgm SHION
+counter 2225 +5
+updated 1998-11-24
+center 14 ＊ にっき ＊
+
+left 13 ■11月24日
+left 0 土曜日、ある人と会うことにしたよ～。
+left 0 ずっとメールしてた人。会うって決めたら、なんだか緊張してきちゃった(^^;
+left 0 ちゃんと話せるかな～
+
+left 13 ■11月22日
+left 0 課題がおわらない～。ポスターの締め切りが近いの。
+left 0 夜はお部屋に行って、みんなとおしゃべり。新しい人が来て、なんだかうれしい～
+
+left 13 ■11月15日
+left 0 駅前のケーキ屋さんで、モンブランを買ったよ～。
+left 0 ゆきちゃんも好きなんだって。同じ町の人がいるって、うれしいね(^^;
+
+link TOP ・トップへもどる
+@end
+
+# ===================== ハル =====================
+
+@page HARU TOP from=2
+# 曲の趣味: 落ち着いたジャズ風のピアノ。ゆっくりしたテンポで端正、ただし和音の低いところに不安げな音が一つ残る（整っていて、底に何かある）
+title ハルの書斎
+url http://www.kumonet.or.jp/~haru-k/
+bg 4
+bgm HARU
+counter 8120 +11
+updated 1998-11-21
+center 1 ハルの書斎
+center 3 Welcome to Haru's Study
+
+left 1 ようこそ。ハルのページです。
+left 1 読んだ本の感想と、ときどきの日記を置いています。
+
+link PROFILE ・自己紹介
+link DIARY ・日記と読書メモ
+link GUEST ・ゲストブック
+
+left 1 ＜リンク＞
+link SITE:MUGI ・夜ふかし喫茶
+link SITE:SHION ・シオンのお部屋
+
+right 3 推奨環境: 800×600 以上、WebVoyager 3 以降
+right 3 リンクはご自由にどうぞ。
+@end
+
+@page HARU PROFILE from=2
+title ハルの書斎 - 自己紹介
+url http://www.kumonet.or.jp/~haru-k/profile.html
+bg 4
+bgm HARU
+counter 2040 +3
+updated 1998-07-01
+center 1 自己紹介
+
+left 1 ハンドル: ハル
+left 1 年齢: 28歳
+left 1 性別: 男
+left 1 職業: 会社員（事務系）
+left 1 住所: 東京都
+left 1 趣味: 読書（ミステリーが中心です）、散歩
+
+left 2 平日は仕事なので、ネットはテレホーダイの時間からです。
+left 2 嘘を書くのは苦手なので、ここに書いたことは全部本当です（笑）
+
+link TOP ・トップへ
+@end
+
+@page HARU DIARY from=2
+title ハルの書斎 - 日記と読書メモ
+url http://www.kumonet.or.jp/~haru-k/diary.html
+bg 4
+bgm HARU
+counter 3310 +4
+updated 1998-11-21
+center 1 日記と読書メモ
+
+left 1 ◆11月21日
+left 0 週末の予定を立てる。久しぶりに遠出になりそうです。
+left 0 寒くなってきたので、コートを出しました。
+
+left 1 ◆11月8日
+left 0 古いミステリーを読み返す。犯人は最初から出ているのに、二度目でも気づかない場面がある。
+left 0 人は、見たいものしか見ないのかもしれません。
+
+left 1 ◆10月18日
+left 0 部屋の皆さんに、おすすめの本を聞かれました。掲示板に少し書いています。
+
+link TOP ・トップへ
+@end
+
+@page HARU DIARY from=4
+title ハルの書斎 - 日記と読書メモ
+url http://www.kumonet.or.jp/~haru-k/diary.html
+bg 4
+bgm HARU
+counter 3330 +4
+updated 1998-11-29
+center 1 日記と読書メモ
+
+left 1 ◆11月29日
+left 0 少し体調を崩しました。しばらく更新はお休みします。
+
+left 1 ◆11月21日
+left 0 週末の予定を立てる。久しぶりに遠出になりそうです。
+left 0 寒くなってきたので、コートを出しました。
+
+left 1 ◆11月8日
+left 0 古いミステリーを読み返す。犯人は最初から出ているのに、二度目でも気づかない場面がある。
+left 0 人は、見たいものしか見ないのかもしれません。
+
+link TOP ・トップへ
+@end
+
+# ===================== KEN-1 =====================
+
+@page KEN TOP from=2
+# 曲の趣味: テンポの速いロック調。勢いだけで突っ走るドラムとベース、ちょっと調子っぱずれな主旋律（考える前に走る）
+title ★KEN-1のページ★
+url http://www.wavenet.ne.jp/~ken-1/
+bg 8
+bgm KEN
+counter 4890 +15
+updated 1998-11-20
+center 5 ★★★ KEN-1のページへようこそ！！ ★★★
+center 12 大学生KEN-1の熱いページっす！！
+
+center 5 キリ番 5000 を踏んだ人は、ゲストブックで報告してください！！
+
+link DIARY ・日記っす！！
+left 2 ・自転車のページ（工事中っす！！）
+link GUEST ・ゲストブック
+
+left 12 ＜リンク＞
+link SITE:MUGI ・夜ふかし喫茶
+link SITE:SHION ・シオンさんのページ
+link SITE:KEIBU ・警部さんのページ（本物の警察官っす！！）
+link SITE:NATSUME ・ナツメさんのページ（字だけっす！！）
+
+right 2 夜は親のパソコンなので、更新は親が寝てからっす！！
+clue C_KEN_PARENTS
+right 2 リンクフリーっす！！
+@end
+
+@page KEN DIARY from=2
+title ★KEN-1のページ★ 日記
+url http://www.wavenet.ne.jp/~ken-1/diary.html
+bg 8
+bgm KEN
+counter 1990 +6
+updated 1998-11-20
+center 5 ★日記っす！！★
+
+left 12 ●11月20日
+left 0 夜ふかし喫茶に新しい人が来たっす！！ にぎやかでよかったっす！！
+
+left 12 ●11月7日
+left 0 文化祭の準備で、教室に夜 8 時まで残ってたっす！！
+left 0 担任に見つかって「早く帰れ」って怒られたっす！！
+clue C_KEN_HIGHSCHOOL
+left 0 クラスの出し物はお化け屋敷っす！！ オレはお化け役っす！！
+
+left 12 ●10月31日
+left 0 チャリで海まで行ってきたっす！！ 帰りに雨が降って死ぬかと思ったっす！！
+
+left 12 ●10月25日
+left 0 ページ作ったっす！！ 大学の…授業で習ったっす！！
+
+link TOP ・トップへ
+@end
+
+# ===================== ゆきうさぎ =====================
+
+@page YUKI TOP from=2
+# 曲の趣味: やわらかいフルートとハープの小品。ゆっくりで音数が少なく、ところどころ不安げに止まる（おっとりして、怖がり）
+title ゆきうさぎの小部屋
+url http://www.hoshinet.ne.jp/~yukiusagi/
+bg 4
+bgm YUKI
+counter 3150 +7
+updated 1998-11-22
+center 14 ゆきうさぎの小部屋へようこそ (*^_^*)
+
+left 12 ゆきうさぎです。汐見市に住んでいる OL です。
+left 12 うさぎと、甘いものと、町の小さなことを書いています。
+
+link PROFILE ・ゆきうさぎのこと
+link DIARY ・にっき
+link GUEST ・ゲストブック
+
+left 12 ＜おともだち＞
+link SITE:SHION ・シオンのお部屋
+link SITE:MUGI ・夜ふかし喫茶
+
+center 3 このページはリンクフリーです(*^_^*)
+@end
+
+@page YUKI PROFILE from=2
+title ゆきうさぎの小部屋 - ゆきうさぎのこと
+url http://www.hoshinet.ne.jp/~yukiusagi/profile.html
+bg 4
+bgm YUKI
+counter 980 +2
+updated 1998-08-10
+center 14 ゆきうさぎのこと
+
+left 12 なまえ: ゆきうさぎ
+left 12 すんでいるところ: 汐見市
+left 12 しごと: OL（事務）
+left 12 すきなもの: うさぎ、ケーキ、あったかいお茶
+left 12 にがてなもの: 夜道、電話、大きな音(;_;)
+
+link TOP ・もどる
+@end
+
+@page YUKI DIARY from=2
+title ゆきうさぎの小部屋 - にっき
+url http://www.hoshinet.ne.jp/~yukiusagi/diary.html
+bg 4
+bgm YUKI
+counter 1720 +5
+updated 1998-11-22
+center 14 にっき
+
+left 12 ★11月22日
+left 0 お休みの日。夕方 5 時に、いつもの防災無線のチャイム「汐見の歌」が鳴りました。
+left 0 毎日、夕方の 5 時になると町じゅうに流れるの。聞くと、もう暗くなるなあって思います。
+clue C_YUKI_CHIME
+
+left 12 ★11月14日
+left 0 駅前のケーキ屋さんでモンブラン。お部屋のシオンちゃんも、同じ汐見市なんだって。
+clue C_YUKI_SAMECITY
+left 0 同じ町の人と話せるのって、なんだかうれしい(*^_^*)
+
+left 12 ★11月6日
+left 0 駅の踏切、夕方はなかなか開かない…。カンカンって鳴りっぱなし。
+left 0 歩道橋は階段が長くて、暗くなると怖いから、つい踏切で待っちゃいます。
+
+link TOP ・もどる
+@end
+
+# ===================== 警部 =====================
+
+@page KEIBU TOP from=2
+# 曲の趣味: 勇ましい行進曲風。ただしテンポが妙にゆるく、ところどころ音を外す（威勢はいいが、中身がついてこない）
+title 警部の部屋（爆）
+url http://www.nijinet.ne.jp/~keibu/
+bg 1
+bgm KEIBU
+counter 2560 +6
+updated 1998-11-18
+center 8 警部の部屋へ ようこそであります（爆）
+
+left 4 現職の警察官である本官が、日々の勤務の様子をお伝えします。
+left 4 守秘義務がありますので、詳しいことは書けません（爆）
+
+link DAY ・本官の一日
+link GUEST ・ゲストブック
+
+left 8 ＜リンク＞
+link SITE:MUGI ・夜ふかし喫茶
+link SITE:KEN ・KEN-1君のページ
+
+center 3 本ページの内容は、本官の個人的なものであります（爆）
+@end
+
+@page KEIBU DAY from=2
+title 警部の部屋（爆） - 本官の一日
+url http://www.nijinet.ne.jp/~keibu/day.html
+bg 1
+bgm KEIBU
+counter 1180 +4
+updated 1998-11-18
+center 8 本官の一日
+
+left 4 08:00 出勤。制服に着替え、警部として交番の前に立つ
+left 4 10:00 110番の通報を、本官が自ら受ける
+clue C_KEIBU_110
+left 4 12:00 白バイで町を巡回。昼食は牛丼
+left 4 14:00 捜査一課として、殺人事件の現場へ
+left 4 17:00 交通取締り。本日も違反ゼロ（爆）
+left 4 18:00 夜勤。ビルの入口に立ち、出入りする人の確認
+left 4 22:00 モニターの前で館内の見回り。鍵をすべて確認して異常なし
+left 4 06:00 次の人に引き継いで、勤務終了であります（爆）
+clue C_KEIBU_PAGE
+
+left 7 ※本官は交番・交通・捜査一課を兼務しております（爆）
+
+link TOP ・トップへ
+@end
+
+# ===================== ナツメ =====================
+
+@page NATSUME TOP from=2
+title natsume
+url http://www.lattice.or.jp/~natsume/
+bg 0
+counter 1504 +2
+updated 1998-10-29
+left 9 natsume
+
+left 9 俺のページ。字だけ。
+left 9 MIDIは鳴らしません。画像も置かない。重いから
+
+left 9 仕事: プログラマ。C と Perl。サーバの面倒見
+left 9 回線: ISDN 64k。常時ではない
+
+link MEMO > memo
+link GUEST > guest
+link SITE:MUGI > 夜ふかし喫茶
+
+left 3 推奨環境: なし。何で見ても同じ
+left 3 リンクは好きに。メールは用件だけ
+@end
+
+@page NATSUME MEMO from=2
+title natsume / memo
+url http://www.lattice.or.jp/~natsume/memo.html
+bg 0
+counter 640 +1
+updated 1998-10-29
+left 9 memo
+
+left 9 ・メールのヘッダ。Received の行は下から読む。いちばん下が送り元に近い
+left 9 ・差出人の名前は自由に書ける。信じない
+left 9 ・リモートホストを見ればプロバイダと、だいたいの地域は分かる
+left 9 ・Mac と Win で丸数字の場所が違う。混ぜると化ける
+left 9 ・パスワードをメールで聞く運営はいない
+
+link TOP > top
+@end
+
+# ===================== ムギ（部屋の案内） =====================
+
+@page MUGI TOP from=2
+title 3丁目・夜ふかし喫茶
+url http://cafe.v-town.or.jp/3chome/
+bg 6
+counter 12040 +20
+updated 1998-11-21
+center 15 Virtual Town 3丁目
+center 8 ～ 夜ふかし喫茶 ～
+
+center 15 いらっしゃいませ(^o^)
+center 15 夜ふかしさんのための、ゆるいおしゃべりの部屋です。
+center 15 テレホーダイの時間に、ふらっと寄ってくださいね。
+
+link RULE ・部屋の決まり
+link LINKS ・常連さんのお部屋
+
+center 4 管理人: ムギ
+center 4 リンクフリーです(^o^)
+@end
+
+@page MUGI RULE from=2
+title 3丁目・夜ふかし喫茶 - 部屋の決まり
+url http://cafe.v-town.or.jp/3chome/rule.html
+bg 6
+counter 3020 +5
+updated 1998-09-01
+center 8 部屋の決まり
+
+left 15 一、人の嫌がることはしない。
+left 15 決まりはこれだけです(^o^) でも、念のため。
+
+left 15 ・住所や電話番号など、個人の情報は書かないでね。
+left 15 ・揉めごとは、ささやきでお願いします。
+left 15 ・オフ会は部屋としては開きません。個人で会うのは自己責任で。
+left 15 ・管理人は、部屋を守るために入室の記録を残しています。
+left 15 　ほかの人に見せることはありません。
+
+link TOP ・入口へもどる
+@end
+
+@page MUGI LINKS from=2
+title 3丁目・夜ふかし喫茶 - 常連さんのお部屋
+url http://cafe.v-town.or.jp/3chome/links.html
+bg 6
+counter 4410 +8
+updated 1998-11-12
+center 8 常連さんのお部屋
+
+link SITE:SHION ・シオンのお部屋（シオンちゃん）
+link SITE:HARU ・ハルの書斎（ハルさん）
+link SITE:KEN ・★KEN-1のページ★（KEN-1くん）
+link SITE:YUKI ・ゆきうさぎの小部屋（ゆきちゃん）
+link SITE:KEIBU ・警部の部屋（警部さん）
+link SITE:NATSUME ・natsume（ナツメさん）
+
+left 15 リンクしてほしい方は、管理人まで(^o^)
+
+link TOP ・入口へもどる
+@end
