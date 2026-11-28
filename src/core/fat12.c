@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 /* fat12.c — セーブディスクの FAT12（fat12.h）。バッファは g_sector 1 枚だけで、FAT はセクタ単位で読み書きする。
- * 対応するのは BPB が 512 バイト/セクタ・クラスタ数 4085 未満（FAT12）のディスク。2DD の標準なら
- *   ブート 0 / FAT 1〜3・4〜6 / ルート 7〜13 / データ 14〜（1 クラスタ 2 セクタ）。
- * 前作の fat12.c から、以前の版の形（セクタを直接書いていた頃）を引き継ぐ部分を除いたもの。 */
+ * 対応するのは 2DD 720KB と 1DD 360KB の標準の形だけ（BPB が完全に一致し、FAT の先頭が「メディア ID, FF, FF」）。
+ * それ以外のディスクには書かない（DECISIONS #21）。クラスタの番号は使う前に毎回 2 <= c < クラスタ数 + 2 を確かめる。
+ * 前作の fat12.c から、以前の版の形（セクタを直接書いていた頃）を引き継ぐ部分を除き、BPB の確かめを厳しくしたもの。 */
 #include "fat12.h"
 #include "../far.h"
 #include "../sys/disk.h"
@@ -83,26 +83,50 @@ static u8 same(const u8 *a, const u8 *b, u8 n)
 
 static u16 first_sec(u16 c) { return (u16)(g_fat.data_start + (c - 2) * g_fat.spc); }
 
-/* ブートセクタの BPB から配置を求める。FAT12 でなければ 0 */
+/* 受け付けるディスクの形は 2 つだけ（DECISIONS #21）。BPB はただのデータで何でも書けるので、
+ * 範囲で確かめて計算するのでなく、下の表と全部一致したときだけ使い、配置もこの表から決める */
+typedef struct { u16 total; u8 media; u8 spf; } DiskForm;
+static const DiskForm forms[2] = {
+    { 1440, 0xF9, 3 },          /* 2DD 720KB: FAT 1〜3・4〜6 / ルート 7〜13 / データ 14〜 */
+    { 720,  0xF8, 2 },          /* 1DD 360KB: FAT 1〜2・3〜4 / ルート 5〜11 / データ 12〜 */
+};
+#define FORM_SPC      2
+#define FORM_NFAT     2
+#define FORM_ROOT_ENT 112
+#define FORM_ROOT_SECS 7        /* 112 項目 × 32 バイト ÷ 512 */
+
+/* 形が合えば g_fat に配置を入れてメディア ID を返す。合わなければ 0 */
 static u8 parse_bpb(void)
 {
     const u8 *b = g_sector;
-    u16 res = rd16(b + 14), ents = rd16(b + 17), total = rd16(b + 19);
-    u8 spc = b[13];
-    if (rd16(b + 11) != 512 || !spc || (spc & (spc - 1)) || !b[16] || b[16] > 2 || !ents || !total) return 0;
-    g_fat.spc = spc;
-    g_fat.nfat = b[16];
-    g_fat.spf = rd16(b + 22);
-    if (!g_fat.spf) return 0;
-    g_fat.fat_start = res;
-    g_fat.root_start = (u16)(res + g_fat.nfat * g_fat.spf);
-    g_fat.root_secs = (u16)((ents + 15) >> 4);
-    g_fat.data_start = (u16)(g_fat.root_start + g_fat.root_secs);
-    if (total <= g_fat.data_start) return 0;
-    g_fat.nclus = (u16)((total - g_fat.data_start) / spc);
-    if (g_fat.nclus >= 4085) return 0;
-    /* FAT 1 枚に全クラスタの項目が入ること（足りない BPB だと FAT の外＝ルートやデータを書き換えてしまう） */
-    return (u8)((u32)(g_fat.nclus + 2) * 3 / 2 + 1 <= (u32)g_fat.spf * 512);
+    u8 k;
+    if (rd16(b + 11) != 512 || b[13] != FORM_SPC || rd16(b + 14) != 1 || b[16] != FORM_NFAT ||
+        rd16(b + 17) != FORM_ROOT_ENT) return 0;
+    for (k = 0; k < 2; k++) {
+        const DiskForm *f = &forms[k];
+        if (rd16(b + 19) != f->total || b[21] != f->media || rd16(b + 22) != f->spf) continue;
+        g_fat.spc = FORM_SPC;
+        g_fat.nfat = FORM_NFAT;
+        g_fat.spf = f->spf;
+        g_fat.fat_start = 1;
+        g_fat.root_start = (u16)(1 + FORM_NFAT * f->spf);
+        g_fat.root_secs = FORM_ROOT_SECS;
+        g_fat.data_start = (u16)(g_fat.root_start + FORM_ROOT_SECS);
+        g_fat.nclus = (u16)((f->total - g_fat.data_start) / FORM_SPC);
+        return f->media;
+    }
+    return 0;
+}
+
+/* FAT の先頭が「メディア ID, FF, FF」か（MSX-DOS1 と同じ確かめ。2 枚とも見る） */
+static u8 fat_head_ok(u8 media)
+{
+    u8 k;
+    for (k = 0; k < g_fat.nfat; k++) {
+        if (load((u16)(g_fat.fat_start + k * g_fat.spf)) != DISK_OK) return 0;
+        if (g_sector[0] != media || g_sector[1] != 0xFF || g_sector[2] != 0xFF) return 0;
+    }
+    return 1;
 }
 
 /* ルートで LLSAVE.DAT を探す（見つかれば先頭クラスタ、無ければ 0）。free には最初の空き（無ければ NO_SEC）を返す */
@@ -136,7 +160,8 @@ FAR(u8, fat_open, (void))
     g_fat.cache = NO_SEC;
     g_fat.dirty = 0;
     if ((e = load(0)) != DISK_OK) return e;
-    if (!parse_bpb()) return DISK_OK;
+    if (!(k = parse_bpb())) return DISK_OK;
+    if (!fat_head_ok(k)) return DISK_OK;
     if ((e = find_entry(&c, &fs, &fk)) != DISK_OK) return e;
     if (!c) {                                           /* ファイルが無い（初回の保存で作る） */
         g_fat.state = FS_NONE;

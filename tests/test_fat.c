@@ -136,6 +136,53 @@ static void test_boundary(void)
     CHECK(fat_open() == DISK_OK && g_fat.state == FS_FILE && chain_ok(340));
 }
 
+/* 決まった形と 1 つでも違う BPB、FAT の先頭が合わないディスクは断る（DECISIONS #21） */
+static void reject_if(int off, u8 v)
+{
+    u8 old;
+    blank();
+    old = img[off];
+    img[off] = v;
+    CHECK(fat_open() == DISK_OK && g_fat.state == FS_BAD && fat_create(&dt) == DISK_ERROR);
+    img[off] = old;
+    CHECK(fat_open() == DISK_OK && g_fat.state == FS_NONE);
+}
+
+static void test_strict(void)
+{
+    unsigned c;
+    reject_if(12, 0x04);        /* 1024 バイト/セクタ */
+    reject_if(13, 4);           /* 1 クラスタ 4 セクタ（範囲としては正しい形でも断る） */
+    reject_if(13, 1);
+    reject_if(14, 2);           /* 予約セクタ 2 */
+    reject_if(16, 1);           /* FAT 1 枚 */
+    reject_if(17, 224);         /* ルート 224 項目 */
+    reject_if(19, 0x00);        /* 全セクタの数が違う（1280） */
+    reject_if(20, 0xFF);        /* 全セクタがあふれるほど大きい */
+    reject_if(21, 0xF8);        /* メディア ID が 2DD と合わない */
+    reject_if(22, 9);           /* FAT が大きすぎる（ルートとデータの位置がずれる） */
+    reject_if(512, 0xF8);       /* FAT 1 枚目のメディア ID がブートセクタと違う */
+    reject_if(513, 0x00);       /* FAT 1 枚目の 2 バイト目が FF でない */
+    reject_if(4 * 512 + 2, 0);  /* FAT 2 枚目の 3 バイト目が FF でない */
+    /* 1DD 360KB: FAT 1〜2・3〜4 / ルート 5〜11 / データ 12〜 */
+    memset(img, 0, sizeof img);
+    img[0] = 0xEB; img[1] = 0xFE; img[2] = 0x90;
+    img[12] = 2; img[13] = 2; img[14] = 1; img[16] = 2; img[17] = 112;
+    img[19] = 720 & 255; img[20] = 720 >> 8; img[21] = 0xF8; img[22] = 2;
+    img[512] = img[3 * 512] = 0xF8; img[513] = img[514] = img[3 * 512 + 1] = img[3 * 512 + 2] = 0xFF;
+    g_pc_disk_secs = 720;
+    CHECK(fat_open() == DISK_OK && g_fat.state == FS_NONE);
+    CHECK(g_fat.root_start == 5 && g_fat.data_start == 12 && g_fat.nclus == 354);
+    CHECK(fat_create(&dt) == DISK_OK && g_fat.sec[0] == 12);
+    for (c = 2; c < 5; c++) CHECK(get(0, c) == c + 1 || (c == 5 && get(0, c) >= 0xFF8));
+    CHECK(fat_open() == DISK_OK && g_fat.state == FS_FILE);
+    g_pc_disk_secs = SECS;
+    /* ディレクトリの先頭クラスタが範囲の外なら壊れている扱い */
+    blank();
+    add_file(0, "LLSAVE  DAT", 713 + 2);
+    CHECK(fat_open() == DISK_OK && g_fat.state == FS_BAD);
+}
+
 static void test_errors(void)
 {
     int k;
@@ -153,6 +200,7 @@ static void test_errors(void)
     blank();
     img[22] = 1;                                                   /* FAT が全クラスタ分の大きさに足りない BPB */
     CHECK(fat_open() == DISK_OK && g_fat.state == FS_BAD && fat_create(&dt) == DISK_ERROR);
+    test_strict();
     g_pc_disk = 0;                                                 /* ディスク無し */
     CHECK(fat_open() == DISK_NODISK);
 }
