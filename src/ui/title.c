@@ -11,6 +11,8 @@
 #include "../data/screens.h"
 #include "../data/text_ids.h"
 #include "../data/bgm_data.h"
+#include "../data/art_ids.h"
+#include "anim.h"
 #include "../sys/vdp.h"
 #include "../sys/text.h"
 #include "../sys/input.h"
@@ -19,7 +21,7 @@
 #include "../sys/bgmdrv.h"
 
 #define ITEMS     3
-#define MENU_ROW  7
+#define MENU_ROW  9
 #define MENU_COL  26
 
 static u8 can_continue(void)
@@ -47,9 +49,36 @@ FAR(void, title_init, (void))
     bgm_play(BGM_TITLE);
 }
 
+/* 絵（data/art/40_title.py）: 正方形のドットで描いた 160x96 を横 2 倍にして左右 2 枚。桁 12 から、1 行目の高さから */
+#define ART_COL 12
+#define ART_ROW 1
+#define LED_N   5               /* モデムの灯（絵の中の位置: 元の絵の x = 131 + 5k, y = 66〜68） */
+
+static void draw_art(void)
+{
+    u8 k;
+    for (k = 0; k < 6; k++) {
+        g_gx = ART_COL; g_gy = (u8)(ROW_Y(ART_ROW) + k * ROW_H); anim_image(ART_SCR_TITLE_L, k);
+        g_gx = ART_COL + 20; g_gy = (u8)(ROW_Y(ART_ROW) + k * ROW_H); anim_image(ART_SCR_TITLE_R, k);
+    }
+}
+
+/* モデムの灯を点滅させる。左端は電源（いつも点く）、ほかは回線が通っているようにばらばらに */
+static void blink(void)
+{
+    static u8 bits = 0x5A;
+    u8 k;
+    if (g_step++ & 7) return;
+    bits = (u8)((bits << 1) | (((bits >> 7) ^ (bits >> 5) ^ (bits >> 4) ^ (bits >> 3)) & 1));
+    for (k = 0; k < LED_N; k++)
+        vdp_fill((u16)(ART_COL * 8 + 2 * (131 + 5 * k)), (u8)(ROW_Y(ART_ROW) + 66), 6, 3,
+                 (!k || (bits >> k) & 1) ? COL_GREEN : COL_DGRAY);
+}
+
 FAR(void, title_update, (void))
 {
     u8 p = input_pressed();
+    blink();
     if (p & (BTN_UP | BTN_DOWN)) {
         g_cursor = (u8)((g_cursor + (p & BTN_DOWN ? 1 : ITEMS - 1)) % ITEMS);
         psg_beep(0x100, 2);
@@ -78,11 +107,12 @@ FAR(void, title_draw, (void))
 {
     DateTime dt;
     ui_clear(COL_BLACK);
-    ui_row_at(3, 22, T_TITLE_LOGO, COL_WHITE, COL_BLACK);
-    ui_row_at(4, 20, T_TITLE_SUB, COL_GRAY, COL_BLACK);
+    draw_art();
+    ui_row_at(7, 22, T_TITLE_LOGO, COL_WHITE, COL_BLACK);
+    ui_row_at(8, 20, T_TITLE_SUB, COL_GRAY, COL_BLACK);
     draw_items();
     rtc_read(&dt);
-    if (dt.hour >= 23 || dt.hour < 8) ui_row_at(10, 24, T_TITLE_TELEHO, COL_CYAN, COL_BLACK);
+    if (dt.hour >= 23 || dt.hour < 8) ui_row_at(0, 1, T_TITLE_TELEHO, COL_CYAN, COL_BLACK);
     ui_row_at(12, 1, T_TITLE_HELP, COL_GRAY, COL_BLACK);
     ui_row_at(12, 43, T_TITLE_COPY, COL_DGRAY, COL_BLACK);
     ui_row_at(0, 54, T_TITLE_VER, COL_DGRAY, COL_BLACK);

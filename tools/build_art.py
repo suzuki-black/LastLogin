@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 PAGE_BODY = 8192 - 16
+FIXED = ("ICON_", "SCR_")       # コードから番号で使う絵の名前の頭
 # src/sys/vdp.c の palette（0RRR0BBB, 00000GGG）を 8bit の RGB にしたもの
 PAL3 = [(0, 0, 0), (1, 1, 3), (3, 3, 3), (5, 5, 5), (7, 7, 7), (7, 1, 1), (4, 2, 1), (7, 4, 0),
         (6, 6, 1), (1, 6, 2), (0, 4, 4), (1, 5, 6), (1, 2, 7), (4, 1, 6), (7, 2, 4), (7, 7, 5)]
@@ -80,14 +81,14 @@ class Art:
         return name, bg, w // 2, h, len(frames), bytes(data)
 
     def fixed(self):
-        """ICON_ で始まる絵（コードから番号で使う）を先に登録する。透明（黒）のまま、地の色を問わず 1 枚"""
-        for name in sorted(n for n in self.recipes if n.startswith("ICON_")):
+        """ICON_（アイコン）と SCR_（画面の絵）で始まる絵は、コードから番号で使うので先に登録する。黒い地のまま 1 枚"""
+        for name in sorted(n for n in self.recipes if n.startswith(FIXED)):
             self.use(name, 0, "data/art")
 
     def write_ids(self, out_h):
-        lines = ["/* art_ids.h — tools/build_art.py の生成物（data/art の ICON_）。手で編集しない */",
+        lines = ["/* art_ids.h — tools/build_art.py の生成物（data/art の ICON_ と SCR_）。手で編集しない */",
                  "#ifndef DATA_ART_IDS_H", "#define DATA_ART_IDS_H"]
-        lines += [f"#define ART_{name} {k}" for (name, bg), k in self.used.items() if name.startswith("ICON_")]
+        lines += [f"#define ART_{name} {k}" for (name, bg), k in self.used.items() if name.startswith(FIXED)]
         lines += ["#endif", ""]
         text = "\n".join(lines)
         p = Path(out_h)
