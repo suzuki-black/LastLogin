@@ -18,6 +18,7 @@
 #include "../sys/pointer.h"
 #include "../sys/bgmdrv.h"
 #include "../data/bgm_data.h"
+#include "savedisk.h"
 
 #define PAGE_ROWS 11
 #define LINE_SIZE 5
@@ -135,13 +136,26 @@ static void roll(void)
     vdp_wreg(23, ++g_end_frames);
 }
 
+/* 見た結末を残す（クリア後の記録。タイトルの「音のテスト」が出る）。最終夜は途中で保存しないので、
+ * ディスクから最終夜の始めのセーブを読み直し、印と設定だけを足して保存し直す。セーブが無ければ RAM にだけ残す */
+static void record(void)
+{
+    u8 seen = (u8)(g_save.endings_seen | (1 << g_ending)), set = g_save.settings;
+    vdp_fill(0, 0, SCREEN_W, SCREEN_H, COL_BLACK);
+    txt_id(24, ROW_Y(6), T_END_RECORD, COL_GRAY, COL_BLACK);
+    savedisk_boot();
+    g_save.endings_seen |= seen;
+    g_save.settings = set;
+    if (g_save_status == SD_LOADED) savedisk_save(0);
+}
+
 FAR(void, ending_update, (void))
 {
     u8 p = input_pressed();
     if (g_step == ST_ROLL) { roll(); return; }
     if (!(p & BTN_OK)) return;
     psg_beep(0x80, 3);
-    if (g_step == ST_DONE) { bgm_play(0); screen_change(&scr_title); return; }
+    if (g_step == ST_DONE) { bgm_play(0); record(); screen_change(&scr_title); return; }
     next_page();
 }
 

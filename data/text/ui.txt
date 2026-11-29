@@ -8,8 +8,30 @@ TITLE_NEW	はじめから
 TITLE_CONT	つづきから
 TITLE_CAP_OFF	音の説明　切
 TITLE_CAP_ON	音の説明　入
+TITLE_JUKE	音のテスト
+JUKE_SEEN	見た結末　
+JUKE_OF	 / 
+JUKE_HELP	↑↓←→：選ぶ　SPACE：鳴らす　0：止める　ESC：戻る
+JUKE_TITLE	夜中のモニタ（タイトル）
+JUKE_DIALER	接続を待つ
+JUKE_CHAT	夜ふかし喫茶
+JUKE_CHAT_LATE	深夜の部屋
+JUKE_UNEASE	違和感
+JUKE_OMINOUS	不穏
+JUKE_PURSUIT	追及
+JUKE_VERDICT	推理の整理
+JUKE_ABSENT	留守
+JUKE_SHION	シオンのページ
+JUKE_HARU	ハルのページ
+JUKE_KEN	KEN-1 のページ
+JUKE_YUKI	ゆきうさぎのページ
+JUKE_KEIBU	警部のページ
+JUKE_END_HOPE	結末: 夜明け
+JUKE_END_BITTER	結末: 苦い朝
+JUKE_END_LIGHT	結末: いつもの部屋
+JUKE_END_QUIET	結末: 静かな冬
 TITLE_HELP	↑↓：選ぶ　SPACE：決定　ESC：診断
-TITLE_TELEHO	テレホタイムです
+TITLE_TELEHO	テレホタイム
 TITLE_COPY	(C)2026 suzuki-black
 
 # 作中のブラウザとダイヤラ（名前は自作。実在のソフトを模さない）
@@ -227,3 +249,4 @@ VD_TO_ONLY	本人にだけ言う（ささやき）
 VD_TO_NOONE	誰にも言わない
 VD_SURE	この推理を伝えますか？（やり直せません）
 END_NEXT	SPACE ▼
+END_RECORD	記録しています…

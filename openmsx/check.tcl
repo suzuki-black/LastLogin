@@ -457,9 +457,22 @@ proc n12_verdict {} {
 }
 proc n12_ending {{pages 0}} {
     set cur [rd16 [sym _g_screen_cur]]
+    if {$pages == 0} { set ::cnt_end [save_count] }
     if {$cur == [sym _scr_title]} {
-        ok {$pages >= 3} "最終夜: 結末（[debug read memory [sym _g_ending]] 番）からスタッフロールを経てタイトルへ（$pages 回 SPACE）"
-        shot n12_title ; finish ; return
+        set e [debug read memory [sym _g_ending]]
+        ok {$pages >= 3} "最終夜: 結末（$e 番）からスタッフロールを経てタイトルへ（$pages 回 SPACE）"
+        ok {([rd_save endings_seen] >> $e) & 1 && [save_count] > $::cnt_end && [rd_save night] == $::NIGHT_LAST} \
+            "見た結末を記録して保存した（印 [rd_save endings_seen]、保存の回数 $::cnt_end → [save_count]、夜 [rd_save night]）"
+        shot n12_title
+        set ::steps {}
+        step 1.0 key 8 0x40                                  ;# つづきから → 音の説明 → 音のテスト
+        step 0.4 key 8 0x40
+        step 0.6 key 8 0x01
+        step 1.5 eval {ok {[rd16 [sym _g_screen_cur]] == [sym _scr_juke]} "クリア後: タイトルから音のテストを開ける" ; shot juke ; key 8 0x01}
+        step 2.0 eval {shot juke_play ; key 7 0x04}
+        step 1.5 finish
+        run_steps
+        return
     }
     if {$cur != [sym _scr_ending]} { say "NG   最終夜: 結末の画面にならない" ; incr ::fail ; shot n12_noend ; finish ; return }
     if {$pages > 60} { say "NG   最終夜: 結末が終わらない" ; incr ::fail ; finish ; return }

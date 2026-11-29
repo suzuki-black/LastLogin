@@ -26,7 +26,7 @@
 | 0 | 4000h 固定 | KERNEL | kernel | 起動・sys/・画面の共通部品・中継・文書の判定（core/doc.c）と条件の評価（core/scn_cond.c）。どちらもいくつものバンクから呼ぶため（DECISIONS #45） |
 | 1 | RAM CC00h へ | HOTCODE | hot: src/sys/pcm_asm.s src/sys/text.c src/sys/vdp_asm.s src/sys/kanji_asm.s | RAM で実行するコード。窓を切り替えながら流す PCM、文字と VDP（R800 はカートリッジ ROM のコードが RAM より遅い） |
 | 2 | 6000h コード | UI_DEBUG | code: src/ui/diag.c src/ui/diag_text.c src/ui/diag_sound.c | 診断画面（タイトルで ESC） |
-| 3 | 6000h コード | UI_START | code: src/ui/title.c src/ui/dialer.c | タイトル・ダイヤラ |
+| 3 | 6000h コード | UI_START | code: src/ui/title.c src/ui/dialer.c src/ui/juke.c | タイトル・ダイヤラ・音のテスト（クリア後） |
 | 4 | 6000h コード | CORE_SAVE | code: src/core/save.c src/core/fat12.c src/ui/savedisk.c src/sys/rtc.c | セーブ（LLSAVE.DAT）・本体の時計 |
 | 5 | 6000h コード | CORE_SCN | code: src/core/scn_vm.c src/core/request.c src/core/ending.c | シナリオの実行器、依頼と突きつけの解決、結末の判定 |
 | 6 | 6000h コード | UI_CHAT | code: src/ui/chat.c src/ui/chat_draw.c | チャット画面 |
