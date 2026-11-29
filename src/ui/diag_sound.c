@@ -19,8 +19,9 @@
 #include "../sys/bios.h"
 
 #define ITEMS (BGM_COUNT + PCM_COUNT + 1)    /* 曲・PCM・「PCM を全部」 */
-#define LIST_ROW 2
-#define PER_COL 9
+#define LIST_ROW 1
+#define PER_COL 10            /* 10 行 × 4 列（項目が 40 を超えたら並べ方を見直す） */
+#define COL_W   15
 static const char * const bgm_names[BGM_COUNT] = { BGM_NAMES };
 static const char * const pcm_names[PCM_COUNT] = { PCM_NAMES };
 
@@ -39,11 +40,11 @@ static u8 ints_on(void) __naked
 static void item(u8 i)
 {
     u8 sel = (u8)(i == g_cursor);
-    u8 cx = (u8)(2 + (i / PER_COL) * 21), row = (u8)(LIST_ROW + i % PER_COL);
-    const char *name = i < BGM_COUNT ? bgm_names[i] : i < BGM_COUNT + PCM_COUNT ? pcm_names[i - BGM_COUNT] : "PCM ALL";
+    u8 cx = (u8)(2 + (i / PER_COL) * COL_W), row = (u8)(LIST_ROW + i % PER_COL);
+    const char *name = i < BGM_COUNT ? bgm_names[i] + (i + 1 < SFX_FIRST ? 4 : 0) :      /* 曲は BGM_ を省く */
+                       i < BGM_COUNT + PCM_COUNT ? pcm_names[i - BGM_COUNT] : "PCM ALL";
     diag_text(cx, row, sel ? ">" : " ", COL_YELLOW);
-    diag_text((u8)(cx + 1), row, i < BGM_COUNT ? "FM " : "PCM", COL_DGRAY);
-    diag_text((u8)(cx + 5), row, name, sel ? COL_YELLOW : COL_WHITE);
+    diag_text((u8)(cx + 1), row, name, sel ? COL_YELLOW : i < BGM_COUNT ? COL_WHITE : COL_CYAN);   /* FM は白、PCM は水色 */
 }
 
 static void result(u8 skipped)
@@ -65,7 +66,7 @@ static void play(u8 i)
     u8 k, skipped = 0;
     g_ui_state = UIS_BUSY;
     if (i < BGM_COUNT) {
-        if (i + 1 == SFX_MAIL) bgm_sfx((u8)(i + 1)); else { bgm_play(0); bgm_play((u8)(i + 1)); }
+        if (i + 1 >= SFX_FIRST) bgm_sfx((u8)(i + 1)); else { bgm_play(0); bgm_play((u8)(i + 1)); }
         return;
     }
     if (i < BGM_COUNT + PCM_COUNT) {
@@ -88,7 +89,7 @@ FAR(void, dsound_update, (void))
     if (p & BTN_OK) play(g_cursor);
     if (input_digit() == 0) bgm_play(0);
     if (p & BTN_CANCEL) { bgm_play(0); screen_change(&scr_diag); }
-    if ((g_step++ & 15) == 0) { diag_text(50, 1, "tick", COL_GRAY); diag_num(55, 1, g_bgm_ticks, COL_WHITE); diag_text(61, 1, "  ", COL_WHITE); }
+    if ((g_step++ & 15) == 0) { diag_text(50, 11, "tick", COL_GRAY); diag_num(55, 11, g_bgm_ticks, COL_WHITE); diag_text(61, 11, "  ", COL_WHITE); }
 }
 
 FAR(void, dsound_draw, (void))

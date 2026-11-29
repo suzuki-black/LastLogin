@@ -91,12 +91,17 @@ static void next_page(void)
     txt_id(56, ROW_Y(12), T_END_NEXT, COL_GRAY, COL_BLACK);
 }
 
+/* 結末ごとの曲（data/ending.txt の並び: 逮捕・逃亡・見当ちがい・自作自演・事故・本人にだけ・証明できない） */
+static const u8 end_bgm[7] = { BGM_END_HOPE, BGM_END_BITTER, BGM_END_LIGHT, BGM_END_LIGHT,
+                               BGM_END_QUIET, BGM_END_QUIET, BGM_END_BITTER };
+
 FAR(void, ending_init, (void))
 {
     g_end_sec = 0;
     g_end_line = 0;
     g_step = ST_PAGE;
     bgm_play(0);
+    if (g_ending < 7) bgm_play(end_bgm[g_ending]);
     ptr_hide(1);
 }
 

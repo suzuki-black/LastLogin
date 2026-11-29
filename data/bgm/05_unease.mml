@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+# 違和感: 何かがおかしい夜。同じ音の刻みと、半音ずれた答え（書き下ろし）
+# 8 小節のループ。1 小節 = 144 フレーム
+A: T9 @12 v3 L o5 e8 r8 e8 r8 b-4 r4  e8 r8 e8 r8 a4 r4  e8 r8 e8 r8 b-4 a8 g8  f+2 r2
+A:   d8 r8 d8 r8 a-4 r4  d8 r8 d8 r8 g4 r4  c8 r8 c8 r8 f+4 f8 e8  e-2 r2
+B: T9 @1 v10 s1 L o4 e1 e1 e1 e-1 d1 d1 c1 c1
+C: T9 @14 v4 q2 L o2 [e4 r4 e4 r4]4 [d4 r4 d4 r4]2 [c4 r4 c4 r4]2
+D: T9 @4 v12 L o6 r1 r1 r2 b-8 r8 r4 r1 r1 r1 r2 g8 r8 r4 r1

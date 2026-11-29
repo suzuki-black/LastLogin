@@ -285,6 +285,7 @@ def main(out, max_pages, files):
     lines = ["/* bgm_data.h — tools/mml.py の生成物（data/bgm/ の .mml）。手で編集しない */",
              "#ifndef DATA_BGM_H", "#define DATA_BGM_H"]
     songs = []
+    files = sorted(files, key=lambda f: (song_name(f)[1], Path(f).name))      # 曲を先に、効果音を後ろにまとめる
     for k, f in enumerate(files, 1):
         name, sfx = song_name(f)
         body, frames = compile_song(f, sfx)
@@ -300,6 +301,7 @@ def main(out, max_pages, files):
     if len(pages) > max_pages:
         die(f"曲データが {len(pages)} ページで、割り当ての {max_pages} ページに入らない")
     lines.append(f"#define BGM_COUNT {len(files)}")
+    lines.append(f"#define SFX_FIRST {1 + sum(1 for f in files if not song_name(f)[1])}")   # これより後ろの番号は効果音
     lines.append("#define BGM_NAMES " + ", ".join(f'"{n}"' for n, _b, _f in songs))   # 診断画面の試聴用
     lines += ["#endif", ""]
     text = "\n".join(lines)

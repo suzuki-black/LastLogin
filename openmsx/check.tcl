@@ -100,10 +100,9 @@ proc phase1 {} {
     step 0.5 key 8 0x40
     step 3.0 key 8 0x01                                   ;# 2 曲目（6 音 + リズム）
     step 0.5 shot sound_rhythm
-    step 0.4 key 8 0x80                                   ;# 右で +9、下 2 回で「PCM ALL」（13 番目）
-    step 0.4 key 8 0x40
-    step 0.4 key 8 0x40
-    step 16  eval {debug write memory [expr {$::A_MEAS + 6}] 0 ; debug write memory [expr {$::A_MEAS + 7}] 0 ; key 8 0x01}
+    step 0.4 key 8 0x20                                   ;# 上 2 回で 1 番目から最後の「PCM ALL」へ（輪になっている）
+    step 0.4 key 8 0x20
+    step 45  eval {debug write memory [expr {$::A_MEAS + 6}] 0 ; debug write memory [expr {$::A_MEAS + 7}] 0 ; key 8 0x01}
     step 0.5 eval {ok {[meas 3] == 2} "PCM: 全素材の後、窓 A000h の鏡写しと割り込みが戻る（[meas 3]）" ; shot sound_pcm}
     step 0.5 key 7 0x04
     step 1.5 digit 4                                      ;# 保存

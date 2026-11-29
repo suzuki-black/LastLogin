@@ -183,6 +183,7 @@ chat KEN おつかれっす！！ 報告待ってます！！
 chat SHION じゃあね～。{あなた}さんも、またね～(^^;
 clue C_SHION_LAST
 leave SHION
+bgm CHAT_LATE           # シオンが落ちた後の部屋
 
 @at 25:14
 chat KEN シオンさん、今日ちょっとしんみりしてたっすね

@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# 雑談（深夜）: シオンが来なくなった後の、静かな部屋。テンポを落とし、ハイハットだけ（書き下ろし）
+# 8 小節のループ。Dm7 G7 Cmaj7 Am7 | Dm7 E7 Am7 Am7。1 小節 = 160 フレーム
+U1: 01 01 1E 05 F3 F2 24 25    # 柔らかいエレピ（タイトルと同じ自作の音色）
+A: T10 @u1 @0 v2 L o5 a4. f8 e4 d4  f4 e8 d8 <b2>  c4 e8 g8 b4 a8 g8  e2. r4
+A:   d4 f8 a8 >c4< a4  g+4. f8 e4 d4  c4 <b8 a8 b4> c4  <a2.> r4
+B: T10 @1 v11 s1 L o4 c1 <b1> c1 c1 c1 <b1> c1 c1
+C: T10 @1 v11 s1 L o3 a1 g1 g1 e1 f1 g+1 e1 e1
+D: T10 @14 v4 q2 L o2 d2 a2 g2 d2 c2 g2 a2 e2 d2 a2 e2 b2 a2 e2 a1
+R: T10 v6,10,10,10,9 L [b4 h8 h8 r8 h8 h4]8

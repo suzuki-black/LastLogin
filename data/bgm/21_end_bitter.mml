@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MIT
+# 結末（苦い）: 犯人が逃げた・誰も証明できない（書き下ろし）
+# 8 小節のループ。Am F Dm E | Am F E Am。1 小節 = 160 フレーム
+A: T10 @1 v4 s1 L o4 >e2. d4 c2< a2 >f4 e4 d4 c4< b1 >c2 e2 c4 <a4 b4 >c4< b2 g+2 a1
+B: T10 @3 v8 L o3 a4 >c4 e4 c4< f4 a4 >c4 <a4 d4 f4 a4 f4 e4 g+4 b4 g+4 a4 >c4 e4 c4< f4 a4 >c4 <a4 e4 g+4 b4 g+4 a4 >c4 e4< r4
+C: T10 @14 v4 q2 L o2 a1 f1 d1 e1 a1 f1 e1 a1

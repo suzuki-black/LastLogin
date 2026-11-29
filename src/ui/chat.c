@@ -14,6 +14,8 @@
 #include "../data/screens.h"
 #include "../data/text_ids.h"
 #include "../core/scn_vm.h"
+#include "../core/doc.h"
+#include "../data/bgm_data.h"
 #include "../core/request.h"
 #include "../core/scn_ops.h"
 #include "../sys/vdp.h"
@@ -39,10 +41,18 @@ static void apply_requests(void)
 
 static void late_prompt(void);
 
+/* 読み直しで起きたことをジングルで知らせる（重なったら、メールの着信・入室・退室の順に 1 つだけ） */
+static void chime(u8 members, u8 mails)
+{
+    if (doc_list_tmp(DK_MAIL, 0xFF) > mails) bgm_sfx(SFX_MAIL);
+    else if (g_vm.members & ~members) bgm_sfx(SFX_ENTER);
+    else if (members & ~g_vm.members) bgm_sfx(SFX_LEAVE);
+}
+
 /* 時計を min 分進めて読み直す */
 static void reload(u8 min)
 {
-    u8 members = g_vm.members;
+    u8 members = g_vm.members, mails = doc_list_tmp(DK_MAIL, 0xFF);
     g_ui_state = UIS_BUSY;
     g_save.clock += min;
     vm_reload();
@@ -52,6 +62,7 @@ static void reload(u8 min)
     chat_draw_log();
     if (members != g_vm.members) chat_draw_members();
     apply_requests();
+    chime(members, mails);
     refresh_can_say();
     ui_netstatus();
     g_chat_frames = 0;

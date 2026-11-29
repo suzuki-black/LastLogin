@@ -18,7 +18,7 @@
 @night 8 +2d
 @end 26:00
 @dial normal
-@bgm CHAT
+@bgm UNEASE
 
 @at 23:00
 host on
@@ -67,6 +67,7 @@ chat MUGI 警部さんも、ホストが出るの、慣れた？(^o^)
 # 偽シオン 2。入室の行のホストはハルのもの
 @at 23:15
 enter SHION by HARU
+bgm off                 # 曲が止まる
 chat YUKI シオンちゃん！
 chat MUGI シオンちゃん、いらっしゃい！
 
@@ -98,6 +99,7 @@ choice until 23:21
 @at 23:21
 chat SHION/HARU じゃあ、もう行くね。みんな、元気でね。
 leave SHION
+bgm OMINOUS
 set F_FAKE2_SEEN
 
 @at 23:22

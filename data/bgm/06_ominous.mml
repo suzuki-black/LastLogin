@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+# 不穏: 偽者が入ってきた後。低い持続音の上を、半音ずつ下りる（書き下ろし）
+# 8 小節のループ。1 小節 = 160 フレーム
+A: T10 @1 v5 s1 L o4 a2 g+2 g2 f+2 f2 e2 f1 a2 b-2 a2 g+2 f2 e2 e1
+B: T10 @14 v3 s1 L o2 a1 a1 a1 a1 b-1 b-1 a1 a1
+C: T10 @8 v12 s1 L o3 e1 d+1 d1 d1 e1 e1 d1 c+1
+R: T10 v2,15,15,15,15 L [b8 b8 r4 r2]8

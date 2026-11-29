@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# 結末（希望）: 真犯人逮捕。長い夜が明ける（書き下ろし）
+# 8 小節のループ。C G/B Am F | C G F G | C。1 小節 = 128 フレーム
+A: T8 @3 v2 L o5 e4 g4 >c4< b8 a8  g2 e4 d4  c4 e4 a4 g8 f8  f2 r4 a4
+A:   g4 e8 g8 >c4< e4  d2 r4 g4  f4 a8 >c8 d4< b4  >c2.< r4
+B: T8 @1 v10 s1 L o4 e1 d1 c1 c1 e1 d1 c2 d2 e1
+C: T8 @1 v10 s1 L o4 c1 <b1 a1 a1> c1 <b1 a2 b2> c1
+D: T8 @14 v4 q2 L o3 c2 g2 <b2 >d2 <a2 >e2 <f2 >c2 c2 g2 <g2 >d2 <f2 g2> c1
+R: T8 v4,6,10,10,8 L [b4 h8 h8 s4 h8 h8]8

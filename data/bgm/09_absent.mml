@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT
+# 留守: いない人のことを話す夜。オルゴールのような単純な旋律（書き下ろし）
+# 8 小節のループ。1 小節 = 176 フレーム
+A: T11 @12 v4 L o5 c4 e4 g4 e4 f2 a2 g4 f4 e4 d4 e1 c4 e4 g4 >c4< b2 a2 g4 f4 d4 <b4> c1
+B: T11 @1 v12 s1 L o3 c1 f1 g1 c1 a1 f1 g1 c1

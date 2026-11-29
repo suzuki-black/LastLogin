@@ -12,7 +12,7 @@
 @night 6 +2d
 @end 26:00
 @dial normal
-@bgm CHAT
+@bgm UNEASE
 
 @at 23:00
 here MUGI
@@ -81,6 +81,7 @@ choice until 23:22
 # 偽シオン 1。妹が兄の部屋の PC で入る（ホスト表示はまだ無いので、入室の行にホストは出ない）
 @at 23:24
 enter SHION by MARON
+bgm off                 # 曲が止まる（来るはずのない人が来た）
 set F_FAKE1_SEEN
 chat YUKI シ、シオンちゃん！？
 chat MUGI シオンちゃん！ いらっしゃい！
@@ -114,6 +115,7 @@ chat YUKI あに…？
 @at 23:29
 chat SHION/MARON なんでもないです。すみません、今日はもう落ちます(^_^;) @hint(MARON, PANIC)
 leave SHION
+bgm OMINOUS
 
 @at 23:30
 chat MUGI …行っちゃった

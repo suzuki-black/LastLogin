@@ -7,7 +7,7 @@
 @night 4 +5d
 @end 26:00
 @dial normal
-@bgm CHAT
+@bgm CHAT_LATE
 
 @at 23:00
 here MUGI

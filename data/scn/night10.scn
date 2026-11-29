@@ -15,7 +15,7 @@
 @night 10 +3d
 @end 26:00
 @dial normal
-@bgm CHAT
+@bgm ABSENT
 
 @at 23:00
 host on

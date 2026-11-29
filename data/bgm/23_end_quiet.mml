@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MIT
+# 結末（静か）: 事故として処理された・本人にだけ言った（書き下ろし）
+# 8 小節のループ。1 小節 = 176 フレーム
+A: T11 @12 v4 L o5 g4 e4 c4 e4 f4 d4 <b4 >d4 e4 c4 <a4 >c4 d2. r4 g4 e4 c4 e4 f4 a4 g4 f4 e4 d4 c4 d4 c1
+B: T11 @1 v11 s1 L o4 e1 d1 c1 <b1> e1 d1 c2 <b2> c1
+C: T11 @14 v6 q2 L o3 c1 <g1 a1 g1> c1 <f1 g1> c1

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+# 結末（軽い）: 見当ちがい・自作自演。年が明けて、部屋はいつもどおり（書き下ろし）
+# 8 小節のループ。1 小節 = 112 フレーム
+A: T7 @6 v3 L o5 [c8 d8 e8 c8 d4 g4 e8 f8 g8 e8 f4 r4 a8 g8 f8 e8 d8 c8 d4 c2 r2]2
+B: T7 @14 v4 q3 L o3 [c4 g4 c4 g4 f4 >c4< f4 >c4< g4 d4 g4 d4 c4 g4 c4 r4]2
+C: T7 @11 v8 L o4 [r8 e8 r8 e8 r8 e8 r8 e8 r8 f8 r8 f8 r8 a8 r8 a8 r8 f8 r8 f8 r8 g8 r8 b8 r8 e8 r8 g8 r4 r4]2
+R: T7 v3,3,6,6,6 L [b8 h8 s8 h8 b8 b8 s8 h8]8

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+# 推理の整理: 最終夜。分散和音の上で、考えをひとつずつ置いていく（書き下ろし）
+# 8 小節のループ。Am F C G。1 小節 = 144 フレーム
+A: T9 @11 v5 L o4 [a8 >c8 e8 a8 e8 c8< a8 >c8< f8 a8 >c8 f8 c8< a8 f8 a8 e8 g8 >c8 e8 c8< g8 e8 g8 d8 g8 b8 >d8 <b8 g8 d8 g8]2
+B: T9 @4 v3 L o5 e2 d4 c4 c2 <a2> g4. a8 g4 e4 d1 e2 g4 a4 a2 f2 e4 d8 c8 d4 e4 d1
+C: T9 @14 v4 q2 L o2 [a2 a2 f2 f2 c2 c2 g2 g2]2
+D: T9 @1 v11 s1 L o4 [c1 c1 c1 <b1>]2

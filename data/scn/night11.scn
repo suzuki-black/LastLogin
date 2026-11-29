@@ -17,7 +17,7 @@
 @night 11 +2d
 @end 26:00
 @dial normal
-@bgm CHAT
+@bgm PURSUIT
 
 @at 23:00
 host on
