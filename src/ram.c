@@ -31,7 +31,7 @@ u16 g_bgm_ticks;
 u16 g_bgm_clock, g_bgm_acc;
 volatile u8 g_isr_safe;
 u8 g_timi_stub[32];
-u8 g_pcm_page, g_pcm_rate, g_pcm_off;
+u8 g_pcm_page, g_pcm_rate, g_pcm_off, g_pcm_meter;
 u16 g_pcm_ptr, g_pcm_len;
 
 SaveData g_save;

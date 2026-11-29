@@ -9,6 +9,7 @@
 #define DK_MAIL 1
 #define DK_POST 2
 #define DK_PAGE 3
+#define DA_SOUND  1         /* 録音の添付（arg = PCM_*）。arg = 0 は直前の録音の説明（音の説明の設定が入のとき、再生の後に出す） */
 #define DA_IMAGE  2         /* 画像の 1 段（text = 何段目、arg = 画像、col = 左端の桁） */
 #define DA_LINK   4         /* ページへのリンク（arg = ページ） */
 #define DA_CLUE   8         /* 出したら手がかり（arg） */

@@ -45,6 +45,7 @@ extern u16 g_bgm_clock, g_bgm_acc;    /* テンポの時計（システムタイ
 extern volatile u8 g_isr_safe;        /* 1 = 割り込みで BGM を進めてよい（ディスクと長い PCM の間は 0） */
 extern u8 g_timi_stub[32];            /* H.TIMI から飛ぶ RAM の入口（sys/bgmdrv.c） */
 extern u8 g_pcm_page, g_pcm_rate, g_pcm_off;
+extern u8 g_pcm_meter;              /* 0 でなければ、再生中に音量の棒を描く上端の y（録音の再生。sys/pcm_asm.s） */
 extern u16 g_pcm_ptr, g_pcm_len;
 
 /* セーブ */

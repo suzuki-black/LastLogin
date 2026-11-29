@@ -6,6 +6,8 @@
 TITLE_SUB	ネットワーク安楽椅子探偵
 TITLE_NEW	はじめから
 TITLE_CONT	つづきから
+TITLE_CAP_OFF	音の説明　切
+TITLE_CAP_ON	音の説明　入
 TITLE_HELP	↑↓：選ぶ　SPACE：決定　ESC：診断
 TITLE_TELEHO	テレホタイムです
 TITLE_COPY	(C)2026 suzuki-black
@@ -127,6 +129,7 @@ VIEW_COPIED	メモ帳に写しました
 VIEW_DUP	もう写してあります
 VIEW_FULL	メモ帳がいっぱいです。いらないものを消してください
 VIEW_NOSITE	そのページは、まだブックマークにありません
+VIEW_PLAYING	再生中…（SPACE：止める）
 VIEW_LOADING	読み込み中…（SPACE で文字だけ先に）
 VIEW_HELP	↑↓：行を選ぶ　SPACE：リンク／メモ帳に写す　ESC：戻る
 VIEW_HELP_MAIL	↑↓：行を選ぶ　SPACE：メモ帳に写す　1：ヘッダ　ESC：戻る

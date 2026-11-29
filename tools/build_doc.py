@@ -10,7 +10,7 @@ tools/build_scn.py から呼ばれ、文字列の表・条件・手がかりの�
   [15..18] カウンタ  [19] 1 夜ごとの増え方  [20] 曲  [21] 地の色  [22,23] ステータスバーに流す文（0 = 無し）
   [24,25] 行の数
   続いて行 × 行の数: [文字列 u16][色][桁][属性][引数]
-属性: ビット 1 画像の 1 段（文字列の欄 = 何段目、引数 = 画像の番号、桁 = 左端）/ 2 ページへのリンク（引数 = ページ）/
+属性: ビット 0 録音の添付（引数 = PCM の番号。引数 0 は直前の録音の説明の行）/ ビット 1 画像の 1 段（文字列の欄 = 何段目、引数 = 画像の番号、桁 = 左端）/ 2 ページへのリンク（引数 = ページ）/
       3 手がかり（引数）/ 4 ゲストブックへ / 5 別のサイトへ（引数 = 人物）/ 6 メールのヘッダ（ヘッダを出すときだけ見える）/
       7 流れる文字（右から左へ）
 """
@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 KIND = {"mail": 1, "post": 2, "page": 3}
-A_IMAGE, A_LINK, A_CLUE, A_GUEST, A_SITE, A_HEADER, A_MARQUEE = 2, 4, 8, 16, 32, 64, 128
+A_SOUND, A_IMAGE, A_LINK, A_CLUE, A_GUEST, A_SITE, A_HEADER, A_MARQUEE = 1, 2, 4, 8, 16, 32, 64, 128
 DOC_COLS = 62
 POST_INDENT = 2
 WDAY = "月火水木金土日"
@@ -162,9 +162,34 @@ class DocBuilder:
                 rows[-1][3] |= A_CLUE
                 rows[-1][4] = self.b.clues.get(m.group(1), where)
                 continue
+            if self.sound_row(rows, s, indent, where):
+                continue
             for r in self.text_rows(s, width, where):
                 rows.append([r, color, indent, 0, 0])
         return rows
+
+    def sound_row(self, rows, s, indent, where):
+        """録音の添付（sound PCM名 見出し）と、その説明（caption 本文。音の説明の設定が入のときだけ、再生の後に出す）"""
+        from build_scn import sj_text, sj_width
+        m = re.fullmatch(r"sound\s+(\w+)\s+(.+)", s)
+        if m:
+            if m.group(1) not in self.b.pcm:
+                die(f"{where}: 録音 '{m.group(1)}' が data/pcm に無い")
+            sj = sj_text("［添付］" + m.group(2), where)
+            if sj_width(sj) > DOC_COLS:
+                die(f"{where}: 添付の見出しは 1 行（{DOC_COLS} 桁）に収める")
+            rows.append([sj, COL_BLUE, indent, A_SOUND, self.b.pcm[m.group(1)]])
+            return True
+        m = re.fullmatch(r"caption\s+(.+)", s)
+        if not m:
+            return False
+        if not rows or rows[-1][3] != A_SOUND or not rows[-1][4]:
+            die(f"{where}: caption は sound の行のすぐ後に置く")
+        sj = sj_text(m.group(1), where)
+        if sj_width(sj) > 56:
+            die(f"{where}: 音の説明は 1 行（56 桁）に収める")
+        rows.append([sj, COL_GRAY, indent, A_SOUND, 0])
+        return True
 
     def page_rows(self, d, body, pages):
         from build_scn import sj_text, sj_width

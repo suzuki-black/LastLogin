@@ -22,6 +22,7 @@
 #include "../sys/psg.h"
 #include "../sys/bgmdrv.h"
 #include "../sys/pointer.h"
+#include "../sys/pcm.h"
 
 #define ROWS     11             /* 1〜11 行目 */
 #define VK_NONE  0
@@ -190,6 +191,7 @@ static void draw_row(u8 i, u16 k, u8 sel)
     get(k, &v);
     switch (v.kind) {
     case VK_TEXT:
+        if ((v.d.attr & DA_SOUND) && !v.d.arg) break;      /* 音の説明は、再生した後に箱で出す */
         if (v.d.attr & DA_IMAGE) { g_gx = v.d.col; g_gy = y; anim_image(v.d.arg, (u8)v.d.text); break; }
         if (v.d.attr & DA_MARQUEE) { marquee_at(&v, y); break; }
         if (v.d.text) {
@@ -301,10 +303,28 @@ static void follow(const VRow *v)
     view_open();
 }
 
+static u16 help(void) { return g_view.src == VS_DOC && !is_page() ? T_VIEW_HELP_MAIL : T_VIEW_HELP; }
+
+/* 録音を再生する（何度でも）。鳴っている間は下端に音量の棒。音の説明は、設定が入のときだけ出す */
+static void listen(const VRow *v)
+{
+    VRow c;
+    ui_status(T_VIEW_PLAYING);
+    g_pcm_meter = (u8)(ROW_Y(12) + 5);
+    pcm_play(v->d.arg);
+    g_pcm_meter = 0;
+    vdp_wait_cmd();
+    ui_status(help());
+    get((u16)(g_view.cur + 1), &c);
+    if (c.kind == VK_TEXT && (c.d.attr & DA_SOUND) && !c.d.arg && (g_save.settings & SET_CAPTION))
+        popup_msg(c.d.text);
+}
+
 static void press(void)
 {
     VRow v;
     get(g_view.cur, &v);
+    if (v.kind == VK_TEXT && (v.d.attr & DA_SOUND)) { if (v.d.arg) listen(&v); return; }
     if (v.kind == VK_TEXT && (v.d.attr & (DA_LINK | DA_GUEST | DA_SITE))) { follow(&v); return; }
     if (v.kind != VK_TEXT && v.kind != VK_CHAT) return;
     if (v.kind == VK_TEXT && !v.d.text) return;
@@ -372,7 +392,7 @@ FAR(void, view_draw, (void))
 {
     ui_clear(g_view.bg);
     frame();
-    ui_status(g_view.src == VS_DOC && !is_page() ? T_VIEW_HELP_MAIL : is_page() ? T_VIEW_LOADING : T_VIEW_HELP);
+    ui_status(is_page() ? T_VIEW_LOADING : help());
     draw_rows(is_page());
     if (!is_page()) return;
     ui_status(T_VIEW_HELP);

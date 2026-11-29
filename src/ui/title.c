@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* title.c — タイトル。はじめから / つづきから。ESC で診断画面。
+/* title.c — タイトル。はじめから / つづきから / 音の説明（録音の後に説明を出すか。SCENARIO.md §7.3）。ESC で診断画面。
  * 本体の時計が 23:00〜8:00 なら「テレホタイム」の印を出す（演出だけ。仕様 §3） */
 #include "screen.h"
 #include "common.h"
@@ -18,7 +18,7 @@
 #include "../sys/rtc.h"
 #include "../sys/bgmdrv.h"
 
-#define ITEMS     2
+#define ITEMS     3
 #define MENU_ROW  7
 #define MENU_COL  26
 
@@ -29,8 +29,9 @@ static u8 can_continue(void)
 
 static void draw_items(void)
 {
-    static const u16 ids[ITEMS] = { T_TITLE_NEW, T_TITLE_CONT };
+    u16 ids[ITEMS] = { T_TITLE_NEW, T_TITLE_CONT, T_TITLE_CAP_OFF };
     u8 i;
+    if (g_save.settings & SET_CAPTION) ids[2] = T_TITLE_CAP_ON;
     for (i = 0; i < ITEMS; i++) {
         u8 sel = (u8)(i == g_cursor);
         u8 fg = (i == 1 && !can_continue()) ? COL_DGRAY : (sel ? COL_YELLOW : COL_WHITE);
@@ -50,19 +51,22 @@ FAR(void, title_update, (void))
 {
     u8 p = input_pressed();
     if (p & (BTN_UP | BTN_DOWN)) {
-        g_cursor ^= 1;
+        g_cursor = (u8)((g_cursor + (p & BTN_DOWN ? 1 : ITEMS - 1)) % ITEMS);
         psg_beep(0x100, 2);
         draw_items();
     }
     if (p & BTN_OK) {
         if (g_cursor == 1 && !can_continue()) { psg_beep(0x300, 3); return; }
         psg_beep(0x80, 4);
+        if (g_cursor == 2) { g_save.settings ^= SET_CAPTION; draw_items(); return; }   /* 次に保存したときにディスクへ */
         if (g_cursor == 0) {
-            /* 保存の回数は引き継ぐ。0 に戻すと、ディスクに残っている前のセーブと回数が並び、
+            /* 保存の回数と設定は引き継ぐ。回数を 0 に戻すと、ディスクに残っている前のセーブと回数が並び、
              * 読むときに古い方を選んでしまう（ui/savedisk.c の load_best は回数の新しい方を採る） */
             u16 count = g_save.save_count;
+            u8 set = g_save.settings;
             save_new(&g_save);
             g_save.save_count = count;
+            g_save.settings = set;
             screen_change(&scr_name);
         }
         else screen_change(&scr_night);
