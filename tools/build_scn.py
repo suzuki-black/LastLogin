@@ -32,6 +32,7 @@
 import csv
 import datetime
 import re
+import i18n
 import sys
 from pathlib import Path
 
@@ -110,6 +111,7 @@ def sj_text(text, where):
     {桁:N} は行の頭から N 桁目まで飛ぶ印 04h + N（ハンドルのように幅の決まらないものの後ろで桁を揃える）、
     {時刻} はいまの作中の時刻（HH:MM）の印 05h（どちらも結末の文の最終ログインの一覧で使う。src/sys/text.c の put）"""
     out = bytearray()
+    text = i18n.tr(text, where)                 # 英語版なら訳に置き換える（tools/i18n.py）
     for k, piece in enumerate(re.split(r"(\{あなた\}|\{字:.\}|\{桁:\d+\}|\{時刻\})", text)):
         if piece == "{あなた}":
             out += b"\x01"
@@ -220,7 +222,7 @@ class Builder(ExprMixin):
             text = text[:hint.start()].rstrip()
             self.hints.append((self.cur_night.no, who, hint.group(1), hint.group(2).upper(), where))
         spk = self.npc(who, where)
-        namew = width(encode(self.npcs[who]["handle"], where)) + 2
+        namew = width(sj_text(self.npcs[who]["handle"], where)) + 2     # 訳した名前の幅（英語版では長くなる）
         rows = wrap(sj_text(text, where), TEXT_COLS - 1 - namew, where)
         out = bytearray()
         for k, r in enumerate(rows):
@@ -530,6 +532,7 @@ def write_header(out_h, b, npcs, ui_pages):
     p = Path(out_h)
     if not p.exists() or p.read_text(encoding="utf-8") != text:
         p.write_text(text, encoding="utf-8")
+    i18n.TABLE.report()
 
 
 if __name__ == "__main__":

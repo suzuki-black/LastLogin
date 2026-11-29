@@ -47,6 +47,13 @@ make
 `bin/LastLogin.rom`（ASCII8）と `bin/save.dsk` ができる。
 
 ```bash
+make GAME_LANG=en
+```
+
+英語版（制作中）の `bin/LastLogin_en.rom` ができる。訳は `data/en/`、決まりは `docs/en/STYLE.md`、
+英語版の訳注（当時の日本のネットの言葉の説明）は `docs/en/NOTES.md`。訳の無い文字列は日本語のまま出る。
+
+```bash
 make test
 ```
 

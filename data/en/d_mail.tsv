@@ -1,0 +1,174 @@
+# SPDX-License-Identifier: MIT
+# 英語版の訳（data/doc/mail.doc）。1 行に「日本語<TAB>英語」。docs/en/STYLE.md の決まりで訳す
+# data/doc/mail.doc:5
+From: ムギ <mugi@v-town.or.jp.example>	From: Mugi <mugi@v-town.or.jp.example>
+# data/doc/mail.doc:5
+To: {あなた}	To: {あなた}
+# data/doc/mail.doc:9
+{あなた}さん	{あなた}-san
+# data/doc/mail.doc:11
+こんにちは、3 丁目「夜ふかし喫茶」の管理人のムギです(^o^)	Hello! This is Mugi, the admin of the 3-chome "Night Owl Cafe" (^o^)
+# data/doc/mail.doc:12
+この前は来てくれてありがとう。にぎやかでびっくりしたでしょ？	Thanks for dropping by the other night. Pretty lively, huh? Bet it surprised you.
+# data/doc/mail.doc:14
+部屋の掲示板と、常連さんのホームページの場所をまとめておきますね。	I've put together where to find the room's message board and the regulars' home pages.
+# data/doc/mail.doc:15
+部屋の入口にある「掲示板」と、わたしのページの「常連さんのお部屋」から、みんなのページに行けます。	You can get to everyone's pages from the "Message Board" at the room's entrance, and from "The Regulars' Rooms" on my page.
+# data/doc/mail.doc:18
+あとは、住所や電話番号みたいなことは書かないでね。	Also, please don't write things like your address or phone number, okay?
+# data/doc/mail.doc:19
+揉めごとは、ささやきでお願いね(^o^)	If there's a quarrel, take it to whispers (one-on-one messages), please (^o^)
+# data/doc/mail.doc:21
+ゆっくりしていってください。	Make yourself at home.
+# data/doc/mail.doc:26
+From: シオン <shion_t@shiominet.ne.jp.example>	From: Shion <shion_t@shiominet.ne.jp.example>
+# data/doc/mail.doc:30
+{あなた}さんへ	to {あなた}-san~
+# data/doc/mail.doc:32
+こんばんわ～ シオンです(^^;	evenin~ it's shion (^^;
+# data/doc/mail.doc:33
+今日もお話しできて楽しかった～。	had so much fun talking today~
+# data/doc/mail.doc:34
+課題の話ばっかりしちゃって、ごめんね～。	sorry i kept going on about my assignments~
+# data/doc/mail.doc:36
+あたしのページ、よかったら見てね～。まだ工事中のところだらけだけど(^^;	check out my page if you want~ it's mostly still under construction tho (^^;
+# data/doc/mail.doc:37
+Mac で作ったから、もしかしたら字が化けて見えるかも～。	i made it on my Mac, so the characters might come out garbled for you~
+# data/doc/mail.doc:38
+さっきの丸数字みたいに・・・ってなってたら、それはあたしの Mac のせいです(笑)	if anything shows up as ・・・ like those circled numbers earlier, that's my Mac's fault (lol)
+# data/doc/mail.doc:40
+またお部屋で～。	see you in the room~
+# data/doc/mail.doc:45
+From: ハル <haru-k@kumonet.or.jp.example>	From: Haru <haru-k@kumonet.or.jp.example>
+# data/doc/mail.doc:51
+こんばんは。部屋でご一緒しているハルです。	Good evening. This is Haru, from the room.
+# data/doc/mail.doc:52
+いきなりのメールで失礼します。	Please forgive the sudden e-mail.
+# data/doc/mail.doc:54
+部屋はいかがですか。皆さん気のいい方ばかりなので、気楽に過ごしてください。	How are you finding the room? Everyone there is good-natured, so please feel at ease.
+# data/doc/mail.doc:55
+ネットは何があるか分かりませんから、個人的なことは、あまり書かないほうが安心ですよ（笑）	You never know what can happen on the Net, so it's safer not to write too much about yourself. (laughs)
+# data/doc/mail.doc:57
+何か分からないことがあれば、遠慮なく。	If there's anything you're unsure about, please don't hesitate to ask.
+# data/doc/mail.doc:66
+{あなた}さん！！	{あなた}-san!!
+# data/doc/mail.doc:68
+KEN-1っす！！ メールしちゃいました！！	It's KEN-1!! I went and e-mailed you!!
+# data/doc/mail.doc:69
+オレのページ、見てくれました？ まだの人は今すぐ！！	Did you check out my page yet?? If not, go right now!!
+# data/doc/mail.doc:70
+キリ番 5000 踏んだら、掲示板で報告してください！！ 景品は無いっす！！	If you hit kiriban 5000 (the round-number hit on my page counter), report it on the message board!! No prizes though!!
+# data/doc/mail.doc:72
+いま授業…じゃなくて講義の帰りっす！！	On my way back from homeroom... I mean, from a lecture!!
+# data/doc/mail.doc:73
+夜はまた親が寝てから行きます！！	I'll be on again tonight once my parents are asleep!!
+# data/doc/mail.doc:78
+From: 警部 <keibu@nijinet.ne.jp.example>	From: Inspector <keibu@nijinet.ne.jp.example>
+# data/doc/mail.doc:82
+{あなた}殿	Attention: {あなた}
+# data/doc/mail.doc:84
+警部であります（爆）	This is the Inspector reporting (ROTFL)
+# data/doc/mail.doc:85
+本官のホームページ「本官の一日」を更新いたしました。	This officer hereby reports that his home page, "A Day in the Life of This Officer," has been updated.
+# data/doc/mail.doc:86
+警察官の仕事というものを、皆さんに知っていただければ幸いであります。	It is this officer's hope that all of you will come to know the work of a police officer.
+# data/doc/mail.doc:88
+なお、守秘義務がありますので、細かいことは書けません（爆）	Please note that, owing to the duty of confidentiality, this officer cannot write about the details (ROTFL)
+# data/doc/mail.doc:89
+署の者には内緒でお願いします（爆）	Kindly keep this a secret from the people at the station (ROTFL)
+# data/doc/mail.doc:100
+さっきはありがと～。	thanks for earlier~
+# data/doc/mail.doc:101
+なんか、しんみりしちゃってごめんね(^^;	sorry i got kinda gloomy on you (^^;
+# data/doc/mail.doc:103
+{あなた}さんが来てから、部屋がもっと楽しくなった気がするよ～。	feels like the room got even more fun since you showed up, {あなた}-san~
+# data/doc/mail.doc:105
+帰ってきたら、またお部屋でいっぱい話そうね～。	when i get back, let's talk lots in the room again~
+# data/doc/mail.doc:110
+From: ゆきうさぎ <yukiusagi@shiominet.ne.jp.example>	From: Yukiusagi <yukiusagi@shiominet.ne.jp.example>
+# data/doc/mail.doc:116
+こんばんは、ゆきうさぎです…(*^_^*)	Good evening... this is Yukiusagi... (*^_^*)
+# data/doc/mail.doc:117
+急にメールしてごめんなさい。	Sorry for e-mailing you out of the blue...
+# data/doc/mail.doc:119
+シオンちゃんから、何か連絡ありましたか？	Have you heard anything from Shion-chan...?
+# data/doc/mail.doc:120
+土曜日のあと、わたしのメールに返事が来なくて…	Since Saturday, she hasn't answered my e-mails...
+# data/doc/mail.doc:121
+いつもはすぐ返してくれるから、ちょっとだけ気になってます。	She usually writes back right away, so... I'm just a little worried.
+# data/doc/mail.doc:123
+きっと、楽しくて忙しいだけだよね…	She's probably just busy having fun... right...
+# data/doc/mail.doc:124
+わたしの考えすぎかも。ごめんね(;_;)	Maybe I'm overthinking it. Sorry (;_;)
+# data/doc/mail.doc:131
+From: まろん <maron_m@shiominet.ne.jp.example>	From: Maron <maron_m@shiominet.ne.jp.example>
+# data/doc/mail.doc:138
+まろんです。兄の家の電話の、留守電です。	It's Maron. This is the answering machine on my brother's home phone.
+# data/doc/mail.doc:139
+テープを、パソコンに録り直しました。	I re-recorded the tape onto the computer.
+# data/doc/mail.doc:141
+28 日の 17 時 2 分、非通知の 1 件です。何も言っていません。	One message, on the 28th at 17:02, from a withheld number. Nobody says anything.
+# data/doc/mail.doc:142
+でも、ん？ 後ろで何か鳴ってるんです。カンカンって。それと、遠くで音楽みたいなのも。	But -- huh? Something's ringing in the background. Clang, clang. And something like music, far away?
+# data/doc/mail.doc:143
+［添付］留守電_1128_1702.wav（5 秒）	[Attached] answer_1128_1702.wav (5 sec)
+# data/doc/mail.doc:144
+（ピーの後、高さの違うカンカンが交互に。遠くでチャイム）	(Beep. Clangs in two pitches, back and forth. Far chime)
+# data/doc/mail.doc:146
+何回聞いても、誰なのか分かりません(>_<)	I've listened over and over, and I still can't tell who it is (>_<)
+# data/doc/mail.doc:158
+新しいマイク買ったっす！！ さっそく録ったっす！！	Bought a new mic!! Recorded stuff right away!!
+# data/doc/mail.doc:159
+今日の昼の、大学の食堂の音っす！！ みんなに送ってるっす！！	It's the sound of the university cafeteria at lunch today!! I'm sending it to everybody!!
+# data/doc/mail.doc:160
+［添付］食堂の昼休み.wav（5 秒）	[Attached] cafeteria_lunch.wav (5 sec)
+# data/doc/mail.doc:161
+（ざわざわした話し声。最後にキンコンカンコン）	(Noisy chatter. At the end, a ding-dong-dang-dong chime)
+# data/doc/mail.doc:163
+キャンパスライフの音っす！！ 夜はまた親が寝てから行きます！！	The sound of campus life!! I'll be on again tonight once my parents are asleep!!
+# data/doc/mail.doc:175
+ゆきうさぎです…	It's Yukiusagi...
+# data/doc/mail.doc:176
+さっき話した、汐見の駅の踏切の音です。	This is the railroad crossing at Shiomi Station... the one I told you about earlier.
+# data/doc/mail.doc:177
+ちっちゃいカセットで録ったのを、パソコンに入れてみたの。	I recorded it on my little cassette recorder and tried putting it on the computer.
+# data/doc/mail.doc:179
+高い音と低い音が、交互に鳴ってるの…分かるかな…	A high sound and a low sound, taking turns... can you hear it...?
+# data/doc/mail.doc:180
+［添付］汐見駅の踏切.wav（5 秒）	[Attached] shiomi_crossing.wav (5 sec)
+# data/doc/mail.doc:181
+（高い音と低い音のカンカンが、交互に鳴り続ける）	(High and low clangs, taking turns, on and on)
+# data/doc/mail.doc:183
+まろんさんの留守電の音と、同じだったら…(;_;)	If it's the same as the sound on Maron-san's answering machine... (;_;)
+# data/doc/mail.doc:5
+ようこそ、夜ふかし喫茶へ	Welcome to the Night Owl Cafe
+# data/doc/mail.doc:5
+ムギ <mugi@v-town.or.jp.example>	Mugi <mugi@v-town.or.jp.example>
+# data/doc/mail.doc:45
+先日はどうも	Thank you for the other night
+# data/doc/mail.doc:45
+ハル <haru-k@kumonet.or.jp.example>	Haru <haru-k@kumonet.or.jp.example>
+# data/doc/mail.doc:26
+こんばんわ～	evenin~
+# data/doc/mail.doc:26
+シオン <shion_t@shiominet.ne.jp.example>	Shion <shion_t@shiominet.ne.jp.example>
+# data/doc/mail.doc:62
+ページ見てください！！	Check out my page!!
+# data/doc/mail.doc:78
+本官のページについて（爆）	About this officer's page (ROTFL)
+# data/doc/mail.doc:78
+警部 <keibu@nijinet.ne.jp.example>	Inspector <keibu@nijinet.ne.jp.example>
+# data/doc/mail.doc:94
+今日はありがと～	thanks for today~
+# data/doc/mail.doc:110
+シオンちゃんのこと	About Shion-chan
+# data/doc/mail.doc:110
+ゆきうさぎ <yukiusagi@shiominet.ne.jp.example>	Yukiusagi <yukiusagi@shiominet.ne.jp.example>
+# data/doc/mail.doc:131
+兄の留守電です	My brother's answering machine
+# data/doc/mail.doc:131
+まろん <maron_m@shiominet.ne.jp.example>	Maron <maron_m@shiominet.ne.jp.example>
+# data/doc/mail.doc:151
+録ったっす！！	Got a recording!!
+# data/doc/mail.doc:168
+踏切の音	The railroad crossing

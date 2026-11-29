@@ -1,0 +1,386 @@
+# SPDX-License-Identifier: MIT
+# 英語版の訳（data/doc/web.doc）。1 行に「日本語<TAB>英語」。docs/en/STYLE.md の決まりで訳す
+# data/doc/web.doc:18
+ようこそ！ シオンのお部屋へ	welcome! to shion's room
+# data/doc/web.doc:19
+～ since 1998.9 ～	~ since 1998.9 ~
+# data/doc/web.doc:22
+＊ 来てくれてありがとう～ ゆっくりしていってね～ (^^; ＊	* thanks for coming by~ make yourself at home~ (^^; *
+# data/doc/web.doc:24
+キリ番を踏んだ方は、ゲストブックで教えてね～	if you hit a kiriban (a round number on the counter), tell me in the guestbook~
+# data/doc/web.doc:26
+ここは、デザインの勉強をしているシオンのお部屋です。	this is shion's room. i'm studying design~
+# data/doc/web.doc:27
+描いた絵や、毎日のことを、ゆるゆる載せていきます(^^;	i'll post my drawings and my everyday stuff here, nice and slow (^^;
+# data/doc/web.doc:29
+・プロフィール	* profile
+# data/doc/web.doc:30
+・にっき	* diary
+# data/doc/web.doc:31
+・ギャラリー（工事中です～）	* gallery (under construction~)
+# data/doc/web.doc:33
+・ゲストブック	* guestbook
+# data/doc/web.doc:35
+＜リンク＞	<Links>
+# data/doc/web.doc:36
+・夜ふかし喫茶（ムギさん）	* Night Owl Cafe (Mugi-san)
+# data/doc/web.doc:37
+・ゆきうさぎの小部屋（ゆきちゃん）	* Yukiusagi's Little Room (Yuki-chan)
+# data/doc/web.doc:38
+・ハルの書斎（ハルさん）	* Haru's Study (Haru-san)
+# data/doc/web.doc:40
+推奨環境: Mac で作りました。Windows だと字が化けるかも～	best viewed on: Mac. i made it on a Mac, so on Windows some characters might come out garbled~
+# data/doc/web.doc:42
+リンクフリーです。バナーは工事中(^^;	link free~ (link here anytime) the banner's still under construction (^^;
+# data/doc/web.doc:52
+＊ プロフィール ＊	* profile *
+# data/doc/web.doc:54
+なまえ: シオン	name: shion
+# data/doc/web.doc:55
+とし: 20歳	age: 20
+# data/doc/web.doc:56
+しごと: 専門学校生（デザインの勉強をしています）	job: vocational school student (studying design)
+# data/doc/web.doc:58
+すきなもの: お花、ケーキ、夜ふかし	likes: flowers, cake, staying up late
+# data/doc/web.doc:59
+にがてなもの: 早起き、Mac の爆弾マーク(^^;	dislikes: getting up early, the Mac bomb icon (the crash screen) (^^;
+# data/doc/web.doc:60
+パソコン: Mac	computer: Mac
+# data/doc/web.doc:62
+写真は恥ずかしいので載せません(^^;	no photos, they're too embarrassing (^^;
+# data/doc/web.doc:64
+顔とか声とか、関係ないもんね～	faces and voices don't matter anyway, right~
+# data/doc/web.doc:66
+・トップへもどる	* back to top
+# data/doc/web.doc:76
+＊ にっき ＊	* diary *
+# data/doc/web.doc:78
+■11月22日	[Nov 22]
+# data/doc/web.doc:79
+課題がおわらない～。ポスターの締め切りが近いの。	my assignment just won't end~ the poster deadline is coming up.
+# data/doc/web.doc:80
+夜はお部屋に行って、みんなとおしゃべり。新しい人が来て、なんだかうれしい～	went to the room at night and chatted with everyone. someone new came, and somehow that made me happy~
+# data/doc/web.doc:82
+■11月15日	[Nov 15]
+# data/doc/web.doc:83
+駅前のケーキ屋さんで、モンブランを買ったよ～。	got a mont blanc (chestnut cake) at the cake shop by the station~
+# data/doc/web.doc:84
+ゆきちゃんも好きなんだって。同じ町の人がいるって、うれしいね(^^;	yuki-chan says she loves them too. it's nice that someone from the same town is around (^^;
+# data/doc/web.doc:86
+■11月3日	[Nov 3]
+# data/doc/web.doc:87
+Mac がまた爆弾。描きかけの絵が消えた～(;_;)	the Mac bombed again. the picture i was halfway through is gone~ (;_;)
+# data/doc/web.doc:88
+こまめに保存しなきゃ…	gotta save more often...
+# data/doc/web.doc:103
+■11月24日	[Nov 24]
+# data/doc/web.doc:104
+土曜日、ある人と会うことにしたよ～。	i decided to meet someone on saturday~
+# data/doc/web.doc:105
+ずっとメールしてた人。会うって決めたら、なんだか緊張してきちゃった(^^;	someone i've been emailing for a long time. now that i've decided, i'm kinda nervous (^^;
+# data/doc/web.doc:106
+ちゃんと話せるかな～	hope i can actually talk okay~
+# data/doc/web.doc:130
+■12月8日	[Dec 8]
+# data/doc/web.doc:131
+しばらく旅に出ます。みんな、探さないでください。	I am going away on a trip for a while. Everyone, please do not look for me.
+# data/doc/web.doc:132
+帰ったら、またお部屋に行きます。心配しないでね（笑）	When I get back, I will come to the room again. Don't worry, okay? (laughs)
+# data/doc/web.doc:198
+ハルの書斎	Haru's Study
+# data/doc/web.doc:202
+ようこそ。ハルのページです。	Welcome. This is Haru's page.
+# data/doc/web.doc:203
+読んだ本の感想と、ときどきの日記を置いています。	I keep my thoughts on the books I have read here, along with a diary now and then.
+# data/doc/web.doc:205
+・自己紹介	* About Me
+# data/doc/web.doc:206
+・日記と読書メモ	* Diary and Reading Notes
+# data/doc/web.doc:210
+・夜ふかし喫茶	* Night Owl Cafe
+# data/doc/web.doc:211
+・シオンのお部屋	* Shion's Room
+# data/doc/web.doc:213
+推奨環境: 800×600 以上、NamiNori 3 以降	Best viewed at 800x600 or higher, with NamiNori 3 or later.
+# data/doc/web.doc:214
+リンクはご自由にどうぞ。	Please feel free to link to this page.
+# data/doc/web.doc:224
+自己紹介	About Me
+# data/doc/web.doc:226
+ハンドル: ハル	Handle: Haru
+# data/doc/web.doc:227
+年齢: 28歳	Age: 28
+# data/doc/web.doc:228
+性別: 男	Sex: Male
+# data/doc/web.doc:229
+職業: 会社員（事務系）	Occupation: Company employee (office work)
+# data/doc/web.doc:230
+住所: 東京都	Lives in: Tokyo
+# data/doc/web.doc:231
+趣味: 読書（ミステリーが中心です）、散歩	Hobbies: Reading (mostly mysteries), walks
+# data/doc/web.doc:233
+平日は仕事なので、ネットはテレホーダイの時間からです。	I work on weekdays, so I am online only from Telehodai time (the NTT flat-rate night plan, 11pm-8am).
+# data/doc/web.doc:234
+嘘を書くのは苦手なので、ここに書いたことは全部本当です（笑）	I am not good at lying, so everything written here is true (laughs)
+# data/doc/web.doc:236
+・トップへ	* Back to top
+# data/doc/web.doc:246
+日記と読書メモ	Diary and Reading Notes
+# data/doc/web.doc:248
+◆11月21日	-- Nov. 21 --
+# data/doc/web.doc:249
+週末の予定を立てる。久しぶりに遠出になりそうです。	Made plans for the weekend. It looks like I will be going somewhere far for the first time in a while.
+# data/doc/web.doc:250
+寒くなってきたので、コートを出しました。	It has gotten cold, so I took out my coat.
+# data/doc/web.doc:252
+◆11月8日	-- Nov. 8 --
+# data/doc/web.doc:253
+古いミステリーを読み返す。犯人は最初から出ているのに、二度目でも気づかない場面がある。	Rereading an old mystery. The culprit is there from the very start, yet there is a scene I miss even the second time.
+# data/doc/web.doc:254
+人は、見たいものしか見ないのかもしれません。	Perhaps people only see what they want to see.
+# data/doc/web.doc:256
+◆10月18日	-- Oct. 18 --
+# data/doc/web.doc:257
+部屋の皆さんに、おすすめの本を聞かれました。掲示板に少し書いています。	Everyone in the room asked me for book recommendations. I have written a few on the message board.
+# data/doc/web.doc:271
+◆11月29日	-- Nov. 29 --
+# data/doc/web.doc:272
+少し体調を崩しました。しばらく更新はお休みします。	I have been a little under the weather. I will be taking a break from updates for a while.
+# data/doc/web.doc:296
+★★★ KEN-1のページへようこそ！！ ★★★	*** WELCOME TO KEN-1'S PAGE!! ***
+# data/doc/web.doc:298
+大学生KEN-1の熱いページっす！！	College student KEN-1's red-hot page!!
+# data/doc/web.doc:299
+★★★ 日記を更新したっす！！ 見てってください！！ ★★★	*** Diary updated!! Come check it out!! ***
+# data/doc/web.doc:302
+キリ番 5000 を踏んだ人は、ゲストブックで報告してください！！	Whoever hits kiriban 5000 (the round number on the counter), report it in the guestbook!!
+# data/doc/web.doc:304
+・日記っす！！	* My diary!!
+# data/doc/web.doc:305
+・自転車のページ（工事中っす！！）	* Bike page (under construction!!)
+# data/doc/web.doc:311
+・シオンさんのページ	* Shion-san's page
+# data/doc/web.doc:312
+・警部さんのページ（本物の警察官っす！！）	* Inspector-san's page (he's a real cop!!)
+# data/doc/web.doc:313
+・ナツメさんのページ（字だけっす！！）	* Natsume-san's page (text only!!)
+# data/doc/web.doc:315
+夜は親のパソコンなので、更新は親が寝てからっす！！	At night it's my parents' PC, so I only update after they go to bed!!
+# data/doc/web.doc:317
+リンクフリーっす！！	Link free!! Link me anytime!!
+# data/doc/web.doc:328
+★日記っす！！★	*My Diary!!*
+# data/doc/web.doc:331
+●11月20日	** Nov 20 **
+# data/doc/web.doc:332
+夜ふかし喫茶に新しい人が来たっす！！ にぎやかでよかったっす！！	Someone new came to the Night Owl Cafe!! It was lively and awesome!!
+# data/doc/web.doc:334
+●11月7日	** Nov 7 **
+# data/doc/web.doc:335
+文化祭の準備で、教室に夜 8 時まで残ってたっす！！	Stayed in the classroom till 8 at night getting ready for the school festival!!
+# data/doc/web.doc:336
+担任に見つかって「早く帰れ」って怒られたっす！！	My homeroom teacher caught us and yelled "Go home already"!!
+# data/doc/web.doc:338
+クラスの出し物はお化け屋敷っす！！ オレはお化け役っす！！	Our class is doing a haunted house!! I'm one of the ghosts!!
+# data/doc/web.doc:340
+●10月31日	** Oct 31 **
+# data/doc/web.doc:341
+チャリで海まで行ってきたっす！！ 帰りに雨が降って死ぬかと思ったっす！！	Rode my bike all the way to the sea!! It rained on the way back and I thought I was gonna die!!
+# data/doc/web.doc:343
+●10月25日	** Oct 25 **
+# data/doc/web.doc:344
+ページ作ったっす！！ 大学の…授業で習ったっす！！	Made my page!! Learned how in a college... class!!
+# data/doc/web.doc:359
+ゆきうさぎの小部屋へようこそ (*^_^*)	Welcome to Yukiusagi's Little Room (*^_^*)
+# data/doc/web.doc:363
+ゆきうさぎです。汐見市に住んでいる OL です。	I'm Yukiusagi... an OL ("office lady" -- a woman office worker) living in Shiomi City.
+# data/doc/web.doc:364
+うさぎと、甘いものと、町の小さなことを書いています。	I write about rabbits, sweets, and the little things around town...
+# data/doc/web.doc:366
+・ゆきうさぎのこと	* About Yukiusagi
+# data/doc/web.doc:370
+＜おともだち＞	<Friends>
+# data/doc/web.doc:374
+このページはリンクフリーです(*^_^*)	You're welcome to link to this page (*^_^*)
+# data/doc/web.doc:384
+ゆきうさぎのこと	About Yukiusagi
+# data/doc/web.doc:386
+なまえ: ゆきうさぎ	Name: Yukiusagi
+# data/doc/web.doc:387
+すんでいるところ: 汐見市	Where I live: Shiomi City
+# data/doc/web.doc:388
+しごと: OL（事務）	Job: OL (office clerk)
+# data/doc/web.doc:389
+すきなもの: うさぎ、ケーキ、あったかいお茶	Likes: rabbits, cake, warm tea
+# data/doc/web.doc:390
+にがてなもの: 夜道、電話、大きな音(;_;)	Not good with: dark streets at night, the phone, loud noises (;_;)
+# data/doc/web.doc:392
+・もどる	* Back
+# data/doc/web.doc:402
+にっき	Diary
+# data/doc/web.doc:404
+★11月22日	* Nov 22 *
+# data/doc/web.doc:405
+お休みの日。夕方 5 時に、いつもの防災無線のチャイム「汐見の歌」が鳴りました。	My day off. At 5 in the evening, the usual chime "Song of Shiomi" played on the town's emergency loudspeakers.
+# data/doc/web.doc:406
+毎日、夕方の 5 時になると町じゅうに流れるの。聞くと、もう暗くなるなあって思います。	It plays all over town at 5pm every day... When I hear it, I think, ah, it's getting dark already...
+# data/doc/web.doc:409
+★11月14日	* Nov 14 *
+# data/doc/web.doc:410
+駅前のケーキ屋さんでモンブラン。お部屋のシオンちゃんも、同じ汐見市なんだって。	A mont blanc from the cake shop by the station. Shion-chan from the room lives in Shiomi City too, she says...
+# data/doc/web.doc:412
+同じ町の人と話せるのって、なんだかうれしい(*^_^*)	It makes me kind of happy to talk with someone from the same town (*^_^*)
+# data/doc/web.doc:414
+★11月6日	* Nov 6 *
+# data/doc/web.doc:415
+駅の踏切、夕方はなかなか開かない…。カンカンって鳴りっぱなし。	The railroad crossing by the station hardly ever opens in the evening... The bell just keeps going kan-kan.
+# data/doc/web.doc:416
+歩道橋は階段が長くて、暗くなると怖いから、つい踏切で待っちゃいます。	The footbridge has such long stairs, and it's scary after dark, so I always end up waiting at the crossing...
+# data/doc/web.doc:432
+警部の部屋へ ようこそであります（爆）	This officer hereby welcomes you to the Inspector's Room (ROTFL)
+# data/doc/web.doc:434
+本日も地域の平和を守っております（爆） 異常なし！	Keeping the district's peace again today (ROTFL) All clear!
+# data/doc/web.doc:436
+現職の警察官である本官が、日々の勤務の様子をお伝えします。	This officer, an active-duty police officer, hereby reports on his daily duties.
+# data/doc/web.doc:437
+守秘義務がありますので、詳しいことは書けません（爆）	Due to the duty of confidentiality, details cannot be disclosed (ROTFL)
+# data/doc/web.doc:439
+・本官の一日	* A Day in the Life of This Officer
+# data/doc/web.doc:444
+・KEN-1君のページ	* KEN-1-kun's Page
+# data/doc/web.doc:446
+本ページの内容は、本官の個人的なものであります（爆）	The contents of this page are the personal views of this officer (ROTFL)
+# data/doc/web.doc:456
+本官の一日	A Day in the Life of This Officer
+# data/doc/web.doc:458
+08:00 出勤。制服に着替え、警部として交番の前に立つ	08:00 Report for duty. Change into uniform and stand in front of the koban (police box) as an inspector
+# data/doc/web.doc:459
+10:00 110番の通報を、本官が自ら受ける	10:00 This officer personally answers the 110 calls (110: the police emergency number)
+# data/doc/web.doc:461
+12:00 白バイで町を巡回。昼食は牛丼	12:00 Patrol the town on a police motorcycle. Lunch: gyudon (beef bowl)
+# data/doc/web.doc:462
+14:00 捜査一課として、殺人事件の現場へ	14:00 Proceed to a murder scene as a member of Investigation Division 1 (Homicide)
+# data/doc/web.doc:463
+17:00 交通取締り。本日も違反ゼロ（爆）	17:00 Traffic enforcement. Zero violations again today (ROTFL)
+# data/doc/web.doc:464
+18:00 夜勤。ビルの入口に立ち、出入りする人の確認	18:00 Night shift. Stand at the building entrance and check everyone coming and going
+# data/doc/web.doc:465
+22:00 モニターの前で館内の見回り。鍵をすべて確認して異常なし	22:00 Patrol the building from in front of the monitors. All locks checked, all clear
+# data/doc/web.doc:466
+06:00 次の人に引き継いで、勤務終了であります（爆）	06:00 Hand over to the next man. This officer's shift is hereby ended (ROTFL)
+# data/doc/web.doc:469
+※本官は交番・交通・捜査一課を兼務しております（爆）	NOTE: This officer serves concurrently at the koban, in Traffic, and in Investigation Division 1 (ROTFL)
+# data/doc/web.doc:484
+俺のページ。字だけ。	my page. text only.
+# data/doc/web.doc:485
+MIDIは鳴らしません。画像も置かない。重いから	no MIDI. no images either. too heavy
+# data/doc/web.doc:487
+仕事: プログラマ。C と Perl。サーバの面倒見	work: programmer. C and Perl. looking after servers
+# data/doc/web.doc:488
+回線: ISDN 64k。常時ではない	line: ISDN 64k (digital line). not always-on
+# data/doc/web.doc:492
+> 夜ふかし喫茶	> Night Owl Cafe
+# data/doc/web.doc:494
+推奨環境: なし。何で見ても同じ	best viewed with: anything. looks the same either way
+# data/doc/web.doc:495
+リンクは好きに。メールは用件だけ	link if you like. mail: business only
+# data/doc/web.doc:506
+・メールのヘッダ。Received の行は下から読む。いちばん下が送り元に近い	- mail headers. read the Received lines from the bottom up. the bottom one is closest to the sender
+# data/doc/web.doc:507
+・差出人の名前は自由に書ける。信じない	- the sender's name can be anything. don't trust it
+# data/doc/web.doc:508
+・リモートホストを見ればプロバイダと、だいたいの地域は分かる	- the remote host tells you the provider, and roughly the area
+# data/doc/web.doc:509
+・Mac と Win で丸数字の場所が違う。混ぜると化ける	- Mac and Win put circled numbers in different places. mix them and they garble
+# data/doc/web.doc:510
+・パスワードをメールで聞く運営はいない	- no admin asks for your password by mail
+# data/doc/web.doc:523
+Virtual Town 3丁目	Virtual Town 3-chome
+# data/doc/web.doc:524
+～ 夜ふかし喫茶 ～	~ Night Owl Cafe ~
+# data/doc/web.doc:526
+いらっしゃいませ～ 今夜もゆっくりしていってね (^o^)	Welcome in~ Make yourself at home tonight, too (^o^)
+# data/doc/web.doc:528
+いらっしゃいませ(^o^)	Irasshaimase -- welcome in (^o^)
+# data/doc/web.doc:529
+夜ふかしさんのための、ゆるいおしゃべりの部屋です。	A laid-back chat room for all you night owls.
+# data/doc/web.doc:530
+テレホーダイの時間に、ふらっと寄ってくださいね。	Drop by anytime during Telehodai time (the flat-rate night hours, 11pm-8am).
+# data/doc/web.doc:532
+・部屋の決まり	* Room Rules
+# data/doc/web.doc:533
+・常連さんのお部屋	* Our Regulars' Rooms
+# data/doc/web.doc:535
+管理人: ムギ	Manager: Mugi
+# data/doc/web.doc:536
+リンクフリーです(^o^)	Link free -- link to us anytime (^o^)
+# data/doc/web.doc:545
+部屋の決まり	Room Rules
+# data/doc/web.doc:547
+一、人の嫌がることはしない。	One: Don't do what other people don't like.
+# data/doc/web.doc:548
+決まりはこれだけです(^o^) でも、念のため。	That's the only rule (^o^) But, just in case:
+# data/doc/web.doc:550
+・住所や電話番号など、個人の情報は書かないでね。	* Please don't post personal info like your address or phone number.
+# data/doc/web.doc:551
+・揉めごとは、ささやきでお願いします。	* If there's trouble, please take it to whispers (private messages).
+# data/doc/web.doc:552
+・オフ会は部屋としては開きません。個人で会うのは自己責任で。	* The room doesn't hold off-kai (offline meetups). Meeting up on your own is at your own risk.
+# data/doc/web.doc:553
+・管理人は、部屋を守るために入室の記録を残しています。	* To protect the room, the manager keeps a record of everyone who enters.
+# data/doc/web.doc:554
+ほかの人に見せることはありません。	  It is never shown to anyone else.
+# data/doc/web.doc:556
+・入口へもどる	* Back to the entrance
+# data/doc/web.doc:565
+常連さんのお部屋	Our Regulars' Rooms
+# data/doc/web.doc:567
+・シオンのお部屋（シオンちゃん）	* Shion's Room (Shion-chan)
+# data/doc/web.doc:569
+・★KEN-1のページ★（KEN-1くん）	* *KEN-1's Page* (KEN-1-kun)
+# data/doc/web.doc:571
+・警部の部屋（警部さん）	* The Inspector's Room (Inspector-san)
+# data/doc/web.doc:572
+・natsume（ナツメさん）	* natsume (Natsume-san)
+# data/doc/web.doc:574
+リンクしてほしい方は、管理人まで(^o^)	Want your page linked? Just ask the manager (^o^)
+# data/doc/web.doc:9
+シオンのお部屋	Shion's Room
+# data/doc/web.doc:9
+ようこそ シオンのお部屋へ～ 今日も来てくれてありがと～ (^^;	welcome to shion's room~ thanks for coming by again today~ (^^;
+# data/doc/web.doc:45
+シオンのお部屋 - プロフィール	Shion's Room - profile
+# data/doc/web.doc:69
+シオンのお部屋 - にっき	Shion's Room - diary
+# data/doc/web.doc:217
+ハルの書斎 - 自己紹介	Haru's Study - About Me
+# data/doc/web.doc:239
+ハルの書斎 - 日記と読書メモ	Haru's Study - Diary and Reading Notes
+# data/doc/web.doc:287
+★KEN-1のページ★	*KEN-1's Page*
+# data/doc/web.doc:287
+KEN-1のページにようこそ！！ キリ番5000を踏むのは君だ！！ ★★★	Welcome to KEN-1's page!! YOU could be the one to hit kiriban 5000!! ***
+# data/doc/web.doc:320
+★KEN-1のページ★ 日記	*KEN-1's Page* Diary
+# data/doc/web.doc:320
+日記っす！！ 毎日書くっす！！（たぶん）	My diary!! I'll write every day!! (probably)
+# data/doc/web.doc:351
+ゆきうさぎの小部屋	Yukiusagi's Little Room
+# data/doc/web.doc:377
+ゆきうさぎの小部屋 - ゆきうさぎのこと	Yukiusagi's Little Room - About Yukiusagi
+# data/doc/web.doc:395
+ゆきうさぎの小部屋 - にっき	Yukiusagi's Little Room - Diary
+# data/doc/web.doc:423
+警部の部屋（爆）	Inspector's Room (ROTFL)
+# data/doc/web.doc:423
+警部の部屋 本日も異常なしであります（爆）	The Inspector's Room: this officer reports all clear again today (ROTFL)
+# data/doc/web.doc:449
+警部の部屋（爆） - 本官の一日	The Inspector's Room (ROTFL) - A Day in the Life of This Officer
+# data/doc/web.doc:517
+3丁目・夜ふかし喫茶	3-chome Night Owl Cafe
+# data/doc/web.doc:539
+3丁目・夜ふかし喫茶 - 部屋の決まり	3-chome Night Owl Cafe - Room Rules
+# data/doc/web.doc:559
+3丁目・夜ふかし喫茶 - 常連さんのお部屋	3-chome Night Owl Cafe - Our Regulars' Rooms
+# data/doc/web.doc:93
+にっき更新しました～ (^^;	diary updated~ (^^;

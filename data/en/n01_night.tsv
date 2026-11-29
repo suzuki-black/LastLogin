@@ -1,0 +1,322 @@
+# SPDX-License-Identifier: MIT
+# 英語版の訳（data/scn/night01.scn）。1 行に「日本語<TAB>英語」。docs/en/STYLE.md の決まりで訳す
+# data/scn/night01.scn:22
+{あなた}さんが入室しました	{あなた} has entered the room.
+# data/scn/night01.scn:23
+いらっしゃい～ はじめての方かな？(^o^)	Welcome~ Are you new here?(^o^)
+# data/scn/night01.scn:24
+こんばんは～ (*^_^*)	Good evening~ (*^_^*)
+# data/scn/night01.scn:27
+もちろん～。ここは夜ふかしさんの溜まり場だから、ゆっくりしてってね(^o^)	Of course~. This is where the night owls hang out, so make yourself at home(^o^)
+# data/scn/night01.scn:29
+わ、検索で！ うれしいな～。ゆっくりしてってね(^o^)	Oh, from a search! That makes me happy~. Make yourself at home(^o^)
+# data/scn/night01.scn:31
+あれ、ROM さんかな？ 見てるだけでも大歓迎だよ(^o^)	Oh, are you ROMing? (read-only -- just watching) Watchers are welcome too(^o^)
+# data/scn/night01.scn:26
+はじめまして。ここ、雑談していいんですか？	Hello. Is it okay to just chat here?
+# data/scn/night01.scn:28
+こんばんは！ 検索で見つけて来ました	Evening! I found this place by searching.
+# data/scn/night01.scn:34
+わたしはこの部屋の管理人のムギです。昼間は本物の喫茶店のマスターなの	I'm Mugi, the keeper of this room. By day I'm the "master" of a real coffee shop -- the owner, I mean
+# data/scn/night01.scn:35
+ムギさんのお店、ケーキがおいしいんだって。わたしは行ったことないけど…	They say the cakes at Mugi-san's shop are really good. I've never been, though...
+# data/scn/night01.scn:36
+夜はこっちのマスター(^o^) 決まりは「人の嫌がることはしない」だけね	At night I'm the master here(^o^) There's only one rule: "Don't do what people don't like."
+# data/scn/night01.scn:40
+こんばんわ～ (^^; あ、新しい人だ～	evenin~ (^^; oh, someone new~
+# data/scn/night01.scn:41
+シオンちゃん、いらっしゃい	Welcome, Shion-chan
+# data/scn/night01.scn:42
+シオンちゃん、こんばんは～(*^_^*)	Good evening, Shion-chan~(*^_^*)
+# data/scn/night01.scn:45
+{あなた}さん、はじめまして～。シオンです。ここ、ゆるい部屋だから気楽にね～	nice to meet you, {あなた}-san~. i'm Shion. this room's pretty laid-back, so relax~
+# data/scn/night01.scn:46
+シオンちゃんは聞き上手なの。わたしも最初、シオンちゃんに話しかけてもらったんだよ	Shion-chan is a really good listener. When I was new, she was the one who talked to me first...
+# data/scn/night01.scn:47
+えへへ～。新しい人のお話、聞くの好きなんだ～(^^;	ehehe~. i just love hearing new people's stories~(^^;
+# data/scn/night01.scn:50
+シオンちゃん、今日は早いね～	Shion-chan, you're early tonight~
+# data/scn/night01.scn:51
+テレホ始まった瞬間に入ったよ～(^^; うちの Mac、また爆弾出て再起動してたけど(笑)	logged on the second Telehodai kicked in~ (the flat-rate night plan, 11pm-8am) (^^; my Mac crashed with the little bomb icon again and i had to restart, though(lol)
+# data/scn/night01.scn:53
+この部屋で Mac の人って、シオンちゃんだけだよね	Shion-chan, you're the only Mac person in this room, aren't you
+# data/scn/night01.scn:54
+そうなの～。みんなの顔文字、たまに変な字に化けて見えるんだよ～(^^;	yeah~. everyone's emoticons sometimes turn into weird characters on my screen~(^^;
+# data/scn/night01.scn:58
+こんばんは。おや、見ない方がいますね。ハルといいます。よろしく。	Good evening. Oh, I see a new face. I'm Haru. Pleased to meet you.
+# data/scn/night01.scn:59
+ハルさんこんばんわ～ (^^;	evenin~ Haru-san (^^;
+# data/scn/night01.scn:60
+ハルさん、いらっしゃい。今日もお仕事おつかれさま	Welcome, Haru-san. Another long day at work? Good job
+# data/scn/night01.scn:63
+{あなた}さんは、どちらから？ ああ、言いたくなければ結構ですよ（笑）	Where are you from, {あなた}-san? Ah, you needn't say if you'd rather not. (laughs)
+# data/scn/night01.scn:66
+僕も関東ですよ。会社員なので、平日はこの時間からです（笑）	I'm in Kanto too -- the Tokyo area. I'm an office worker, so on weekdays I'm only here from this hour on. (laughs)
+# data/scn/night01.scn:68
+賢明ですね（笑）ネットは何があるかわかりませんから。	Very wise. (laughs) You never know what can happen on the net.
+# data/scn/night01.scn:69
+ハルさん、なんか先生っぽい～(^^;	Haru-san, you kinda sound like a teacher~(^^;
+# data/scn/night01.scn:71
+緊張しなくていいですよ（笑）	There's no need to be nervous. (laughs)
+# data/scn/night01.scn:65
+関東です。ハルさんは？	Kanto. How about you, Haru-san?
+# data/scn/night01.scn:67
+ナイショです	That's a secret.
+# data/scn/night01.scn:74
+そういえばシオンちゃん、この前言ってた駅前のケーキ屋さん、行ってみたよ～	Oh, Shion-chan... I tried that cake shop by the station you told me about...
+# data/scn/night01.scn:75
+え、ほんと？ どうだった～？	wait, really? how was it~?
+# data/scn/night01.scn:76
+モンブランおいしかった(*^_^*) 同じ市に住んでるって、なんかうれしいね	The Mont Blanc was delicious(*^_^*) It makes me kind of happy that we live in the same city...
+# data/scn/night01.scn:78
+ね～。でもオフで会うのはナシだよ～(^^; 恥ずかしいもん	right~. but no meeting offline, okay~(^^; too embarrassing
+# data/scn/night01.scn:79
+ケーキの話なら負けないよ～。うちのモンブランも食べに来てほしいな(^o^)	Nobody beats me at cake talk~. I'd love you to come try my Mont Blanc too(^o^)
+# data/scn/night01.scn:82
+ゆきうさぎさん、夜道は気をつけてくださいね。最近物騒ですから。	Yukiusagi-san, please be careful walking at night. Things have been unsafe lately.
+# data/scn/night01.scn:83
+うん…わたし、夜は怖くて、近くのコンビニにも行けないの(;_;)	Yeah... I'm scared at night, so I can't even go to the convenience store nearby(;_;)
+# data/scn/night01.scn:84
+ゆきちゃんは怖がりさんだからね～	Yuki-chan is such a scaredy-cat~
+# data/scn/night01.scn:85
+だって…遊園地のお化け屋敷でも、入口で泣いちゃったんだもん(;_;)	But... I even cried at the entrance of the haunted house at the amusement park(;_;)
+# data/scn/night01.scn:88
+ねえねえ、恒例のあれやろ～。今夜の夜食発表～！	hey hey, let's do the usual~. tonight's midnight snack report~!
+# data/scn/night01.scn:89
+はいはい(^o^) わたしはお店の残りのプリン	Okay, okay(^o^) Mine's a leftover pudding from the shop
+# data/scn/night01.scn:90
+わたしはホットミルク…(*^_^*)	Hot milk for me...(*^_^*)
+# data/scn/night01.scn:91
+帰りに買ったコンビニのおにぎりです（笑） 鮭。	A convenience-store rice ball I bought on the way home. (laughs) Salmon.
+# data/scn/night01.scn:92
+あたしはポテチ～。課題やりながらだと止まらないの～(^^;	potato chips for me~. can't stop eating them while i do my assignment~(^^;
+# data/scn/night01.scn:96
+こんばんは～。本日も無事、勤務終了であります（爆）	Good evening. This officer hereby reports another shift completed without incident (ROTFL)
+# data/scn/night01.scn:97
+警部さん、おつかれさま～。夜食発表やってるよ(^o^)	Good work today, Inspector-san~. We're doing the snack report(^o^)
+# data/scn/night01.scn:98
+本官は張り込みの定番、あんぱんと牛乳であります（爆）	This officer has the stakeout classic: a bean-jam bun and milk (ROTFL)
+# data/scn/night01.scn:101
+新顔さんですな。本官は警部と申します。職業はその名のとおり、ってやつで（爆）	A new face, I see. This officer goes by Inspector. As for my job -- just what the name says, as they say (ROTFL)
+# data/scn/night01.scn:102
+警部さんは、本物のおまわりさんなんだって	They say Inspector-san is a real policeman...
+# data/scn/night01.scn:105
+警部さん、今日はどんな事件だったの～？(^^;	Inspector-san, what kind of case did you have today~?(^^;
+# data/scn/night01.scn:106
+いや～守秘義務ってやつでね。まあ今日も、110番の通報を3件、本官が自ら受けましたよ（爆）	Ah, that's confidential, you see. But I can report that today, this officer personally took three 110 calls -- that's our 911 (ROTFL)
+# data/scn/night01.scn:110
+まあ、それなりにね（爆） 部下も…まあ何人か（爆）	Well, one could say so (ROTFL) This officer has subordinates... a few, anyway (ROTFL)
+# data/scn/night01.scn:112
+え？ あ、いや、その、たまたま人手が足りなくてね（爆）	Eh? Ah, well, er, we happened to be short-handed (ROTFL)
+# data/scn/night01.scn:113
+あはは、警部さん慌ててる～(^^;	ahaha, Inspector-san's panicking~(^^;
+# data/scn/night01.scn:109
+すごいですね。警部って偉い人なんですよね？	Wow. An inspector's a big deal, right?
+# data/scn/night01.scn:111
+警部さんが自分で 110 番を受けるんですか？	You take 110 calls yourself, Inspector?
+# data/scn/night01.scn:117
+警部さんのお話は、話半分で聞いてあげてね(^o^)	Take Inspector-san's stories with a grain of salt, okay(^o^)
+# data/scn/night01.scn:118
+ひどいであります、マスター（爆）	How cruel of you, Master (ROTFL)
+# data/scn/night01.scn:122
+ばんわ	evening
+# data/scn/night01.scn:123
+ナツメさん、いらっしゃい	Welcome, Natsume-san
+# data/scn/night01.scn:124
+仕事の合間。すぐ落ちる	on a break from work. leaving soon
+# data/scn/night01.scn:127
+ナツメさん、夜食は～？	Natsume-san, what's your snack~?
+# data/scn/night01.scn:128
+栄養補助のブロック。チーズ味	nutrition block. cheese flavor
+# data/scn/night01.scn:129
+ナツメさん、いつも同じ…	Natsume-san, always the same...
+# data/scn/night01.scn:130
+考えなくていい	no thinking required
+# data/scn/night01.scn:133
+ナツメさん、またお仕事～？ プログラマって大変だね～	Natsume-san, working again~? programmers have it rough~
+# data/scn/night01.scn:134
+納期前はこんなもん。客のサーバが落ちたから、ログ追ってる	normal before a deadline. client's server went down. reading the logs
+# data/scn/night01.scn:137
+ナツメさんは相変わらず、ぶっきらぼうですね（笑）	Natsume-san is as blunt as ever. (laughs)
+# data/scn/night01.scn:138
+別に	not really
+# data/scn/night01.scn:139
+ナツメ君、本官のパソコンが最近遅いんだが、見てくれんかね（爆）	Natsume-kun, this officer's computer has been slow lately. Might you take a look at it (ROTFL)
+# data/scn/night01.scn:140
+自分でやって。めんどい	do it yourself. too much hassle
+# data/scn/night01.scn:143
+そこをなんとか（爆）	Oh, come now (ROTFL)
+# data/scn/night01.scn:144
+メモリ増やせ。以上	add memory. end of story
+# data/scn/night01.scn:145
+……それだけでありますか（爆）	...That is all, I take it (ROTFL)
+# data/scn/night01.scn:146
+ナツメさんの「以上」が出たら、もう何も出てこないよ(^o^)	Once Natsume-san says "end of story," nothing more comes out(^o^)
+# data/scn/night01.scn:149
+ねえねえ、{あなた}さんは何してる人なの～？ 学生さん？	hey hey, {あなた}-san, what do you do~? are you a student?
+# data/scn/night01.scn:152
+仲間だ～(^^; テレホ民だね～	same here~(^^; a fellow Telehodai person~
+# data/scn/night01.scn:154
+あ～ わかる～(笑) あたしも専門学校の課題、まだ終わってないの～	oh~ i get it~(lol) my vocational school assignment isn't done either~
+# data/scn/night01.scn:156
+あたし？ 二十歳の専門学校生だよ～。デザインの勉強してるの(^^;	me? i'm a 20-year-old vocational school student~. i'm studying design(^^;
+# data/scn/night01.scn:158
+あれ、ROM ってる？(^^; 無理に話さなくていいからね～	huh, are you ROMing?(^^; you don't have to talk if you don't want to~
+# data/scn/night01.scn:151
+会社員です。毎晩テレホ待ちです	Office worker. I wait for Telehodai nightly.
+# data/scn/night01.scn:153
+学生です。レポートから逃げてきました	Student. Running away from a paper.
+# data/scn/night01.scn:155
+それより、シオンさんは？	Never mind me. What about you, Shion-san?
+# data/scn/night01.scn:161
+あ、あたしは二十歳の専門学校生ね～。デザインの課題やらなきゃ～(^^;	oh, and i'm a 20-year-old vocational school student, btw~. gotta do my design assignment~(^^;
+# data/scn/night01.scn:167
+シオンさん、課題は計画的に（笑）	Shion-san, plan your assignments ahead. (laughs)
+# data/scn/night01.scn:168
+そういえば、あの銀色の腕時計、まだ使ってるんですか？ 似合ってましたよ。	By the way, are you still wearing that silver wristwatch? It looked good on you.
+# data/scn/night01.scn:170
+え～？ 何の話～？(^^; ハルさん誰かと間違えてるでしょ～	huh~? what are you talking about~?(^^; you're mixing me up with someone, Haru-san~
+# data/scn/night01.scn:171
+ああ、失礼。ホームページの写真の話でした（笑）	Ah, my apologies. I meant the photo on your home page. (laughs)
+# data/scn/night01.scn:174
+シオンちゃんのページ、写真なんてあったっけ？	Shion-chan's page... did it have photos?
+# data/scn/night01.scn:175
+前にあった気がしたんですが…記憶違いかな（笑）	I thought there used to be one... Maybe I'm misremembering. (laughs)
+# data/scn/night01.scn:176
+写真なんて載せないよ～(^^; 恥ずかしいもん	i'd never post photos~(^^; too embarrassing
+# data/scn/night01.scn:179
+そうだ、あたしのページ、もうすぐカウンタが 1200 なの～。キリ番踏んだ人いる～？	oh right, my page's counter is almost at 1200~. anyone gonna hit the kiriban~? (the round-number hit on a page counter)
+# data/scn/night01.scn:180
+本官が踏んで差し上げましょう（爆）	This officer shall hit it for you (ROTFL)
+# data/scn/night01.scn:181
+キリ番の自己申告は、ちゃんとシオンちゃんのゲストブックにね(^o^)	If you hit the kiriban, report it properly in Shion-chan's guestbook(^o^)
+# data/scn/night01.scn:184
+シオンさんの課題、ポスターでしたっけ。	Shion-san, your assignment was a poster, I believe.
+# data/scn/night01.scn:185
+そう～。締め切り来週なの～(^^; 全然できてない～	yep~. deadline's next week~(^^; and i've barely started~
+# data/scn/night01.scn:186
+手伝えることがあれば言ってくださいね。	If there's anything I can help with, please let me know.
+# data/scn/night01.scn:187
+ハルさん優しい～。みんなにそうなのかな～(笑)	Haru-san, you're so nice~. are you like that with everyone~?(lol)
+# data/scn/night01.scn:190
+落ちる	leaving
+# data/scn/night01.scn:192
+おつかれ～	Bye, take care~
+# data/scn/night01.scn:193
+ナツメ君は、いつも風のように去っていくのであります（爆）	Natsume-kun always departs like the wind, this officer observes (ROTFL)
+# data/scn/night01.scn:196
+そういえば昔、本官が追いかけた犯人がですな、パトカーで…いや、自転車で逃げましてな（爆）	Speaking of which, a criminal this officer once pursued made his getaway in a patrol car... I mean, on a bicycle (ROTFL)
+# data/scn/night01.scn:197
+警部さんが自転車で追いかけたの？	You chased him on a bicycle, Inspector-san?
+# data/scn/night01.scn:198
+地域の安全は足で守るのであります（爆）	This officer keeps the neighborhood safe on foot (ROTFL)
+# data/scn/night01.scn:201
+おっと、本官も明日は早番なので、これにて失礼（爆）	Oops, this officer has the early shift tomorrow, so I shall take my leave (ROTFL)
+# data/scn/night01.scn:205
+警部さんの話、毎回ちょっとずつ違うよね～(笑)	Inspector-san's stories change a little every time, huh~(lol)
+# data/scn/night01.scn:206
+それも芸のうち(^o^)	That's part of the act(^o^)
+# data/scn/night01.scn:209
+そうだ、{あなた}さん、部屋の掲示板もよかったら書いてってね(^o^)	Oh, {あなた}-san, feel free to write on the room's message board too(^o^)
+# data/scn/night01.scn:210
+ここはわたしが趣味でやってる部屋だから、決まりは「人の嫌がることはしない」だけ。	I run this room as a hobby, so there's only one rule: "Don't do what people don't like."
+# data/scn/night01.scn:213
+わたし、ここに来て半年くらいなの。最初はずっと見てるだけで…	I've been coming here for about half a year. At first I only watched...
+# data/scn/night01.scn:214
+ゆきちゃん、最初の 1 か月ずっと ROM だったよね～(^^;	Yuki-chan, you ROMed your whole first month, right~(^^;
+# data/scn/night01.scn:215
+シオンちゃんが話しかけてくれなかったら、いまも ROM だったかも(*^_^*)	If Shion-chan hadn't talked to me, I might still be ROMing(*^_^*)
+# data/scn/night01.scn:218
+わたしもそろそろ寝なきゃ…明日もお仕事だから	I should get to bed too... I have work tomorrow
+# data/scn/night01.scn:219
+ゆきちゃん、おやすみ～(^^;	night night, Yuki-chan~(^^;
+# data/scn/night01.scn:223
+ハルさんって、いつもみんなのこと見てるよね～	Haru-san, you're always looking out for everyone, huh~
+# data/scn/night01.scn:224
+そうですか？（笑） 年長者の務めですよ。	Am I? (laughs) That's the job of the older folks here.
+# data/scn/night01.scn:227
+明日は土曜だから、お店のケーキ多めに焼かなきゃ	Tomorrow's Saturday, so I need to bake extra cakes for the shop
+# data/scn/night01.scn:228
+土曜日は混むもんね～	saturdays get busy, huh~
+# data/scn/night01.scn:231
+日付変わった～。金曜日おわり～	the date changed~. friday's over~
+# data/scn/night01.scn:232
+もう土曜日ですね。	It's Saturday already.
+# data/scn/night01.scn:235
+{あなた}さん、テレホの時間は長いからね。眠くなったら遠慮なく落ちてね(^o^)	{あなた}-san, Telehodai time is long, so log off whenever you get sleepy, no need to be shy(^o^)
+# data/scn/night01.scn:238
+シオンさん、例の件、メールしておきましたので。	Shion-san, about that matter -- I've sent you an email.
+# data/scn/night01.scn:239
+あ、うん…ありがと(^^;	oh, um... thanks(^^;
+# data/scn/night01.scn:243
+最近は、ハルさんとシオンちゃんが最後まで残ってるね	Lately it's always Haru-san and Shion-chan who stay till the end
+# data/scn/night01.scn:244
+あたし、夜型なの～(^^;	i'm a night owl~(^^;
+# data/scn/night01.scn:247
+なんか、ここの部屋好きなんだよね～。ここだと、あたしでいられるっていうか(^^;	i just really like this room, you know~. here i can just be me, kinda(^^;
+# data/scn/night01.scn:250
+そうそう～。顔とか声とか、関係ないもんね～	right right~. faces and voices don't matter here~
+# data/scn/night01.scn:252
+あはは、深い意味はないよ～(^^; 気にしないで～	ahaha, it doesn't mean anything deep~(^^; don't worry about it~
+# data/scn/night01.scn:249
+わかります。顔が見えないって楽ですよね	I get it. It's easier when no one sees you.
+# data/scn/night01.scn:251
+「あたしでいられる」って？	What do you mean, "be me"?
+# data/scn/night01.scn:257
+ちわーっす！！ やっと親が寝た！！	Yo what's up!! My parents finally went to bed!!
+# data/scn/night01.scn:259
+KEN-1くん、こんばんは～	Evening, KEN-1-kun~
+# data/scn/night01.scn:262
+あれ、新しい人？ オレ、KEN-1っす。大学生っす！！	Whoa, someone new? I'm KEN-1. I'm a college student!!
+# data/scn/night01.scn:263
+「親が寝た」って、大学生なのに実家暮らし～？(^^;	"my parents went to bed"? a college student living at home~?(^^;
+# data/scn/night01.scn:264
+あ、いや、その、自宅から通ってるんで！！	Oh, uh, well, I commute from home!!
+# data/scn/night01.scn:267
+夜食、冷蔵庫あさったら親父のビール…じゃなくて麦茶っす！！	Snack: I raided the fridge and got my dad's beer... I mean, barley tea!!
+# data/scn/night01.scn:268
+KEN-1くん、夜食発表はもう終わったよ(^o^)	KEN-1-kun, the snack report's already over(^o^)
+# data/scn/night01.scn:269
+マジっすか！！ 出遅れた！！	No way!! I missed it!!
+# data/scn/night01.scn:272
+そういや今日、学校で…じゃなくて大学で肝試しの話になって、オレ一人で廃病院行ってきたっす！！	So today at school... I mean, at college, we got talking about ghost dares, so I went to an abandoned hospital all alone!!
+# data/scn/night01.scn:273
+一人で？ 危ないですよ。	Alone? That's dangerous.
+# data/scn/night01.scn:274
+全然平気っす！！ 何かあったら、考える前にチャリで飛んでくのがオレの流儀なんで！！	Totally fine!! If something happens, I jump on my bike and race over before I even think -- that's my style!!
+# data/scn/night01.scn:277
+でしょ！！ 今度なんかあったら、オレに任せてください！！	Right!! Next time something happens, leave it to me!!
+# data/scn/night01.scn:279
+えー、大丈夫っすよ～！！	Aw, I'll be fine!!
+# data/scn/night01.scn:276
+すごい度胸だね	You've got guts.
+# data/scn/night01.scn:278
+無茶はやめたほうがいいよ	You shouldn't do reckless stuff.
+# data/scn/night01.scn:283
+ねえねえ、{あなた}さんってどんなパソコン使ってるんすか！！ オレのは親のお下がりっす！！	Hey hey, {あなた}-san, what kind of PC do you use!! Mine's a hand-me-down from my parents!!
+# data/scn/night01.scn:284
+KEN-1くん、声が大きいよ(^o^)	KEN-1-kun, you're so loud(^o^)
+# data/scn/night01.scn:285
+文字なのに！！	It's just text!!
+# data/scn/night01.scn:288
+さて、僕もそろそろ。シオンさん、また。	Well, I should be going too. Shion-san, see you.
+# data/scn/night01.scn:289
+うん、ハルさんまたね～(^^;	okay, see ya Haru-san~(^^;
+# data/scn/night01.scn:293
+シオンさんとハルさんって仲いいっすよね。あやしい～！！	Shion-san and Haru-san are pretty close, huh. Suuuspicious!!
+# data/scn/night01.scn:294
+な、なに言ってんの～(^^; そんなんじゃないよ～	wh-what are you saying~(^^; it's not like that~
+# data/scn/night01.scn:297
+今日はいつもより盛り上がったね～。いつもはもっと、まったりなのに～(^^;	tonight was livelier than usual~. it's usually way more mellow~(^^;
+# data/scn/night01.scn:298
+ほんとね。こんなに長くにぎやかなの、久しぶり。{あなた}さんが来たからかな(^o^)	Really. It's been a while since it was this lively for this long. Maybe because {あなた}-san came(^o^)
+# data/scn/night01.scn:299
+オレ、いなかった時間のほうが長いっすけど！！	I wasn't even here for most of it, though!!
+# data/scn/night01.scn:302
+あたしもそろそろ落ちよっかな。{あなた}さん、今日はありがとね～。また来てね～(^^;	guess i'll log off too. thanks for tonight, {あなた}-san~. come back again~(^^;
+# data/scn/night01.scn:306
+みんな落ちちゃった…オレも寝るっす！！ おやすみなさい！！	Everybody left... I'm going to bed too!! Good night!!
+# data/scn/night01.scn:310
+今日はありがとうございました～。また来てくださいね(^o^)	Thank you for coming tonight~. Please come again(^o^)
+# data/scn/night01.scn:311
+ムギさんは席を外しています	Mugi is away from the keyboard.

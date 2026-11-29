@@ -2,6 +2,7 @@
 # LAST LOGIN — ASCII8 メガROM のビルド定義
 #
 #   make              bin/LastLogin.rom と bin/save.dsk
+#   make GAME_LANG=en 英語版 bin/LastLogin_en.rom（訳は data/en/。訳の無い文字列は日本語のまま。tools/i18n.py）
 #   make test         core/ の PC 単体テスト (gcc)
 #   make lint         シナリオのフェアさの検査（仕様 §7.4）
 #   make walk         全分岐の乱択探索（仕様 §11）。WALK=回数（既定 3000）。build/walk_report.txt
@@ -26,7 +27,13 @@ MACHINE_MSX2 ?= C-BIOS_MSX2_JP
 
 B        := build
 OBJ      := $(B)/obj
-ROM      := bin/LastLogin.rom
+# 言語（シェルのロケールの LANG とぶつからない名前にした）。言語で変わるのは文字列とシナリオのデータだけで、
+# C のコードと生成ヘッダは同じ。切り替えたら build/lang.txt が変わり、文字列とシナリオだけを作り直す
+GAME_LANG ?= ja
+export GAME_LANG
+ROM      := bin/LastLogin$(if $(filter en,$(GAME_LANG)),_en).rom
+LANG_TXT := $(B)/lang.txt
+$(shell mkdir -p $(B); [ "`cat $(LANG_TXT) 2>/dev/null`" = "$(GAME_LANG)" ] || echo $(GAME_LANG) > $(LANG_TXT))
 DSK      := bin/save.dsk
 IHX      := $(B)/kernel.ihx
 MAP      := $(IHX:.ihx=.map)
@@ -61,7 +68,7 @@ all: $(ROM) $(DSK)
 
 # 1 回の実行で複数のファイルを作るものは、代表 1 つを本当の目標にして残りはそれに従わせる
 # （macOS の make 3.81 は &: を知らない）
-$(B)/text.stamp: tools/build_data.py data/text/ui.txt
+$(B)/text.stamp: tools/build_data.py tools/i18n.py data/text/ui.txt $(wildcard data/en/*) $(LANG_TXT)
 	@mkdir -p $(B)
 	$(PYTHON) tools/build_data.py src/data/text_ids.h $(TEXT_PAGES)
 	@touch $@
@@ -70,7 +77,8 @@ src/data/text_ids.h: $(B)/text.stamp
 
 # シナリオは画面の文言の後ろの文字列のページを使い、曲と PCM の名前を引くので、それらの後に作る
 $(B)/scn.stamp: tools/build_scn.py tools/build_doc.py tools/build_art.py tools/build_req.py tools/build_end.py tools/scn_expr.py tools/build_data.py \
-                data/npc.csv $(wildcard data/*.csv data/*.txt data/scn/*.scn data/doc/*.doc data/art/*.py) $(B)/text.stamp $(B)/bgm.stamp $(B)/pcm.stamp
+                tools/i18n.py data/npc.csv $(wildcard data/*.csv data/*.txt data/scn/*.scn data/doc/*.doc data/art/*.py data/en/*) \
+                $(B)/text.stamp $(B)/bgm.stamp $(B)/pcm.stamp
 	$(PYTHON) tools/build_scn.py src/data/scn_ids.h $(SCN_PAGES) $(TEXT_PAGES)
 	@touch $@
 src/data/scn_ids.h src/data/art_ids.h: $(B)/scn.stamp
@@ -192,4 +200,4 @@ check-msx2: all
 	@grep -q "turboR only" $(B)/run2/check.txt
 
 clean:
-	rm -rf $(B) bin/LastLogin.rom src/data/*.h
+	rm -rf $(B) bin/LastLogin.rom bin/LastLogin_en.rom src/data/*.h

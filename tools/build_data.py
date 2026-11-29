@@ -60,7 +60,7 @@ def width(sj):
     return w
 
 
-def load_ui(path):
+def load_ui(path, fix=None):
     rows = []
     seen = set()
     for ln, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
@@ -69,6 +69,9 @@ def load_ui(path):
         if "\t" not in line:
             die(f"{path}:{ln}: キーと文字列はタブで区切る")
         key, text = line.split("\t", 1)
+        text = text.replace("{sp}", " ")       # 行末の空白は編集で消えやすいので、訳の文言では {sp} と書ける
+        if fix:
+            text = fix(text)
         if not re.fullmatch(r"[A-Z][A-Z0-9_]*", key):
             die(f"{path}:{ln}: キー '{key}' は英大文字・数字・_ だけ")
         if key in seen:
@@ -103,8 +106,24 @@ def pack(strings, max_pages):
     return pages
 
 
+def localize(rows):
+    """英語版（GAME_LANG=en）: data/en/ui.txt の同じキーの文言に置き換える。キーの並び（= T_ の番号）は日本語のまま。
+    訳の無いキーは日本語のまま残し、数を出す"""
+    import i18n
+    if i18n.LANG == "ja":
+        return rows
+    en = dict(load_ui("data/en/ui.txt", i18n.glyphs))
+    extra = sorted(set(en) - {k for k, _s in rows})
+    if extra:
+        die(f"data/en/ui.txt に日本語版に無いキー: {', '.join(extra)}")
+    missing = [k for k, _s in rows if k not in en]
+    print(f"build_data: 英語 画面の文言 {len(rows) - len(missing)} / {len(rows)} 本" +
+          (f"（未訳: {', '.join(missing[:8])}{' ほか' if len(missing) > 8 else ''}）" if missing else ""))
+    return [(k, en.get(k, sj)) for k, sj in rows]
+
+
 def main(out_h, max_pages):
-    rows = load_ui("data/text/ui.txt")
+    rows = localize(load_ui("data/text/ui.txt"))
     pages = pack([sj for _k, sj in rows], max_pages)
     Path("build").mkdir(exist_ok=True)
     for old in Path("build").glob("text[0-9]*.dat"):

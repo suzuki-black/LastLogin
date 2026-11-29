@@ -1,0 +1,243 @@
+# SPDX-License-Identifier: MIT
+# 英語版の画面の文言（data/text/ui.txt と同じキー。`make GAME_LANG=en`、tools/build_data.py）
+# 無いキーは日本語のまま出る（診断画面の文字の見本 TEXTTEST_* は漢字ROM を確かめるもの、題字 TITLE_LOGO は全角の字形を見せたいので、日本語版と同じ）。
+# 1 行は半角 64 桁まで。英語は半角で書く。行末の空白は {sp} と書く（編集で消えやすいため）。日本のソフトの英語版として、固有名（3-chome など）と顔文字は残す
+
+# タイトル
+TITLE_SUB	A Network Armchair Detective
+TITLE_NEW	New Game
+TITLE_CONT	Continue
+TITLE_CAP_OFF	Sound Captions: OFF
+TITLE_CAP_ON	Sound Captions: ON
+TITLE_JUKE	Sound Test
+JUKE_SEEN	Endings seen{sp}
+JUKE_OF	 /{sp}
+JUKE_HELP	Arrows: Select  SPACE: Play  0: Stop  ESC: Back
+JUKE_TITLE	Midnight Monitor (Title)
+JUKE_DIALER	Waiting to Connect
+JUKE_CHAT	Night Owl Cafe
+JUKE_CHAT_LATE	The Room After Midnight
+JUKE_UNEASE	Something's Off
+JUKE_OMINOUS	Foreboding
+JUKE_PURSUIT	Closing In
+JUKE_VERDICT	Putting It Together
+JUKE_ABSENT	Away
+JUKE_SHION	Shion's Page
+JUKE_HARU	Haru's Page
+JUKE_KEN	KEN-1's Page
+JUKE_YUKI	Yukiusagi's Page
+JUKE_KEIBU	Inspector's Page
+JUKE_END_HOPE	Ending: Daybreak
+JUKE_END_BITTER	Ending: A Bitter Morning
+JUKE_END_LIGHT	Ending: The Same Old Room
+JUKE_END_QUIET	Ending: A Quiet Winter
+TITLE_HELP	Up/Down:Select SPACE:OK ESC:Diag
+TITLE_TELEHO	Telehodai!
+TITLE_COPY	(C)2026 suzuki-black
+
+# 作中のブラウザとダイヤラ
+APP_NAME	NamiNori 3.0
+DIAL_TITLE	Dial-Up Networking
+DIAL_TO	Connect to:  Virtual Town Access Point
+DIAL_NUMBER	Phone:  03-0123-1998
+DIAL_USER	User name:  guest
+DIAL_BUTTON	[ Connect ]
+DIAL_HELP	SPACE: Connect  ESC: Back
+DIAL_DIALING	Dialing...
+DIAL_WAIT	Waiting for the remote modem...
+DIAL_DONE	Connected at 28800bps
+DIAL_SKIP	(Press SPACE to skip)
+DIAL_BUSY	The line is busy. Please try again.
+
+TITLE_CURSOR	>
+TITLE_VER	ver 0.0.1 EN
+
+# 下端の状態
+STATUS_CONN	Online
+STATUS_BPS	28800bps
+STATUS_AUTO	Auto
+STATUS_EXT	Extended
+
+# 夜の扉（「Night 1」「1998/11/20 (Fri)」）
+NIGHT_DAI	Night{sp}
+NIGHT_YA	{sp}
+NIGHT_YEAR	/
+NIGHT_MON	/
+NIGHT_DAY	{sp}
+WD_0	(Mon)
+WD_1	(Tue)
+WD_2	(Wed)
+WD_3	(Thu)
+WD_4	(Fri)
+WD_5	(Sat)
+WD_6	(Sun)
+NIGHT_HELP	SPACE: Dial up
+NIGHT_NONE	The rest has not been written yet.
+NIGHT_NONE2	(Coming after docs/SCENARIO.md is approved)
+
+# ハンドル名
+NAME_PROMPT	Choose your handle (up to 8 characters)
+NAME_END	Done
+NAME_HELP	Arrows: Select  SPACE: Enter  ESC: Delete
+# デスクトップ
+DESK_TITLE	Desktop
+DESK_1	NamiNori
+DESK_2	HatoBin
+DESK_3	Notepad
+DESK_4	People
+DESK_0	Online
+DESK_TRASH	Trash
+DESK_TRASH_EMPTY	The Trash is empty.
+DESK_KEYS	Arrows: Select  SPACE x2: Open
+MAIL_APP	HatoBin 2.1
+BROWSER_HOME	Browser Home
+BROWSER_1	Chat: "3-chome Night Owl Cafe"
+BROWSER_2	Room Message Board
+BROWSER_3	Chat Logs
+BROWSER_4	Bookmarks
+BROWSER_HELP	Number keys, or Up/Down and SPACE  ESC: Close browser
+DESK_SOON	(Not available yet)
+
+# 切断と保存
+YES	Yes
+NO	No
+DISC_ASK	Disconnect?
+DISC_SAVING	Saving...
+DISC_NEWFILE	Create a save file on this disk?
+DISC_FAIL	Could not save. Please check the disk.
+DISC_NODISK	No disk, so the game was not saved.
+POPUP_OK	SPACE: OK
+
+# チャット
+CHAT_URL	http://v-town.or.jp.example/3cho/cafe.cgi
+CHAT_ROOM	* 3-chome Night Owl Cafe *  ~ where night owls hang out ~
+CHAT_SAY_LABEL	Say:
+CHAT_BTN_SAY	Say
+CHAT_BTN_RELOAD	Reload
+CHAT_BTN_LEAVE	Leave
+CHAT_BTN_AUTO	Auto
+CHAT_MEMBERS	In room:
+CHAT_ARROW	>
+CHAT_WHISPER	>>
+CHAT_STAR	*
+CHAT_ENTER	 has entered the room.
+CHAT_LEAVE	 has left the room.
+CHAT_NOTHING	(Nothing to say right now.)
+CHAT_CHOOSE	What will you say?
+CHAT_CANCEL	Never mind
+CHAT_LATE	I should get some sleep...
+CHAT_EXTEND	Just a little longer (30 min)
+CHAT_HANGUP	Disconnect
+CHAT_HELP	Left/Right or 1-4: Button  SPACE: Press  Up/Down: Log  ESC: Back
+
+# 行を読む画面
+VIEW_SUBJECT	Subject:{sp}
+VIEW_FROM	From:{sp}
+VIEW_DATE	Date:{sp}
+VIEW_NO	No.
+VIEW_COUNTER1	You are visitor #
+VIEW_COUNTER2	- welcome!
+VIEW_COPY	Copy to Notepad
+VIEW_COPIED	Copied to the Notepad.
+VIEW_DUP	Already copied.
+VIEW_FULL	The Notepad is full. Delete something first.
+VIEW_NOSITE	That page is not in your bookmarks yet.
+VIEW_PLAYING	Playing... (SPACE: Stop)
+VIEW_LOADING	Loading... (SPACE: text first)
+VIEW_HELP	Up/Down: Line  SPACE: Link / Copy to Notepad  ESC: Back
+VIEW_HELP_MAIL	Up/Down: Line  SPACE: Copy to Notepad  1: Headers  ESC: Back
+VIEW_MAIL	Mail
+VIEW_BBS	Message Board
+VIEW_LOG	Chat Log
+
+# 一覧の画面
+LIST_HELP	Up/Down: Select  SPACE: Open  ESC: Back
+LIST_EMPTY	(Nothing here yet.)
+LIST_UNREAD	*
+MAIL_TITLE	Inbox
+BBS_TITLE	Message Board
+BBS_ROOM	3-chome Night Owl Cafe Board
+BBS_GUEST	's Guestbook
+BBS_POSTS	 posts
+WEB_TITLE	Bookmarks
+LOG_TITLE	Chat Logs
+
+# メモ帳と人物メモ
+MEMO_TITLE	Notepad
+MEMO_HELP	Up/Down: Select  SPACE: Show / Delete  ESC: Close
+MEMO_DEL	Delete this note?
+MEMO_SRC_CHAT	Chat
+MEMO_SRC_MAIL	Mail
+MEMO_SRC_POST	Board
+MEMO_SRC_PAGE	Page
+PEOPLE_TITLE	People
+PEOPLE_HELP	Up/Down: Person  Left/Right: Item  SPACE: Change  ESC: Desktop
+PEOPLE_H_SEX	Sex
+PEOPLE_H_AGE	Age
+PEOPLE_H_JOB	Job
+PEOPLE_H_SAME	Same as
+PEOPLE_H_TRUST	Trust
+PV_NONE	-
+PV_MALE	M
+PV_FEMALE	F
+PV_10S	teens
+PV_20S	20s
+PV_30S	30s+
+PV_TRUE	True
+PV_LIE	Lie
+PV_ALONE	nobody
+PV_YES	Yes
+PV_NO	No
+
+# 依頼と突きつけ
+CHAT_BTN_ASK	Ask
+ASK_WHO	Who will you ask?
+ASK_WHAT	What will you ask?
+ASK_NONE	(Nothing to ask this person right now.)
+ASK_NOBODY	(There is no one to ask.)
+MAIL_NEW	1: New (request)  Up/Down: Select  SPACE: Open  ESC: Close
+MAIL_SENT	Sent.
+MEMO_ACT	What will you do with this note?
+MEMO_ACT_CONTRA	Show it (pair it with another note)
+MEMO_ACT_DEL	Delete
+MEMO_PICK2	Pick the other note and press SPACE (ESC: Cancel)
+CONTRA_WHO	Who will you show it to?
+CONTRA_VIA	Where will you show it?
+CONTRA_CHAT	In the chat (in front of everyone)
+CONTRA_MAIL	By mail (just to them)
+CONTRA_WHISPER	By whisper (in the chat, just to them)
+CONTRA_SAY	{相手}, please take a look at this.
+CONTRA_SENT	Shown. Let's wait for a reply.
+CHAT_BTN_TELL	Tell
+ASK_HOW	How will you ask?
+ASK_OPENLY	In the chat (in front of everyone)
+ASK_WHISPER	By whisper (just to them)
+MEMO_PICK_EV	Pick a note to back up your theory (ESC: Cancel)
+VD_TITLE	Your Theory
+VD_LEAD	"Shion" #1 came in on 12/4, "Shion" #2 on 12/9.
+VD_HELP	Up/Down: Item  Left/Right: Change  SPACE: Pick  ESC: Chat
+VD_Q1	(1) "Shion" #1 was
+VD_Q2	(2) "Shion" #2 was
+VD_Q3	(3) What happened to Shion
+VD_Q4	(4) Who is responsible
+VD_EV1	(5) Evidence 1
+VD_EV2	    Evidence 2
+VD_EV3	    Evidence 3
+VD_Q6	(6) Who you trust with it
+VD_GO	Tell this theory
+VD_UNSET	(not decided)
+VD_EV_NONE	(SPACE: pick from Notepad)
+VD_SELF	Shion (the real one)
+VD_OUTSIDER	someone outside the room
+VD_NOBODY	nobody
+VD_EVENT	got caught up in a crime
+VD_ACCIDENT	had an accident
+VD_VANISH	disappeared on purpose
+VD_STAGED	staged it all
+VD_TO_POLICE	 goes to the police
+VD_TO_ALL	Say it in front of everyone
+VD_TO_ONLY	Tell only the one (whisper)
+VD_TO_NOONE	Tell no one
+VD_SURE	Tell this theory? (You can't take it back.)
+END_NEXT	SPACE v
+END_RECORD	Saving your record...

@@ -17,13 +17,13 @@ tools/build_scn.py から呼ばれ、文字列の表・条件・手がかりの�
 import datetime
 import re
 import sys
+import i18n
 from pathlib import Path
 
 KIND = {"mail": 1, "post": 2, "page": 3}
 A_SOUND, A_IMAGE, A_LINK, A_CLUE, A_GUEST, A_SITE, A_HEADER, A_MARQUEE = 1, 2, 4, 8, 16, 32, 64, 128
 DOC_COLS = 62
 POST_INDENT = 2
-WDAY = "月火水木金土日"
 WDAY_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 NEVER = 255
@@ -78,7 +78,9 @@ class Calendar:
 
     @staticmethod
     def ja(dt):
-        return f"{dt.year}/{dt.month:02d}/{dt.day:02d}({WDAY[dt.weekday()]}) {dt.hour:02d}:{dt.minute:02d}"
+        if i18n.LANG == "en":                  # 英語版は曜日を省く（受信箱の欄の幅に収めるため）
+            return f"{dt.year}/{dt.month:02d}/{dt.day:02d} {dt.hour:02d}:{dt.minute:02d}"
+        return f"{dt.year}/{dt.month:02d}/{dt.day:02d}({i18n.weekday(dt.weekday())}) {dt.hour:02d}:{dt.minute:02d}"
 
     @staticmethod
     def rfc(dt):
@@ -332,7 +334,7 @@ class DocBuilder:
             rows = self.page_rows(d, body, pages)
             rec.update(dt=self.cal.night_dt(d.from_night, 0) if d.from_night <= len(self.cal.nights) else datetime.datetime.max,
                        vis=vis, title=f.get("title", ("", ""))[0], meta=f.get("url", ("", ""))[0],
-                       meta2=("最終更新日：" + f["updated"][0].replace("-", "/")) if "updated" in f else "",
+                       meta2=(i18n.label("最終更新日：", "Last updated: ") + f["updated"][0].replace("-", "/")) if "updated" in f else "",
                        counter=int(cnt.group(1)), cinc=int(cnt.group(2) or 0), bgm=self.b.bgm.get(bgm, 0),
                        bg=d.bg, who=d.group, status=f.get("status", ("", ""))[0])
         rec["cond"], rec["rows"], rec["where"] = cond, rows, d.where
