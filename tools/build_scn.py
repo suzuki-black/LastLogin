@@ -168,6 +168,13 @@ def wrap(sj, limit, where, max_rows=4):
             if 0 < k < len(cur):
                 rows.append(b"".join(cur[:k]))
                 cur = cur[k:]
+            elif (i18n.LANG == "en" and c.decode("cp932", "replace") in NO_HANG and len(cur) > 1
+                  and len(cur[-1]) == 1 and cur[-1].isalnum()):
+                k = len(cur)                               # 英語版: 「(ROTFL)」の「)」で語を割らず、語の頭で折る
+                while k > 0 and len(cur[k - 1]) == 1 and (cur[k - 1].isalnum() or cur[k - 1] in (b"(", b"[")):
+                    k -= 1
+                rows.append(b"".join(cur[:k]) if k else b"".join(cur))
+                cur = cur[k:] if k else []
             elif cur and c.decode("cp932", "replace") in NO_HANG and len(cur) > 1:
                 carry = cur.pop()
                 rows.append(b"".join(cur))

@@ -33,7 +33,9 @@ GAME_LANG ?= ja
 export GAME_LANG
 ROM      := bin/LastLogin$(if $(filter en,$(GAME_LANG)),_en).rom
 LANG_TXT := $(B)/lang.txt
-$(shell mkdir -p $(B); [ "`cat $(LANG_TXT) 2>/dev/null`" = "$(GAME_LANG)" ] || echo $(GAME_LANG) > $(LANG_TXT))
+# ★切り替えたら印（stamp）を消して必ず作り直す。make 3.81 は時刻を秒で比べるので、続けて make すると
+#   lang.txt の更新が同じ秒に埋もれ、前の言語のデータのまま ROM を作ってしまった
+$(shell mkdir -p $(B); [ "`cat $(LANG_TXT) 2>/dev/null`" = "$(GAME_LANG)" ] || { echo $(GAME_LANG) > $(LANG_TXT); rm -f $(B)/text.stamp $(B)/scn.stamp; })
 DSK      := bin/save.dsk
 IHX      := $(B)/kernel.ihx
 MAP      := $(IHX:.ihx=.map)
