@@ -323,5 +323,5 @@ KEN-1 `p07.chiba.kazamidori.ne.jp.example`／ゆきうさぎ `dial05.shiomi.shio
 
 ### 7.4 PCM の予算（仕様 §2.1 の 40 ページ）
 
-環境音 4 種 × 5 秒（7.85 kHz）≒ 20 ページ。いまの回線・机の音 12 ページ、BOOT・RING・ANSWER_BEEP・HDD で約 8 ページと合わせて
+環境音 4 種 × 5 秒（7.85 kHz）≒ 20 ページ（実装後: 全体で 34 ページ。DECISIONS #60）。いまの回線・机の音 12 ページ、BOOT・RING・ANSWER_BEEP・HDD で約 8 ページと合わせて
 約 40 ページ。足りなければ環境音を 4.5 秒にするか、ROM を 2MB にする相談をする（仕様 §15-3）。

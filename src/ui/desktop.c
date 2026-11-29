@@ -13,6 +13,7 @@
 #include "../config.h"
 #include "../data/screens.h"
 #include "../data/text_ids.h"
+#include "../data/pcm_data.h"
 #include "../data/art_ids.h"
 #include "../core/doc.h"
 #include "../core/scn_vm.h"
@@ -21,6 +22,7 @@
 #include "../sys/text.h"
 #include "../sys/input.h"
 #include "../sys/psg.h"
+#include "../sys/pcm.h"
 #include "../sys/pointer.h"
 
 #define ICONS 6
@@ -105,7 +107,7 @@ static void open(u8 i)
     ui_dclick();
     if (!ready(i)) { psg_beep(0x300, 3); return; }
     if (i == TRASH) { popup_msg(T_DESK_TRASH_EMPTY); return; }
-    if (targets[i]) screen_change(targets[i]);
+    if (targets[i]) { pcm_play(PCM_HDD); screen_change(targets[i]); }     /* ソフトを読み込む音 */
     else disconnect_run(1);
 }
 

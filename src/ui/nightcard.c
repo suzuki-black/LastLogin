@@ -15,6 +15,8 @@
 #include "../sys/input.h"
 #include "../sys/psg.h"
 #include "../sys/bgmdrv.h"
+#include "../sys/pcm.h"
+#include "../data/pcm_data.h"
 
 static u8 written(void) { return (u8)(g_save.night >= 1 && g_save.night <= NIGHT_COUNT); }
 
@@ -30,7 +32,11 @@ FAR(void, night_update, (void))
 {
     if (!(input_pressed() & BTN_OK)) return;
     psg_beep(0x80, 4);
-    screen_change(written() ? &scr_dialer : &scr_title);
+    if (!written()) { screen_change(&scr_title); return; }
+    vdp_fill(0, 0, SCREEN_W, SCREEN_H, COL_BLACK);    /* パソコンの電源を入れる（起動音。SPACE で飛ばせる） */
+    pcm_play(PCM_BOOT);
+    input_update();
+    screen_change(&scr_dialer);
 }
 
 static void draw_date(u8 y)
