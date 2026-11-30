@@ -65,3 +65,43 @@
 | 過去ログ | `chat logs` |
 | 掲示板 | `message board` |
 | ゲストブック | `guestbook` |
+
+## 訳しながら決めたこと（第 1〜2 夜・文書の訳で。ほかの夜もこれにそろえる）
+
+迷ったら、すでに訳した `data/en/*.tsv` を grep して、同じ言葉の訳にそろえる。
+
+- 敬称: `-san` `-chan` `-kun`（`KEN-1-kun`、`Natsume-kun`）。「警部さん」は `Inspector-san`、地の文の「警部」は `the Inspector`。
+  警部の「〜殿」は `Madam Yukiusagi` のように固く。警部からプレイヤーへのメールの宛名「{あなた}殿」は `Attention: {あなた}`。
+- システムの表示（`sys` の行）は敬称なし: `{あなた} has entered the room.`、`Mugi is away from the keyboard.`
+- KEN-1 は `!` や `?` を 1 つだけでは使わない（`!!` `??`）。
+- `~` はシオンの印なので、ほかの人（ゆきうさぎ・ムギなど）には使わない（`...` にする）。ただしシオンの偽者は真似をする。
+- シオンは小文字で書くが、`Mac` `Windows` は大文字のまま（手がかり）。
+- ハルの `(laughs)` は句点の後に置く（`...yourself. (laughs)`）。ほかの人の顔文字の前には句点を打たない。
+- ムギ（管理人）は `Mugi (Admin)` / `the admin`。ムギが自分の店では「マスター」→ `Master`。
+- ささやき `whispers (one-on-one messages)`、オフ会 `off-kai (an offline meetup)`、交番 `koban (police box)`、
+  110番 `110 (the police emergency number)` / `that's our 911`、OL `OL ("office lady")`、捜査一課 `Investigation Division 1 (Homicide)`。
+- 本官の一日 `A Day in the Life of This Officer`、警部の部屋 `the Inspector's Room`。
+- 汐見の防災無線のチャイム「汐見の歌」は `"Song of Shiomi"`、防災無線は `the town's emergency loudspeakers`。
+- 音: 踏切は `kan-kan`、学校のチャイム「キンコンカンコン」は `ding-dong-dang-dong`（「学校のチャイム」と書かない。手がかりのため）。
+- 添付のファイル名は英語に（`answer_1128_1702.wav`、`cafeteria_lunch.wav`、`shiomi_crossing.wav`）、見出しは `[Attached] ... (5 sec)`。
+- 音の説明（caption）は 56 桁まで。
+- 「大学」と「高校」の言い間違い（KEN-1 の年齢の手がかり）は、英語でも分かる言葉で（`homeroom`・`college... class` など）。
+- 4 は「死」に通じる、のような日本の言葉遊びは、短く言い添える。
+
+## 第 3〜12 夜・報告・結末の訳で決めたこと
+
+- `~` はシオン（と偽者）だけ。第 1〜2 夜のムギ・ゆきうさぎの `~` も外した（ムギは `!`、ゆきうさぎは `...`）。
+- チャットの「管理人」は `keeper`（`the keeper's log`）。人物の欄のムギは `Mugi (Admin)` のまま。
+- 「運営」は `the Virtual Town staff`、「運営事務局」は `Virtual Town Operations Office`、偽の運営メールは `the fake staff mail`。
+- 「伝言サービス」は `Virtual Town Message Service`（ソフトの文なので敬称なし）。
+- 踏切はメールも報告も `kan-kan` にそろえた（`clang` は使わない）。
+- 本名は名・姓の順（`Makoto Sugiura`）。
+- **偽シオン 1（妹）**の決め手は大文字の `I`（本物は小文字の `i`）。「私」と「あたし」の違いをこれに置き換えた。
+- **偽シオン 2（ハル）**はわざと全部小文字で `evenin~.` と書くが、短縮形を使わない硬い文（`i am fine.`）で句点を打ち、笑いがつい `(laughs)` になる。
+- ハル・ムギは、シオンの性別が明かされるまで、シオンを `he` / `she` で呼ばない（ハルの「彼は……いえ、彼女は」は `He would never... I mean, she would never`）。
+- KEN-1 の言い間違いは `fifth period... I mean, third lecture slot!!`。
+- 警部は正体が明かされた後、`(ROTFL)` と `I hereby report` をやめる。告白の文では `this officer` をやめて `I` になる（「本官」から「わたし」へ）。
+- 警部の「{あなた}殿」はチャットでは `My good {あなた}`（性別が分からないので Madam / Sir を避ける）。「ハル殿」は `Sir Haru`。警部の「（汗）」は `(sweat)`。
+- 25 時などの日本の時刻の書き方は、ファイルで初めて出るとき `25:10 -- 1:10 in the morning` と一度だけ言い添える。
+- テレカは `phone card`、度数は `units`。★ は ASCII に無いので `*`。
+

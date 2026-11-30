@@ -3,13 +3,13 @@
 # data/scn/night01.scn:22
 {あなた}さんが入室しました	{あなた} has entered the room.
 # data/scn/night01.scn:23
-いらっしゃい～ はじめての方かな？(^o^)	Welcome~ Are you new here?(^o^)
+いらっしゃい～ はじめての方かな？(^o^)	Welcome! Are you new here?(^o^)
 # data/scn/night01.scn:24
-こんばんは～ (*^_^*)	Good evening~ (*^_^*)
+こんばんは～ (*^_^*)	Good evening... (*^_^*)
 # data/scn/night01.scn:27
-もちろん～。ここは夜ふかしさんの溜まり場だから、ゆっくりしてってね(^o^)	Of course~. This is where the night owls hang out, so make yourself at home(^o^)
+もちろん～。ここは夜ふかしさんの溜まり場だから、ゆっくりしてってね(^o^)	Of course! This is where the night owls hang out, so make yourself at home(^o^)
 # data/scn/night01.scn:29
-わ、検索で！ うれしいな～。ゆっくりしてってね(^o^)	Oh, from a search! That makes me happy~. Make yourself at home(^o^)
+わ、検索で！ うれしいな～。ゆっくりしてってね(^o^)	Oh, from a search! That makes me happy! Make yourself at home(^o^)
 # data/scn/night01.scn:31
 あれ、ROM さんかな？ 見てるだけでも大歓迎だよ(^o^)	Oh, are you ROMing? (read-only -- just watching) Watchers are welcome too(^o^)
 # data/scn/night01.scn:26
@@ -27,7 +27,7 @@
 # data/scn/night01.scn:41
 シオンちゃん、いらっしゃい	Welcome, Shion-chan
 # data/scn/night01.scn:42
-シオンちゃん、こんばんは～(*^_^*)	Good evening, Shion-chan~(*^_^*)
+シオンちゃん、こんばんは～(*^_^*)	Good evening, Shion-chan...(*^_^*)
 # data/scn/night01.scn:45
 {あなた}さん、はじめまして～。シオンです。ここ、ゆるい部屋だから気楽にね～	nice to meet you, {あなた}-san~. i'm Shion. this room's pretty laid-back, so relax~
 # data/scn/night01.scn:46
@@ -35,7 +35,7 @@
 # data/scn/night01.scn:47
 えへへ～。新しい人のお話、聞くの好きなんだ～(^^;	ehehe~. i just love hearing new people's stories~(^^;
 # data/scn/night01.scn:50
-シオンちゃん、今日は早いね～	Shion-chan, you're early tonight~
+シオンちゃん、今日は早いね～	Shion-chan, you're early tonight...
 # data/scn/night01.scn:51
 テレホ始まった瞬間に入ったよ～(^^; うちの Mac、また爆弾出て再起動してたけど(笑)	logged on the second Telehodai kicked in~ (the flat-rate night plan, 11pm-8am) (^^; my Mac crashed with the little bomb icon again and i had to restart, though(lol)
 # data/scn/night01.scn:53
@@ -71,13 +71,13 @@
 # data/scn/night01.scn:78
 ね～。でもオフで会うのはナシだよ～(^^; 恥ずかしいもん	right~. but no meeting offline, okay~(^^; too embarrassing
 # data/scn/night01.scn:79
-ケーキの話なら負けないよ～。うちのモンブランも食べに来てほしいな(^o^)	Nobody beats me at cake talk~. I'd love you to come try my Mont Blanc too(^o^)
+ケーキの話なら負けないよ～。うちのモンブランも食べに来てほしいな(^o^)	Nobody beats me at cake talk! I'd love you to come try my Mont Blanc too(^o^)
 # data/scn/night01.scn:82
 ゆきうさぎさん、夜道は気をつけてくださいね。最近物騒ですから。	Yukiusagi-san, please be careful walking at night. Things have been unsafe lately.
 # data/scn/night01.scn:83
 うん…わたし、夜は怖くて、近くのコンビニにも行けないの(;_;)	Yeah... I'm scared at night, so I can't even go to the convenience store nearby(;_;)
 # data/scn/night01.scn:84
-ゆきちゃんは怖がりさんだからね～	Yuki-chan is such a scaredy-cat~
+ゆきちゃんは怖がりさんだからね～	Yuki-chan is such a scaredy-cat!
 # data/scn/night01.scn:85
 だって…遊園地のお化け屋敷でも、入口で泣いちゃったんだもん(;_;)	But... I even cried at the entrance of the haunted house at the amusement park(;_;)
 # data/scn/night01.scn:88
@@ -93,7 +93,7 @@
 # data/scn/night01.scn:96
 こんばんは～。本日も無事、勤務終了であります（爆）	Good evening. This officer hereby reports another shift completed without incident (ROTFL)
 # data/scn/night01.scn:97
-警部さん、おつかれさま～。夜食発表やってるよ(^o^)	Good work today, Inspector-san~. We're doing the snack report(^o^)
+警部さん、おつかれさま～。夜食発表やってるよ(^o^)	Good work today, Inspector-san! We're doing the snack report(^o^)
 # data/scn/night01.scn:98
 本官は張り込みの定番、あんぱんと牛乳であります（爆）	This officer has the stakeout classic: a bean-jam bun and milk (ROTFL)
 # data/scn/night01.scn:101
@@ -201,7 +201,7 @@
 # data/scn/night01.scn:190
 落ちる	leaving
 # data/scn/night01.scn:192
-おつかれ～	Bye, take care~
+おつかれ～	Bye, take care!
 # data/scn/night01.scn:193
 ナツメ君は、いつも風のように去っていくのであります（爆）	Natsume-kun always departs like the wind, this officer observes (ROTFL)
 # data/scn/night01.scn:196
@@ -265,7 +265,7 @@
 # data/scn/night01.scn:257
 ちわーっす！！ やっと親が寝た！！	Yo what's up!! My parents finally went to bed!!
 # data/scn/night01.scn:259
-KEN-1くん、こんばんは～	Evening, KEN-1-kun~
+KEN-1くん、こんばんは～	Evening, KEN-1-kun!
 # data/scn/night01.scn:262
 あれ、新しい人？ オレ、KEN-1っす。大学生っす！！	Whoa, someone new? I'm KEN-1. I'm a college student!!
 # data/scn/night01.scn:263
@@ -317,6 +317,6 @@ KEN-1くん、声が大きいよ(^o^)	KEN-1-kun, you're so loud(^o^)
 # data/scn/night01.scn:306
 みんな落ちちゃった…オレも寝るっす！！ おやすみなさい！！	Everybody left... I'm going to bed too!! Good night!!
 # data/scn/night01.scn:310
-今日はありがとうございました～。また来てくださいね(^o^)	Thank you for coming tonight~. Please come again(^o^)
+今日はありがとうございました～。また来てくださいね(^o^)	Thank you for coming tonight! Please come again(^o^)
 # data/scn/night01.scn:311
 ムギさんは席を外しています	Mugi is away from the keyboard.

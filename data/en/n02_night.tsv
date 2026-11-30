@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 # 英語版の訳（data/scn/night02.scn）。1 行に「日本語<TAB>英語」。docs/en/STYLE.md の決まりで訳す
 # data/scn/night02.scn:28
-あ、{あなた}さん、また来てくれたのね～(^o^)	Oh, {あなた}-san, you came back~(^o^)
+あ、{あなた}さん、また来てくれたのね～(^o^)	Oh, {あなた}-san, you came back!(^o^)
 # data/scn/night02.scn:29
-この前はにぎやかだったね～。新しい人が来ると、みんな張り切っちゃうのよ(^o^)	It was lively the other night, wasn't it~. When someone new shows up, everyone gets all fired up(^o^)
+この前はにぎやかだったね～。新しい人が来ると、みんな張り切っちゃうのよ(^o^)	It was lively the other night, wasn't it? When someone new shows up, everyone gets all fired up(^o^)
 # data/scn/night02.scn:30
 警部さんがいつもより多めに爆発していましたからね（笑）	The Inspector was ROTFL-ing more than usual, after all. (laughs)
 # data/scn/night02.scn:31
@@ -11,9 +11,9 @@
 # data/scn/night02.scn:32
 こんばんは。祝日の夜は、なんだかのんびりしますね。	Good evening. Holiday nights feel somehow relaxed, don't they.
 # data/scn/night02.scn:35
-よかった～。常連さんのページ、けっこう個性的だから見てみてね(^o^)	Good~. The regulars' pages are pretty unique, so take a look(^o^)
+よかった～。常連さんのページ、けっこう個性的だから見てみてね(^o^)	Good! The regulars' pages are pretty unique, so take a look(^o^)
 # data/scn/night02.scn:37
-そうなの。ここの人たち、作るの好きなのよね～。わたしのは部屋の案内だけだけど(^o^)	That's right. The folks here love making things~. Mine's just a guide to the room, though(^o^)
+そうなの。ここの人たち、作るの好きなのよね～。わたしのは部屋の案内だけだけど(^o^)	That's right. The folks here love making things! Mine's just a guide to the room, though(^o^)
 # data/scn/night02.scn:39
 掲示板もあるから、気が向いたら書いてってね(^o^)	There's a message board too, so write something if you feel like it(^o^)
 # data/scn/night02.scn:34
@@ -27,11 +27,11 @@ ISDN。つなぐのに 3 秒かからない	ISDN. digital line. connects in unde
 # data/scn/night02.scn:50
 モデムのピーガーを待たなくていい	no waiting through the modem's screeching
 # data/scn/night02.scn:51
-いいな～。うちはまだ 28.8k なのよ(^o^)	Lucky~. I'm still on 28.8k(^o^)
+いいな～。うちはまだ 28.8k なのよ(^o^)	Lucky! I'm still on 28.8k(^o^)
 # data/scn/night02.scn:55
 こんばんわ～ (^^; 祝日なのに、ずっと課題やってた～	evenin~ (^^; it's a holiday and i spent the whole day on my assignment~
 # data/scn/night02.scn:56
-シオンちゃん、おつかれさま～	You must be tired, Shion-chan~
+シオンちゃん、おつかれさま～	You must be tired, Shion-chan!
 # data/scn/night02.scn:57
 あ、{あなた}さんまた来てる～。うれしいな～	oh, {あなた}-san's here again~. yay~
 # data/scn/night02.scn:60
@@ -55,7 +55,7 @@ Mac の丸数字は、Win だと読めない。符号の場所が違う	Mac circ
 # data/scn/night02.scn:72
 え～、そうなの？ 昨日も 2 回出たよ～。爆弾マークにも慣れてきちゃった(笑)	huh~, really? i got two yesterday~. i'm kinda used to the bomb icon now(lol)
 # data/scn/night02.scn:73
-慣れちゃだめよ～(^o^)	Don't get used to it~(^o^)
+慣れちゃだめよ～(^o^)	Don't get used to it!(^o^)
 # data/scn/night02.scn:78
 ゆきちゃん、こんばんわ～	evenin~ Yuki-chan
 # data/scn/night02.scn:79
@@ -75,7 +75,7 @@ Mac の丸数字は、Win だと読めない。符号の場所が違う	Mac circ
 # data/scn/night02.scn:91
 こんばんは～。本日は祝日出勤であります（爆）	Good evening. This officer hereby reports in from holiday duty (ROTFL)
 # data/scn/night02.scn:92
-警部さん、祝日もお仕事なのね。おつかれさま～	Working on a holiday too, Inspector-san? Good work~
+警部さん、祝日もお仕事なのね。おつかれさま～	Working on a holiday too, Inspector-san? Good work!
 # data/scn/night02.scn:93
 午前は交通取締り、午後は白バイで巡回、夕方は殺人事件の現場でありました（爆）	I hereby report: traffic enforcement in the morning, patrol on a police motorcycle in the afternoon, and a murder scene in the evening (ROTFL)
 # data/scn/night02.scn:96
@@ -139,7 +139,7 @@ Mac の丸数字は、Win だと読めない。符号の場所が違う	Mac circ
 # data/scn/night02.scn:139
 じゃあ土曜の夜は、みんなでシオンちゃんの報告を聞く会だね～(*^_^*)	Then on Saturday night, we'll all gather to hear Shion-chan's report...(*^_^*)
 # data/scn/night02.scn:140
-いいわね～。ハルさんは土曜の夜、来られる？	Sounds good~. Haru-san, can you make it Saturday night?
+いいわね～。ハルさんは土曜の夜、来られる？	Sounds good! Haru-san, can you make it Saturday night?
 # data/scn/night02.scn:141
 僕は、土曜は用事がありまして。夜も来られないかもしれません。	I have some business on Saturday. I may not be able to come that night either.
 # data/scn/night02.scn:143
@@ -157,7 +157,7 @@ Mac の丸数字は、Win だと読めない。符号の場所が違う	Mac circ
 # data/scn/night02.scn:153
 落ちる。客のサーバ見てくる	leaving. checking a client's server
 # data/scn/night02.scn:154
-祝日なのに～。おつかれ～	On a holiday~? Take care~
+祝日なのに～。おつかれ～	On a holiday? Take care!
 # data/scn/night02.scn:158
 本官も明日は早朝から張り込みなので、これにて失礼（爆）	This officer has a stakeout early tomorrow morning, so I shall take my leave (ROTFL)
 # data/scn/night02.scn:160
@@ -193,7 +193,7 @@ KEN-1くん、それはダメ。人の嫌がることはしない、でしょ	KE
 # data/scn/night02.scn:187
 じゃあムギさん、管理人なら、シオンさんがどこから入ってるか分かるんすか？	So, Mugi-san, as the keeper, can you tell where Shion-san logs in from?
 # data/scn/night02.scn:188
-分かっても見せないよ～。それは管理人の決まり(^o^)	Even if I could, I wouldn't show you~. That's the keeper's rule(^o^)
+分かっても見せないよ～。それは管理人の決まり(^o^)	Even if I could, I wouldn't show you. That's the keeper's rule(^o^)
 # data/scn/night02.scn:191
 ちぇー。わかったっす！！	Aw man. Got it!!
 # data/scn/night02.scn:192
@@ -225,4 +225,4 @@ KEN-1くん、見に行ったらだめだよ	KEN-1-kun, don't go watching.
 # data/scn/night02.scn:216
 オレもテスト…じゃなくてレポートがあるんで寝るっす！！ おやすみなさい！！	I've got a test... I mean, a report, so I'm going to bed!! Good night!!
 # data/scn/night02.scn:220
-今日もありがとう～。またね、{あなた}さん(^o^)	Thanks for tonight too~. See you, {あなた}-san(^o^)
+今日もありがとう～。またね、{あなた}さん(^o^)	Thanks for tonight too! See you, {あなた}-san(^o^)

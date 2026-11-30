@@ -1,7 +1,7 @@
 # LAST LOGIN
 
 MSX turboR 専用の「ネットワーク安楽椅子探偵ミステリー」（制作中）。
-A network armchair-detective mystery for the MSX turboR (work in progress, Japanese only).
+A network armchair-detective mystery for the MSX turboR (work in progress; Japanese, with an English edition built by `make GAME_LANG=en`).
 
 1998 年の無料レンタルチャット「Virtual Town」の一室で、常連の一人が姿を消す。
 プレイヤーは画面の前から一歩も動かず、チャットのログ・メール・掲示板・個人ホームページ、
@@ -50,7 +50,7 @@ make
 make GAME_LANG=en
 ```
 
-英語版（制作中）の `bin/LastLogin_en.rom` ができる。訳は `data/en/`、決まりは `docs/en/STYLE.md`、
+英語版の `bin/LastLogin_en.rom` ができる（全部の文を訳してある）。訳は `data/en/`、決まりは `docs/en/STYLE.md`、
 英語版の訳注（当時の日本のネットの言葉の説明）は `docs/en/NOTES.md`。訳の無い文字列は日本語のまま出る。
 
 ```bash

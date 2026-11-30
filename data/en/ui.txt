@@ -218,12 +218,12 @@ VD_LEAD	"Shion" #1 came in on 12/4, "Shion" #2 on 12/9.
 VD_HELP	Up/Down: Item  Left/Right: Change  SPACE: Pick  ESC: Chat
 VD_Q1	(1) "Shion" #1 was
 VD_Q2	(2) "Shion" #2 was
-VD_Q3	(3) What happened to Shion
-VD_Q4	(4) Who is responsible
+VD_Q3	(3) What happened
+VD_Q4	(4) Who's to blame
 VD_EV1	(5) Evidence 1
 VD_EV2	    Evidence 2
 VD_EV3	    Evidence 3
-VD_Q6	(6) Who you trust with it
+VD_Q6	(6) Entrust it to
 VD_GO	Tell this theory
 VD_UNSET	(not decided)
 VD_EV_NONE	(SPACE: pick from Notepad)

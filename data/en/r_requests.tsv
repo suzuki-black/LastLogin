@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT
+# 英語版の訳（data/request_types.csv。依頼の種類の名前と、頼むときの発言）。1 行に「日本語<TAB>英語」。docs/en/STYLE.md の決まりで訳す
+# request_types.csv:SEE_APT
+様子を見に行ってもらう	Go check on things
+# request_types.csv:SEE_APT
+さん、様子を見に行ってもらえますか？	-san, could you go check on things?
+# request_types.csv:PHONE
+電話で確かめてもらう	Confirm by phone
+# request_types.csv:PHONE
+さん、電話で確かめてもらえますか？	-san, could you confirm it by phone?
+# request_types.csv:POLICE
+警察に相談してもらう	Talk to the police
+# request_types.csv:POLICE
+さん、警察に相談してもらえますか？	-san, could you talk to the police?
+# request_types.csv:FIND_FAMILY
+家族を探してもらう	Find the family
+# request_types.csv:FIND_FAMILY
+さん、シオンさんの家族を探せますか？	-san, can you find Shion's family?
+# request_types.csv:CHECK_ROOM
+部屋の記録を確かめてもらう	Check the room records
+# request_types.csv:CHECK_ROOM
+さん、入室の記録を確かめられますか？	-san, can you check the room log?
+# request_types.csv:PAGE_DATE
+ページの更新日時を調べてもらう	Check the page's update date
+# request_types.csv:PAGE_DATE
+さん、ページの更新日を調べられますか？	-san, can you check the page date?
+# request_types.csv:PROVIDER
+プロバイダを調べてもらう	Look up the provider
+# request_types.csv:PROVIDER
+さん、このホスト、調べられますか？	-san, can you look up this host?
+# request_types.csv:ADMIN_LOG
+管理者ログを見せてもらう	See the admin log
+# request_types.csv:ADMIN_LOG
+さん、管理者のログを見せてくれますか？	-san, can I see the admin log?
+# request_types.csv:HOSPITAL
+病院に問い合わせてもらう	Ask the hospital
+# request_types.csv:HOSPITAL
+さん、病院に問い合わせてもらえますか？	-san, could you ask the hospital?
+# request_types.csv:CHASE
+ハルさんを追いかけてもらう	Go after Haru-san
+# request_types.csv:CHASE
+さん、ハルさんを追いかけてくれますか？	-san, could you go after Haru-san?
+# request_types.csv:ASK_DIRECT
+本人に直接聞く	Ask them directly
+# request_types.csv:ASK_DIRECT
+さん、本当のことを教えてもらえますか？	-san, will you tell me the truth?
+# request_types.csv:WAIT
+何もしないで待つ	Do nothing and wait
+# request_types.csv:WAIT
+さん、何もしないで待ってみませんか？	-san, why don't we just wait?
+# request_types.csv:HEADER
+メールのヘッダを見てもらう	Look at the mail header
+# request_types.csv:HEADER
+さん、ヘッダを見てもらえますか？	-san, could you look at the header?

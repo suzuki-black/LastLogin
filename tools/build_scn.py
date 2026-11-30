@@ -182,6 +182,11 @@ def wrap(sj, limit, where, max_rows=4):
             else:
                 rows.append(b"".join(cur))
                 cur = []
+            if i18n.LANG == "en":
+                while cur and cur[0] == b" ":
+                    cur.pop(0)                             # 英語版: 折り返した行の頭に空白を残さない
+                if not cur and c == b" ":
+                    continue
         cur.append(c)
     if cur:
         rows.append(b"".join(cur))
