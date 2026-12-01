@@ -159,6 +159,13 @@ def chars(sj):
 
 def wrap(sj, limit, where, max_rows=4):
     """limit 桁で折り返す。半角英数字の語（Windows など）は途中で切らず、行頭に句読点・閉じ括弧が来ないよう 1 字前で折る"""
+    rows = wrap_en(sj, limit) if i18n.LANG == "en" else wrap_ja(sj, limit)
+    if len(rows) > max_rows:
+        die(f"{where}: {max_rows} 行に入らない。分ける")
+    return rows
+
+
+def wrap_ja(sj, limit):
     rows, cur = [], []
     for c in chars(sj):
         if sj_width(b"".join(cur + [c])) > limit:
@@ -168,13 +175,6 @@ def wrap(sj, limit, where, max_rows=4):
             if 0 < k < len(cur):
                 rows.append(b"".join(cur[:k]))
                 cur = cur[k:]
-            elif (i18n.LANG == "en" and c.decode("cp932", "replace") in NO_HANG and len(cur) > 1
-                  and len(cur[-1]) == 1 and cur[-1].isalnum()):
-                k = len(cur)                               # 英語版: 「(ROTFL)」の「)」で語を割らず、語の頭で折る
-                while k > 0 and len(cur[k - 1]) == 1 and (cur[k - 1].isalnum() or cur[k - 1] in (b"(", b"[")):
-                    k -= 1
-                rows.append(b"".join(cur[:k]) if k else b"".join(cur))
-                cur = cur[k:] if k else []
             elif cur and c.decode("cp932", "replace") in NO_HANG and len(cur) > 1:
                 carry = cur.pop()
                 rows.append(b"".join(cur))
@@ -182,16 +182,34 @@ def wrap(sj, limit, where, max_rows=4):
             else:
                 rows.append(b"".join(cur))
                 cur = []
-            if i18n.LANG == "en":
-                while cur and cur[0] == b" ":
-                    cur.pop(0)                             # 英語版: 折り返した行の頭に空白を残さない
-                if not cur and c == b" ":
-                    continue
         cur.append(c)
     if cur:
         rows.append(b"".join(cur))
-    if len(rows) > max_rows:
-        die(f"{where}: {max_rows} 行に入らない。分ける")
+    return rows
+
+
+def wrap_en(sj, limit):
+    """英語版: 空白でだけ折る（「I'm」「(ROTFL)」「(^o^)」「!!」を割らない）。折った所の空白は捨てる。
+    1 語が 1 行より長いときだけ、語の途中で折る"""
+    rows, cur = [], []
+    for c in chars(sj):
+        if c == b" " and not cur and rows:
+            continue                                       # 折り返した行の頭に空白を置かない
+        if sj_width(b"".join(cur + [c])) > limit:
+            if c == b" ":
+                rows.append(b"".join(cur))
+                cur = []
+                continue
+            sp = max((i for i, x in enumerate(cur) if x == b" "), default=0)
+            if sp > 0:
+                rows.append(b"".join(cur[:sp]))
+                cur = cur[sp + 1:]
+            else:
+                rows.append(b"".join(cur))
+                cur = []
+        cur.append(c)
+    if cur:
+        rows.append(b"".join(cur))
     return rows
 
 

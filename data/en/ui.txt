@@ -120,8 +120,8 @@ CHAT_MEMBERS	In room:
 CHAT_ARROW	>
 CHAT_WHISPER	>>
 CHAT_STAR	*
-CHAT_ENTER	 has entered the room.
-CHAT_LEAVE	 has left the room.
+CHAT_ENTER	 has entered.
+CHAT_LEAVE	 has left.
 CHAT_NOTHING	(Nothing to say right now.)
 CHAT_CHOOSE	What will you say?
 CHAT_CANCEL	Never mind

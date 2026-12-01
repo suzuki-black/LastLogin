@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # 英語版の訳（data/scn/night01.scn）。1 行に「日本語<TAB>英語」。docs/en/STYLE.md の決まりで訳す
 # data/scn/night01.scn:22
-{あなた}さんが入室しました	{あなた} has entered the room.
+{あなた}さんが入室しました	{あなた} has entered.
 # data/scn/night01.scn:23
 いらっしゃい～ はじめての方かな？(^o^)	Welcome! Are you new here?(^o^)
 # data/scn/night01.scn:24
