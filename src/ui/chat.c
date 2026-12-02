@@ -26,6 +26,8 @@
 #include "../sys/pointer.h"
 
 #define SAY_MIN 1              /* 発言を打つのにかかる分 */
+#define HOLD_DELAY 18          /* ↑↓ を押し続けたら、この後は続けて送る（フレーム。1 回の送りは約 11 フレーム） */
+static u8 hold_frames;
 
 static void refresh_can_say(void)
 {
@@ -151,8 +153,14 @@ FAR(void, chat_update, (void))
     if (p & BTN_LEFT)  g_cursor = (u8)(g_cursor == BTN_SAY ? BTN_AUTO : g_cursor == BTN_ASK ? BTN_SAY : g_cursor == BTN_RELOAD ? BTN_ASK : g_cursor - 1);
     if (p & BTN_RIGHT) g_cursor = (u8)(g_cursor == BTN_SAY ? BTN_ASK : g_cursor == BTN_ASK ? BTN_RELOAD : g_cursor == BTN_AUTO ? BTN_SAY : g_cursor + 1);
     if (old != g_cursor) chat_draw_buttons();
-    if ((p & BTN_DOWN) && g_view_off + LOG_ROWS < g_vm.log_n) { g_view_off++; chat_scroll(1); }
-    if ((p & BTN_UP) && g_view_off) { g_view_off--; chat_scroll(0); }
+    {                                            /* ↑↓: 押したら 1 行、押し続けたら少し待ってから続けて送る */
+        u8 h = input_held() & (BTN_UP | BTN_DOWN), go = p & (BTN_UP | BTN_DOWN);
+        if (!h) hold_frames = 0;
+        else if (hold_frames < HOLD_DELAY) hold_frames++;
+        else go = h;
+        if ((go & BTN_DOWN) && g_view_off + LOG_ROWS < g_vm.log_n) { g_view_off++; chat_scroll(1); }
+        else if ((go & BTN_UP) && g_view_off) { g_view_off--; chat_scroll(0); }
+    }
     if (d >= 1 && d <= BTN_COUNT) { g_cursor = (u8)(d - 1); chat_draw_buttons(); press(g_cursor); return; }
     if (p & BTN_OK) { press(g_cursor); return; }
     if (p & BTN_CANCEL) { screen_change(&scr_browser); return; }
