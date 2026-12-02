@@ -103,3 +103,47 @@ void vdp_wait_vsync(void)
     u16 j = SYS_JIFFY;
     while (SYS_JIFFY == j) { }
 }
+
+/* ---- 画面の途中の表示の切り替え（走査線割り込み）---- */
+#define H_KEYI ((volatile u8 *)0xFD9A)
+#define RG0SAV (*(volatile u8 *)0xF3DF)
+#define IE1    0x10                    /* R#0: 走査線割り込みを出す */
+extern u8 split_isr[], split_old[];
+extern volatile u8 g_split_on, g_split_top, g_split_bot, g_split_stage;
+
+/* H.KEYI を split_isr へつなぐ。元のフックは split_isr の終わり（split_old）に写して、そこから続ける */
+void vdp_split_install(void)
+{
+    u16 isr = (u16)split_isr;
+    u8 i;
+    __asm__("di");
+    g_split_on = 0;
+    for (i = 0; i < 5; i++) split_old[i] = H_KEYI[i];
+    H_KEYI[0] = 0xC3; H_KEYI[1] = (u8)isr; H_KEYI[2] = (u8)(isr >> 8);
+    __asm__("ei");
+}
+
+/* R#19 の行は、割り込みが来てから書き換えが効くまでの遅れを見込んで前にする（split_isr は帰線を待ってから書く）。
+ * 上は 3 行、下は 4 行前で、境目の外（入室者の行・状態の行）が乱れない（openMSX, FS-A1ST で測った。vdp_asm.s の hblank） */
+#define SPLIT_LEAD_TOP 3
+#define SPLIT_LEAD_BOT 4
+void vdp_split_on(u8 top, u8 bot, u8 r23)
+{
+    vdp_wait_vsync();
+    g_split_top = (u8)(top - SPLIT_LEAD_TOP);
+    g_split_bot = (u8)(bot - SPLIT_LEAD_BOT);
+    g_split_r23 = r23;
+    g_split_stage = 0;
+    vdp_wreg(19, g_split_top);
+    g_split_on = 1;
+    vdp_wreg(0, (u8)(RG0SAV | IE1));
+}
+
+void vdp_split_off(void)
+{
+    vdp_wait_vsync();                  /* VBLANK の割り込みがページ 0・R#23 = 0 に戻した後 */
+    vdp_wreg(0, RG0SAV);
+    g_split_on = 0;
+    vdp_wreg(23, 0);
+    vdp_wreg(2, 0x1F);
+}

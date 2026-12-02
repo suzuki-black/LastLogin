@@ -46,6 +46,7 @@ u8 ui_shift_begin(u8 y0, u8 y1, u8 down, u8 bg)
 {
     u8 y = down ? y0 : (u8)(y1 - ROW_H);
     vdp_fill(0, VDP_PAGE1 + y, SCREEN_W, ROW_H, bg);
+    g_ring_ok = 0;
     if (down) vdp_scroll_down(y0, y1, ROW_H);
     else vdp_scroll_up(y0, y1, ROW_H);
     g_gpage = 1;

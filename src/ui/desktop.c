@@ -62,6 +62,7 @@ static void wallpaper(void)
 /* アイコンの絵: 裏（ページ 1 の左上）に描いてから、色 0（黒）を飛ばして壁紙の上へ写す */
 static void icon(u8 i)
 {
+    g_ring_ok = 0;
     g_gpage = 1;
     g_gx = 0;
     g_gy = 0;

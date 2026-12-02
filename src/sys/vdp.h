@@ -14,6 +14,7 @@ typedef struct {
 void vdp_wreg(u8 reg, u8 val);
 void vdp_cmd(const VdpCmd *c);
 void vdp_wait_cmd(void);
+u8 vdp_busy(void);                          /* コマンドが走っていれば 1（待たない） */
 void vdp_palette(const u8 *pal);           /* 16 色 × 2 バイト (0RRR0BBB, 00000GGG) */
 void vdp_pal1(u8 index, const u8 *pal);
 /* 字を (g_gpage, g_gy, g_gx) へ描く。ページ 0 に描くときは走っている VDP コマンドの終わりを待つ。
@@ -31,6 +32,13 @@ void vdp_copy(u16 sy, u16 dy, u16 h);                      /* 幅いっぱいの
 void vdp_lmmm_timp(u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h);  /* 色 0 を飛ばして写す（アイコン） */
 void vdp_hmmm(u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h); /* 矩形を写す（x と w は偶数。流れる文字） */
 void vdp_wait_vsync(void);
+
+/* 画面の途中で表示を切り替える（vdp_asm.s の split_isr）。[top, bot) の行だけをページ 1・縦スクロール r23 で出す。
+ * on と off は中で VBLANK を待ってから切り替える。r23 は動かしている間に g_split_r23 へ書けば、次のフレームから効く */
+void vdp_split_install(void);
+void vdp_split_on(u8 top, u8 bot, u8 r23);
+void vdp_split_off(void);
+extern volatile u8 g_split_r23;
 
 #define VDP_PAGE1 256
 #endif

@@ -21,6 +21,7 @@ FAR(void, anim_start, (u8 k))
 {
     Marquee *m = &g_mq[k];
     vdp_fill(0, VDP_PAGE1 + strip_y[k], SCREEN_W, ROW_H, m->bg);
+    g_ring_ok = 0;
     vdp_fill(0, m->dy, SCREEN_W, ROW_H, m->bg);
     g_gpage = 1;
     txt_id(0, strip_y[k], m->text, m->fg, m->bg);

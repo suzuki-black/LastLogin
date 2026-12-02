@@ -69,6 +69,8 @@ extern u8 g_chat_auto;        /* 自動リロード */
 extern u8 g_chat_can_say;     /* 答えを待っている選択肢がある（発言のボタンを光らせる） */
 extern u16 g_chat_frames;     /* 自動リロードまでの数え */
 extern u8 g_view_off;         /* チャットのログをどれだけ古い方へ送って読んでいるか */
+extern u8 g_ring_ok;          /* ページ 1 の輪（チャットのログの写し）が表のログと同じか。ページ 1 に書いたら 0（ui/chat_draw.c） */
+extern u8 g_ring_b;           /* 輪を出すときの R#23（表示の行 y は輪の行 y + g_ring_b） */
 extern u8 g_dial_tried;        /* この夜、一度かけて話し中だった */
 extern u8 g_desk_last, g_desk_frames;   /* デスクトップのダブルクリック（1 回目に押したアイコンと、それからのフレーム） */
 extern u8 g_ptr_x, g_ptr_y, g_ptr_tx, g_ptr_ty, g_ptr_hide, g_ptr_moved;   /* マウスのポインタの演出（sys/pointer.c） */

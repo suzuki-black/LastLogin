@@ -26,6 +26,13 @@ GLUT_LO  = 0xE0
 	.globl	_g_gy
 	.globl	_g_gpage
 	.globl	_g_kraw
+	.globl	_split_isr
+	.globl	_split_old
+	.globl	_g_split_on
+	.globl	_g_split_r23
+	.globl	_g_split_top
+	.globl	_g_split_bot
+	.globl	_g_split_stage
 
 	.area	_HOT		; RAM で実行（MEMORY_MAP の hot: 行）
 
@@ -68,6 +75,25 @@ wait_cmd_raw:
 	nop
 	di
 	jr	1$
+
+; u8 vdp_busy(void)  VDP のコマンドが走っていれば 1（待たない）
+	.globl	_vdp_busy
+_vdp_busy:
+	di
+	ld	a, #2
+	out	(VDP_ADDR), a
+	ld	a, #0x8F
+	out	(VDP_ADDR), a
+	in	a, (VDP_ADDR)
+	ld	c, a
+	xor	a, a
+	out	(VDP_ADDR), a
+	ld	a, #0x8F
+	out	(VDP_ADDR), a
+	ei
+	ld	a, c
+	and	a, #1
+	ret
 
 ; void vdp_cmd(const VdpCmd *c)   HL -> R#32..R#46 の 15 バイト
 ; 実行中の VDP が SX/DX を書き換えるので、差分でなく毎回全部書く。
@@ -239,6 +265,101 @@ _vdp_rect:
 	dec	a
 	jr	nz, 7$
 	ret
+
+; ---- 画面の途中で表示を切り替える（チャットのログを滑らかに送る。ui/chat_draw.c） ----
+; H.KEYI から飛んでくる（BIOS の割り込みの入口は、全部のレジスタを積んでから H.KEYI を呼び、その後で S#0 を読む）。
+; g_split_on のとき、走査線割り込み（S#1 の FH）で、上の境目（R#19 = g_split_top）からは表示をページ 1 にして
+; 縦スクロール R#23 = g_split_r23、下の境目（表示の行 g_split_bot）からはページ 0・R#23 = 0 に戻す。
+; 走査線割り込みでないとき（VBLANK）は、次のフレームのために上の状態へ戻す。
+; ★R#23 を動かすと、走査線割り込みの行も R#23 だけずれる（R#19 は VRAM の行で比べる）ので、下の境目は bot + r23。
+; ★ここに来るとき割り込みは禁止。主の側の VDP の操作はどれも di の中なので、ポートのラッチの途中には来ない。
+_split_isr:
+	ld	a, (_g_split_on)
+	or	a, a
+	jp	z, _split_old
+	ld	a, #1
+	out	(VDP_ADDR), a
+	ld	a, #0x8F		; R#15 = 1
+	out	(VDP_ADDR), a
+	in	a, (VDP_ADDR)		; S#1（読むと FH が落ちる）
+	ld	b, a
+	xor	a, a
+	out	(VDP_ADDR), a
+	ld	a, #0x8F		; R#15 = 0（BIOS は S#0 を読む）
+	out	(VDP_ADDR), a
+	rr	b
+	jr	nc, 2$			; FH でない = VBLANK
+	ld	a, #2			; ★行の途中で書き換えると、その行の一部が別のページ・別の送りで出るので、帰線を待つ
+	out	(VDP_ADDR), a
+	ld	a, #0x8F		; R#15 = 2（HR を読む）
+	out	(VDP_ADDR), a
+	ld	a, (_g_split_stage)
+	or	a, a
+	jr	nz, 1$			; 下の境目
+	call	hblank
+	ld	a, (_g_split_r23)
+	ld	c, a
+	out	(VDP_ADDR), a
+	ld	a, #0x97		; R#23 = r23
+	out	(VDP_ADDR), a
+	ld	a, #0x3F
+	out	(VDP_ADDR), a
+	ld	a, #0x82		; R#2 = ページ 1
+	out	(VDP_ADDR), a
+	ld	a, (_g_split_bot)
+	add	a, c
+	out	(VDP_ADDR), a
+	ld	a, #0x93		; R#19 = bot + r23（走査線割り込みの行も R#23 だけずれる）
+	out	(VDP_ADDR), a
+	ld	a, #1
+	jr	3$
+1$:	call	hblank
+	xor	a, a
+	out	(VDP_ADDR), a
+	ld	a, #0x97		; R#23 = 0
+	out	(VDP_ADDR), a
+	ld	a, #0x1F
+	out	(VDP_ADDR), a
+	ld	a, #0x82		; R#2 = ページ 0
+	out	(VDP_ADDR), a
+	jr	4$
+2$:	xor	a, a			; VBLANK: 次のフレームのために上の状態へ（待たない）
+	out	(VDP_ADDR), a
+	ld	a, #0x97
+	out	(VDP_ADDR), a
+	ld	a, #0x1F
+	out	(VDP_ADDR), a
+	ld	a, #0x82
+	out	(VDP_ADDR), a
+4$:	ld	a, (_g_split_top)
+	out	(VDP_ADDR), a
+	ld	a, #0x93		; R#19 = top
+	out	(VDP_ADDR), a
+	xor	a, a
+3$:	ld	(_g_split_stage), a
+	xor	a, a
+	out	(VDP_ADDR), a
+	ld	a, #0x8F		; R#15 = 0（hblank が 2 にした）
+	out	(VDP_ADDR), a
+_split_old:				; 元の H.KEYI（vdp.c の vdp_split_install が写す）
+	.db	0xC9, 0xC9, 0xC9, 0xC9, 0xC9
+	ret
+
+; 水平帰線に入るまで待つ（S#2 の HR が 1 になるまで。R#15 = 2 で呼ぶ）。
+; ★R#2（ページ）と R#23（縦の送り）は同じ帰線で書く。openMSX では、走査線割り込みと HR は同じ時点（行の右の縁の
+;   始まり）で立ち、ビットマップのモードの R#23 は次の VRAM の読み出しまで遅れて効く。書く順・待ち方・何行前かを
+;   27 通り試して（openMSX, FS-A1ST）、境目の外（入室者の行・状態の行）が乱れず、ログの端の乱れが最も少ない形にした。
+;   送っている間のいくつかのフレームで、ログの一番上・一番下の 1〜2 行が別の行に見えることは残る
+hblank:
+6$:	in	a, (VDP_ADDR)
+	and	a, #0x20
+	jr	z, 6$
+	ret
+_g_split_on:	.db	0
+_g_split_r23:	.db	0
+_g_split_top:	.db	0
+_g_split_bot:	.db	0
+_g_split_stage:	.db	0
 
 	.area	_DATA
 cur_y:	.ds	1

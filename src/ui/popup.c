@@ -62,6 +62,7 @@ FAR(u8, popup_run, (u8 n))
 {
     u8 sel = 0, p, d, tx = g_ptr_tx, ty = g_ptr_ty, hid = g_ptr_hide;
     vdp_copy(AREA_Y, BACKUP_Y, AREA_H);
+    g_ring_ok = 0;                               /* ページ 1 に書いた（チャットのログの輪を作り直す） */
     draw(n);
     for (;;) {
         frame();

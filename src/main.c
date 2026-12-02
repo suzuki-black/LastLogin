@@ -28,6 +28,7 @@ void main(void)
     hot_load();              /* RAM で実行するコード（VDP・文字・PCM）を写す（★それらを使う何よりも先に） */
     g_glut_fg = 0xFF;        /* 文字の色の表はまだ作っていない */
     vdp_init_screen7();
+    vdp_split_install();     /* H.KEYI（走査線割り込み。チャットのログの滑らかな送り） */
     ptr_init();
     bgm_install();
     psg_init();

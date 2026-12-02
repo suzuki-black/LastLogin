@@ -53,6 +53,8 @@ u8 g_chat_auto;
 u8 g_chat_can_say;
 u16 g_chat_frames;
 u8 g_view_off;
+u8 g_ring_ok;
+u8 g_ring_b;
 u8 g_dial_tried;
 u8 g_desk_last, g_desk_frames;
 u8 g_ptr_x, g_ptr_y, g_ptr_tx, g_ptr_ty, g_ptr_hide, g_ptr_moved;
