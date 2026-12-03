@@ -21,7 +21,8 @@ OPENMSX  := openmsx
 #   そのまま起動すると作者の環境（音量・samples など）を上書きしてしまう。手で遊ぶ make run だけは本体の設定を使う
 OMSX_SETTINGS = $(abspath $(B))/openmsx_settings.xml
 OMSX_COPY = cp $(HOME)/.openMSX/share/settings.xml $(OMSX_SETTINGS) 2>/dev/null || printf "<!DOCTYPE settings SYSTEM 'settings.dtd'>\n<settings>\n  <settings/>\n</settings>\n" > $(OMSX_SETTINGS)
-OPENMSX_T = $(OPENMSX) -setting $(OMSX_SETTINGS)
+# 自動の検査は音を出さない（コピーの設定で mute。音の検査はメモリの値で見ているので、鳴らなくても変わらない）
+OPENMSX_T = $(OPENMSX) -setting $(OMSX_SETTINGS) -command "set mute on"
 MACHINE  ?= Panasonic_FS-A1ST
 MACHINE_MSX2 ?= C-BIOS_MSX2_JP
 

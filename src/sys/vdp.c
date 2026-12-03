@@ -29,7 +29,8 @@ void vdp_init_screen7(void)
 {
     bios_chgmod(7);
     vdp_wreg(7, 0);                   /* 周辺色 = 0 */
-    vdp_wreg(8, SYS_RG8SAV | 0x22);   /* TP: 色 0 を不透明に / SPD: スプライト非表示（ポインタを出すときだけ sys/pointer.c が出す） */
+    g_vdp_r8 = SYS_RG8SAV | 0x22;
+    vdp_wreg(8, g_vdp_r8);   /* TP: 色 0 を不透明に / SPD: スプライト非表示（ポインタを出すときだけ sys/pointer.c が出す） */
     vdp_wreg(1, SYS_RG1SAV | 0x02);   /* スプライトは 16x16 */
     vdp_wreg(9, SYS_RG9SAV | 0x80);   /* 212 ライン */
     vdp_palette(palette);

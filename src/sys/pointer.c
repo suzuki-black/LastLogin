@@ -80,7 +80,8 @@ void ptr_tick(void)
     if (!g_ptr_moved) return;
     g_ptr_moved = 0;
     /* 隠している間はスプライトを止める（R#8 の SPD。VDP のコマンドが速くなる） */
-    vdp_wreg(8, (u8)((SYS_RG8SAV | 0x20) & ~0x02 | (g_ptr_hide ? 0x02 : 0)));
+    g_vdp_r8 = (u8)((SYS_RG8SAV | 0x20) & ~0x02 | (g_ptr_hide ? 0x02 : 0));
+    vdp_wreg(8, g_vdp_r8);
     sat[0] = g_ptr_hide ? HIDE_Y : (u8)(g_ptr_y - 1);
     sat[1] = g_ptr_x; sat[2] = 0; sat[3] = 0;
     sat[4] = sat[0]; sat[5] = g_ptr_x; sat[6] = 4; sat[7] = 0;   /* 絵の番号は 4 刻み（16x16） */

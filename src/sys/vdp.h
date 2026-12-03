@@ -39,6 +39,7 @@ void vdp_split_install(void);
 void vdp_split_on(u8 top, u8 bot, u8 r23);
 void vdp_split_off(void);
 extern volatile u8 g_split_r23;
+extern u8 g_vdp_r8;                        /* R#8 にいま書いてある値（split_isr がログの範囲だけスプライトを止めて戻す） */
 
 #define VDP_PAGE1 256
 #endif

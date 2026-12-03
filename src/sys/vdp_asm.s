@@ -33,6 +33,7 @@ GLUT_LO  = 0xE0
 	.globl	_g_split_top
 	.globl	_g_split_bot
 	.globl	_g_split_stage
+	.globl	_g_vdp_r8
 
 	.area	_HOT		; RAM で実行（MEMORY_MAP の hot: 行）
 
@@ -306,6 +307,11 @@ _split_isr:
 	out	(VDP_ADDR), a
 	ld	a, #0x82		; R#2 = ページ 1
 	out	(VDP_ADDR), a
+	ld	a, (_g_vdp_r8)
+	or	a, #0x02
+	out	(VDP_ADDR), a
+	ld	a, #0x88		; R#8 の SPD = 1（ログの範囲ではスプライトを出さない。R#23 はスプライトの縦の位置にも
+	out	(VDP_ADDR), a		;   効くので、上の欄にあるポインタがログの中に映り込んだ）
 	ld	a, (_g_split_bot)
 	add	a, c
 	out	(VDP_ADDR), a
@@ -331,7 +337,11 @@ _split_isr:
 	out	(VDP_ADDR), a
 	ld	a, #0x82
 	out	(VDP_ADDR), a
-4$:	ld	a, (_g_split_top)
+4$:	ld	a, (_g_vdp_r8)
+	out	(VDP_ADDR), a
+	ld	a, #0x88		; R#8 を元に（スプライトを出す）
+	out	(VDP_ADDR), a
+	ld	a, (_g_split_top)
 	out	(VDP_ADDR), a
 	ld	a, #0x93		; R#19 = top
 	out	(VDP_ADDR), a
@@ -360,6 +370,7 @@ _g_split_r23:	.db	0
 _g_split_top:	.db	0
 _g_split_bot:	.db	0
 _g_split_stage:	.db	0
+_g_vdp_r8:	.db	0		; R#8 にいま書いてある値（sys/pointer.c が書くたびに残す）
 
 	.area	_DATA
 cur_y:	.ds	1
