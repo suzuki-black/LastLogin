@@ -8,6 +8,7 @@
 #include "common.h"
 #include "popup.h"
 #include "anim.h"
+#include "ring.h"
 #include "../far.h"
 #include "../ram.h"
 #include "../config.h"
@@ -25,6 +26,9 @@
 #include "../sys/pcm.h"
 
 #define ROWS     11             /* 1〜11 行目 */
+#define HOLD_DELAY 18          /* ↑↓ を押し続けたら、この後は続けて動かす（フレーム） */
+static u8 hold_frames;
+static u8 ptr_off;              /* 送るためにポインタを隠している */
 #define VK_NONE  0
 #define VK_TEXT  1
 #define VK_CHAT  2
@@ -182,18 +186,23 @@ static void marquee_at(const VRow *v, u8 y)
     anim_start(MQ_PAGE);
 }
 
+static u8 slot_y;               /* 0 でなければ、表ではなく輪（ページ 1）のこの行に描く（滑らかな送りの新しい行。ring.c） */
+
+/* i 行目（0〜10）に k 行目を描く。表に描いたら、輪の写しが古くなるので印を付ける */
 static void draw_row(u8 i, u16 k, u8 sel)
 {
     VRow v;
-    u8 y = ROW_Y(1 + i), bg = sel ? COL_NAVY : g_view.bg;
-    vdp_fill(0, y, SCREEN_W, ROW_H, bg);
-    if (sel) ptr_to(120, (u8)(y + 9));
+    u8 y = slot_y ? slot_y : ROW_Y(1 + i), bg = sel ? COL_NAVY : g_view.bg;
+    vdp_fill(0, slot_y ? vdp_p1(slot_y) : y, SCREEN_W, ROW_H, bg);
+    if (slot_y) { vdp_wait_cmd(); g_gpage = 1; }
+    else g_ring_dirty |= (u16)(1u << i);
+    if (sel) ptr_to(120, (u8)(ROW_Y(1 + i) + 9));
     get(k, &v);
     switch (v.kind) {
     case VK_TEXT:
         if ((v.d.attr & DA_SOUND) && !v.d.arg) break;      /* 音の説明は、再生した後に箱で出す */
         if (v.d.attr & DA_IMAGE) { g_gx = v.d.col; g_gy = y; anim_image(v.d.arg, (u8)v.d.text); break; }
-        if (v.d.attr & DA_MARQUEE) { marquee_at(&v, y); break; }
+        if (v.d.attr & DA_MARQUEE) { if (!slot_y) marquee_at(&v, y); break; }   /* 輪の行では流さない（送った後に rescan）*/
         if (v.d.text) {
             u8 fg = v.d.attr & (DA_LINK | DA_GUEST | DA_SITE) ? link_ink(bg) : v.d.color;
             txt_id(v.d.col, y, v.d.text, sel ? COL_WHITE : fg, bg);
@@ -204,6 +213,7 @@ static void draw_row(u8 i, u16 k, u8 sel)
     case VK_META: case VK_DATE: draw_meta(&v, y, bg); break;
     default: break;
     }
+    g_gpage = 0;
 }
 
 /* 見えている 11 行を描く。ページを開いたときは 1 行ずつ現れる（SPACE で待たずに） */
@@ -232,7 +242,10 @@ static void rescan(u8 images_only)
     for (i = 0; i < ROWS; i++) {
         get((u16)(g_view.top + i), &v);
         if (v.kind != VK_TEXT) continue;
-        if ((v.d.attr & DA_IMAGE) && images_only) { g_gx = v.d.col; g_gy = ROW_Y(1 + i); anim_image(v.d.arg, (u8)v.d.text); }
+        if ((v.d.attr & DA_IMAGE) && images_only) {
+            g_gx = v.d.col; g_gy = ROW_Y(1 + i); anim_image(v.d.arg, (u8)v.d.text);
+            g_ring_dirty |= (u16)(1u << i);
+        }
         if ((v.d.attr & DA_MARQUEE) && !images_only) marquee_at(&v, ROW_Y(1 + i));
     }
 }
@@ -335,7 +348,7 @@ static void press(void)
     if (popup_run(2) == 1) copy(&v);
 }
 
-/* カーソルを 1 行動かす。見えている範囲を出たら 1 行送って、空いた行だけ描く */
+/* カーソルを 1 行動かす。見えている範囲を出たら 1 行滑らかに送って、新しく出る行だけ描く */
 static void move(u8 down)
 {
     u16 old = g_view.cur;
@@ -347,13 +360,18 @@ static void move(u8 down)
         return;
     }
     draw_row((u8)(old - g_view.top), old, 0);
+    if (g_mq[MQ_PAGE].on)                            /* 流れる文字の行は、表でいまの形を輪へ写す */
+        g_ring_dirty |= (u16)(1u << ((g_mq[MQ_PAGE].dy - ROW_Y(1)) / ROW_H));
     g_view.top = (u16)(down ? g_view.top + 1 : g_view.top - 1);
-    {
-        u8 y = ui_shift_begin(ROW_Y(1), ROW_Y(1 + ROWS), (u8)!down, g_view.bg);
-        g_gpage = 0;                                 /* 送り終わってから表に描く */
-        ui_shift_end(y);
-        draw_row((u8)(g_view.cur - g_view.top), g_view.cur, 1);
-    }
+    g_ringq_y0 = ROW_Y(1);                           /* 本文の 11 行を縦スクロールで滑らかに送る（ring.c） */
+    g_ringq_rows = ROWS;
+    slot_y = ring_begin(down, g_view.bg);
+    draw_row((u8)(g_view.cur - g_view.top), g_view.cur, 1);   /* ★字を描き終えてから表示を切り替える */
+    slot_y = 0;
+    ptr_hide(1);                                     /* 送っている間はポインタを隠す（本文の中にあるので、切れて見える）。 */
+    ptr_tick();                                      /* ↑↓を離したら戻す（view_update） */
+    ptr_off = 1;
+    ring_end(down);
     if (is_page()) rescan(0);
 }
 
@@ -374,10 +392,16 @@ static void back(void)
 
 FAR(void, view_update, (void))
 {
-    u8 p = input_pressed();
+    u8 p = input_pressed(), h = input_held() & (BTN_UP | BTN_DOWN), go = p & (BTN_UP | BTN_DOWN);
     if (is_page() && anim_tick()) rescan(1);
-    if (p & BTN_DOWN) move(1);
-    if (p & BTN_UP) move(0);
+    if (!h) {                                        /* ↑↓: 押したら 1 行、押し続けたら少し待ってから続けて動かす */
+        hold_frames = 0;
+        if (ptr_off) { ptr_off = 0; ptr_hide(0); }
+    }
+    else if (hold_frames < HOLD_DELAY) hold_frames++;
+    else go = h;
+    if (go & BTN_DOWN) move(1);
+    else if (go & BTN_UP) move(0);
     if (p & BTN_OK) { ui_click(); press(); }
     if (p & BTN_CANCEL) back();
     if (input_digit() == 1 && g_view.src == VS_DOC && !is_page()) {

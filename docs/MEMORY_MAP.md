@@ -33,7 +33,7 @@
 | 7 | 6000h コード | UI_DESK | code: src/ui/popup.c src/ui/desktop.c src/ui/nightcard.c src/ui/name.c | 選択の箱・切断と保存・デスクトップ・夜の扉・ハンドル入力 |
 | 8 | 6000h コード | UI_VIEW | code: src/core/replay.c src/ui/view.c | 過去ログの再生、行を読む画面 |
 | 9 | 6000h コード | UI_INFO | code: src/ui/lists.c src/ui/people.c src/ui/memo.c src/ui/verdict.c | 受信箱・掲示板・ブックマーク・過去ログの一覧、人物メモ、メモ帳、推理の提出（メモ帳の行を同じバンクで描く） |
-| 10 | 6000h コード | UI_ANIM | code: src/ui/anim.c | ページの飾りの動き（流れる文字・画像） |
+| 10 | 6000h コード | UI_ANIM | code: src/ui/anim.c src/ui/ring.c | ページの飾りの動き（流れる文字・画像）、範囲を滑らかに送る輪 |
 | 11 | 6000h コード | BGM | code: src/sys/bgmdrv.c | OPLL の BGM と効果音のドライバ（割り込みの入口が窓 6000h をこのバンクに切り替えて呼ぶ） |
 | 12 | 6000h コード | UI_END | code: src/ui/ending.c | 結末・最終ログインの一覧・スタッフロール |
 | 13-21 | 6000h コード | - | - | コード（予備） |

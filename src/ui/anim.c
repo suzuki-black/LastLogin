@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: MIT */
 /* anim.c — ページの飾りの動き。流れる文字は、文字の帯を一度だけ裏（ページ 1）に描き、VDP の矩形の写し（HMMM）で
  * 2 フレームごとに 4 ドットずつ左へずらして表に写す。CPU は毎回数バイトのコマンドを書くだけ。
- * 帯の置き場: ページの中の 1 本は裏の y 0〜15、ステータスバーの 1 本は y 232〜247（行の送りの下書き 18〜193 と、
- * 選択の箱の退避 100〜227 を避ける）。画像は ROM のページ ART から 1 段（16 行）ずつ CPU で書く */
+ * 帯の置き場: ステータスバーの 1 本は表（ページ 0）の見えない 212〜227 行（240 行から下はスプライトの表）。
+ * ページの中の 1 本は裏（ページ 1）の、行を滑らかに送る輪（ring.c）が使っていない 16 行（輪が無ければ 0〜15）。
+ * 輪が送るときにこの帯を上書きすることがあるが、読む画面は送るたびに流し直す（view.c の rescan）。
+ * 画像は ROM のページ ART から 1 段（16 行）ずつ CPU で書く */
 #include "anim.h"
 #include "../far.h"
 #include "../ram.h"
@@ -11,20 +13,22 @@
 #include "../sys/vdp.h"
 #include "../sys/text.h"
 #include "../sys/bank.h"
+#include "ring.h"
 
 #define STEP      4             /* 1 回に動くドット（HMMM は 2 ドット単位） */
 #define EVERY     2             /* 何フレームに 1 回動くか */
 #define FLIP      32            /* 画像の絵を差し替える間隔（フレーム） */
-static const u8 strip_y[2] = { 0, 232 };
+static u16 strip[2];           /* 帯の VDP の y（ページ 1 なら 256 を足してある） */
 
 FAR(void, anim_start, (u8 k))
 {
     Marquee *m = &g_mq[k];
-    vdp_fill(0, VDP_PAGE1 + strip_y[k], SCREEN_W, ROW_H, m->bg);
-    g_ring_ok = 0;
+    strip[k] = k == MQ_STATUS ? 212 : vdp_p1(ring_free_y());
+    vdp_fill(0, strip[k], SCREEN_W, ROW_H, m->bg);
     vdp_fill(0, m->dy, SCREEN_W, ROW_H, m->bg);
-    g_gpage = 1;
-    txt_id(0, strip_y[k], m->text, m->fg, m->bg);
+    vdp_wait_cmd();
+    g_gpage = (u8)(strip[k] >> 8);
+    txt_id(0, (u8)strip[k], m->text, m->fg, m->bg);
     g_gpage = 0;
     m->w = (u16)(txt_width(txt_ptr(m->text)) * 8);
     m->pos = SCREEN_W;
@@ -43,9 +47,9 @@ static void step(u8 k)
     if (m->pos >= 0) {
         u16 n = (u16)(SCREEN_W - m->pos);
         if (n > m->w) n = m->w;
-        if (n) vdp_hmmm(0, VDP_PAGE1 + strip_y[k], (u16)m->pos, m->dy, n, ROW_H);
+        if (n) vdp_hmmm(0, strip[k], (u16)m->pos, m->dy, n, ROW_H);
     } else {
-        vdp_hmmm((u16)-m->pos, VDP_PAGE1 + strip_y[k], 0, m->dy, (u16)(m->w + m->pos), ROW_H);
+        vdp_hmmm((u16)-m->pos, strip[k], 0, m->dy, (u16)(m->w + m->pos), ROW_H);
     }
     end = (s16)(m->pos + (s16)m->w);
     if (end >= 0 && end < SCREEN_W) vdp_fill((u16)end, m->dy, STEP, ROW_H, m->bg);

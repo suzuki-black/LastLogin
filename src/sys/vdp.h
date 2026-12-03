@@ -32,6 +32,7 @@ void vdp_copy(u16 sy, u16 dy, u16 h);                      /* 幅いっぱいの
 void vdp_lmmm_timp(u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h);  /* 色 0 を飛ばして写す（アイコン） */
 void vdp_hmmm(u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h); /* 矩形を写す（x と w は偶数。流れる文字） */
 void vdp_wait_vsync(void);
+u16 vdp_p1(u8 y);                          /* ページ 1 の行 y の番地（256 + y） */
 
 /* 画面の途中で表示を切り替える（vdp_asm.s の split_isr）。[top, bot) の行だけをページ 1・縦スクロール r23 で出す。
  * on と off は中で VBLANK を待ってから切り替える。r23 は動かしている間に g_split_r23 へ書けば、次のフレームから効く */

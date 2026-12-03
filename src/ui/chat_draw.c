@@ -1,12 +1,10 @@
 /* SPDX-License-Identifier: MIT */
 /* chat_draw.c — チャット画面の描画（仕様 §8.1）。CGI チャットの再現: 上から題字、部屋の名前、発言欄とボタン、
  * 入室者、ログ（新しい発言が上）、状態。1 行は「名前＞本文」と右端の時刻。名前は人物ごとの色。
- * ログを読み進める（↑↓）ときは、ログの範囲だけをページ 1 の「輪」で見せ、縦スクロール（R#23）で 2 ドットずつ滑らかに送る。
- * 輪: ページ 1 の 256 行を、ログの 8 行ぶんの窓が回る輪として使う（窓の上端は 16 の倍数）。送るときは、窓のすぐ外に
- * 新しい行を描き、R#23 を 16 ドット動かす。その間に表（ページ 0）を VDP の写しで送り終えた形にしておき、最後に
- * 表示をページ 0 に戻す。輪はページ 1 のほかの使い道（選択の箱の退避など）が書いたら作り直す（g_ring_ok） */
+ * ログを読み進める（↑↓）ときは、ログの範囲だけを縦スクロール（R#23）で 2 ドットずつ滑らかに送る（ring.c） */
 #include "chat.h"
 #include "common.h"
+#include "ring.h"
 #include "../ram.h"
 #include "../config.h"
 #include "../data/text_ids.h"
@@ -114,77 +112,19 @@ void chat_blank_log(void)
     for (w = 0; w < BLANK_FRAMES; w++) vdp_wait_vsync();
 }
 
-#define LOG_Y0  ROW_Y(LOG_ROW0)
-#define LOG_Y1  ROW_Y(LOG_ROW0 + LOG_ROWS)
-#define LOG_H   (ROW_H * LOG_ROWS)
-#define SCROLL_STEP 2           /* 1 フレームに動くドット（16 / 2 = 8 フレームで 1 行。表を写し終えるのとほぼ同じ） */
-
-/* ページ 1 の行 y の VDP の番地。★`VDP_PAGE1 + y`（y は u8）と書くと、SDCC 4.x は上位バイトを 0 と決めつけて
- * `ld l,a / inc h` にし、H に残っていた値で範囲外の行を指した（塗りが黙って消えた）。上位バイトを決め打ちにする */
-static u16 p1(u8 y)
-{
-    u16 v = y;
-    v |= VDP_PAGE1;
-    return v;
-}
-
-/* 表へ写す帯の順番待ち（送りを動かしながら、VDP が空くたびに 1 本ずつ渡す。待つと動きが止まるため） */
-static u8 q_sy[4], q_dy[4], q_h[4], q_n, q_i;
-
-/* 輪の行 rl から h 行を、表の行 dy へ写す帯を並べる（輪の 255 行目を越えるところで 2 つに分ける） */
-static void ring_to_front(u8 rl, u8 dy, u8 h)
-{
-    u16 first = (u16)(256 - rl);
-    if (h > first) {
-        q_sy[q_n] = rl; q_dy[q_n] = dy; q_h[q_n++] = (u8)first;
-        dy = (u8)(dy + first); h = (u8)(h - first); rl = 0;
-    }
-    q_sy[q_n] = rl; q_dy[q_n] = dy; q_h[q_n++] = h;
-}
-
-static void q_pump(void)
-{
-    if (q_i < q_n && !vdp_busy()) { vdp_copy(p1(q_sy[q_i]), q_dy[q_i], q_h[q_i]); q_i++; }
-}
-
-/* older: 古い方へ（中身が上へ動き、下に 1 行出る）。そうでなければ新しい方へ（中身が下へ、上に 1 行） */
+/* older: 古い方へ（中身が上へ動き、下に 1 行出る）。そうでなければ新しい方へ（中身が下へ、上に 1 行）。
+ * ログの範囲だけを縦スクロールで滑らかに送る（ring.c） */
 void chat_scroll(u8 older)
 {
     const LogRow *r = display_row((u8)(older ? g_view_off + LOG_ROWS - 1 : g_view_off));
-    u8 top, slot, k;
-    if (!g_ring_ok) {                                /* 表のログを輪の 64〜191 行へ（窓の上端を 16 の倍数にする） */
-        vdp_copy(LOG_Y0, VDP_PAGE1 + 64, LOG_H);
-        g_ring_b = (u8)(64 - LOG_Y0);
-        g_ring_ok = 1;
-    }
-    top = (u8)(LOG_Y0 + g_ring_b);
-    slot = older ? (u8)(top + LOG_H) : (u8)(top - ROW_H);
-    vdp_fill(0, p1(slot), SCREEN_W, ROW_H, CHAT_BG);   /* 新しい行を、窓のすぐ外に描く（まだ見えない） */
-    vdp_wait_cmd();
-    g_gpage = 1;
+    u8 slot;
+    g_ringq_y0 = ROW_Y(LOG_ROW0);
+    g_ringq_rows = LOG_ROWS;
+    slot = ring_begin(older, CHAT_BG);
+    g_gpage = 1;                                     /* ★字を描き終えてから表示を切り替える（ring_end） */
     if (r) row_body(r, slot);
     g_gpage = 0;
-    /* ★字を描き終えてから表示を切り替える。切り替えている間は CPU が長く割り込みを止めないこと（境目がずれる）。
-     *   この後は VDP の写しと待つだけ */
-    q_n = q_i = 0;
-    ring_to_front(slot, older ? LOG_Y1 - ROW_H : LOG_Y0, ROW_H);
-    if (older) ring_to_front((u8)(top + ROW_H), LOG_Y0, LOG_H - ROW_H);
-    else ring_to_front(top, LOG_Y0 + ROW_H, LOG_H - ROW_H);
-    /* ★表示を切り替えている間、VDP に触るのは VBLANK の直後だけにする。VDP を読む・書く間は割り込みを止めるので
-     *   （R800 は VDP の I/O ごとに待たされ、1 回で行の何分の 1 にもなる）、境目の割り込みが遅れて 1 行ずれる */
-    vdp_split_on(LOG_Y0, LOG_Y1, g_ring_b);          /* ログの範囲は輪を見せる（表はこの後、裏で送る） */
-    for (k = SCROLL_STEP; k <= ROW_H; k += SCROLL_STEP) {
-        q_pump();
-        vdp_wait_vsync();
-        g_split_r23 = (u8)(older ? g_ring_b + k : g_ring_b - k);
-    }
-    g_ring_b = g_split_r23;
-    for (;;) {                                       /* 表が送り終わってから、表示を表に戻す */
-        q_pump();
-        if (q_i >= q_n && !vdp_busy()) break;
-        vdp_wait_vsync();
-    }
-    vdp_split_off();
+    ring_end(older);
 }
 
 void chat_draw_buttons(void)

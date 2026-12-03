@@ -99,6 +99,15 @@ void vdp_lmmm_timp(u16 sx, u16 sy, u16 dx, u16 dy, u16 w, u16 h)
     run(0x98, 0);                      /* LMMM, TIMP: 色 0 を飛ばす */
 }
 
+/* ★`VDP_PAGE1 + y`（y は u8）と書くと、SDCC 4.x は上位バイトを 0 と決めつけて `ld l,a / inc h` にすることがあり、
+ *   H に残っていた値で範囲外の行を指した（塗りが黙って消えた）。上位バイトを決め打ちにする */
+u16 vdp_p1(u8 y)
+{
+    u16 v = y;
+    v |= VDP_PAGE1;
+    return v;
+}
+
 void vdp_wait_vsync(void)
 {
     u16 j = SYS_JIFFY;
