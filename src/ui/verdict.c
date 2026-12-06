@@ -128,7 +128,9 @@ FAR(void, verdict_update, (void))
     if ((p & BTN_UP) && g_cursor) g_cursor--;
     if (old != g_cursor) { row(old); row(g_cursor); g_vcur = g_cursor; }
     if (p & BTN_CANCEL) { screen_change(&scr_chat); return; }
-    if ((p & (BTN_LEFT | BTN_RIGHT)) && counter[g_cursor]) {
+    /* ★答えの欄（1〜4 と託す相手）。前は counter[g_cursor] が 0 でないかで見ていて、(1) の欄（N_V1 = 0）だけ
+     *   値を変えられなかった（ナビゲーションモードの自動操縦の試験で見つかった） */
+    if ((p & (BTN_LEFT | BTN_RIGHT)) && (g_cursor < R_EV || g_cursor == R_TO)) {
         step_value(g_cursor, (s8)(p & BTN_RIGHT ? 1 : -1));
         psg_beep(0x100, 2);
         row(g_cursor);
@@ -142,7 +144,7 @@ FAR(void, verdict_update, (void))
         return;
     }
     if (g_cursor == R_GO) { submit(); return; }
-    if (counter[g_cursor]) { step_value(g_cursor, 1); row(g_cursor); }
+    if (g_cursor < R_EV || g_cursor == R_TO) { step_value(g_cursor, 1); row(g_cursor); }
 }
 
 SCREEN(scr_verdict, verdict_init, verdict_update, verdict_draw, 0)

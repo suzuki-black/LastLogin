@@ -10,7 +10,10 @@ static u8 read_keys(void)
 {
     u8 r8 = (u8)~bios_snsmat(8);
     u8 r7 = (u8)~bios_snsmat(7);
+    u8 r2 = (u8)~bios_snsmat(2);
     u8 b = 0;
+    if (r2 & 0x40) b |= BTN_KEY_A;
+    if (r2 & 0x80) b |= BTN_KEY_B;
     if (r8 & 0x20) b |= BTN_UP;
     if (r8 & 0x40) b |= BTN_DOWN;
     if (r8 & 0x10) b |= BTN_LEFT;

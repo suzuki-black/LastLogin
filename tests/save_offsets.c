@@ -19,6 +19,8 @@ int main(void)
     printf("set ::O(rpt_night) %u\n", (unsigned)offsetof(SaveData, rpt_night));
     printf("set ::O(opened) %u\n", (unsigned)offsetof(SaveData, opened));
     printf("set ::O(endings_seen) %u\n", (unsigned)offsetof(SaveData, endings_seen));
+    printf("set ::O(settings) %u\n", (unsigned)offsetof(SaveData, settings));
+    printf("set ::O(flags) %u\n", (unsigned)offsetof(SaveData, flags));
     printf("set ::O(vm_end) %u\n", (unsigned)offsetof(ScnVm, end));
     printf("set ::O(size) %u\n", (unsigned)sizeof(SaveData));
     return 0;

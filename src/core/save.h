@@ -54,6 +54,7 @@ typedef struct {
 #define SET_AUTO_RELOAD 0x01
 #define SET_BGM_OFF     0x02
 #define SET_PCM_OFF     0x04
+#define SET_NAV         0x10        /* ナビゲーションモード: 最短クリアの次の行動を色違いのポインタで指す（隠しコンフィグ。ui/nav.c） */
 #define SET_CAPTION     0x08        /* 録音を再生した後に、音の説明を 1 行出す（タイトルで切り替える。SCENARIO.md §7.3） */
 
 extern SaveData g_save;    /* 実体は ram.c（MSX）/ tests/pc_stubs.c（PC） */

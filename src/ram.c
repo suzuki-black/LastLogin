@@ -63,6 +63,7 @@ u8 g_ringq_rows;
 u8 g_dial_tried;
 u8 g_desk_last, g_desk_frames;
 u8 g_ptr_x, g_ptr_y, g_ptr_tx, g_ptr_ty, g_ptr_hide, g_ptr_moved;
+u8 g_nav_x, g_nav_y, g_nav_on, g_nav_moved;
 ScnVm g_vm;
 u8 g_doc_count;
 u8 g_doclist[DOCLIST_MAX];

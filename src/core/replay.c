@@ -121,6 +121,7 @@ u8 log_clue(u8 night, u16 k)
 /* 別のバンク（メモ帳・推理の提出）から呼ぶ入口。行は g_logrow に入れる */
 FAR(u8, log_get, (u16 night, u16 k)) { return log_replay((u8)night, k, &g_logrow); }
 FAR(u8, log_clue_far, (u16 night, u16 k)) { return log_clue((u8)night, k); }
+FAR(u16, log_rows_far, (u16 night)) { return log_rows((u8)night); }
 
 /* その夜のチャットの行の数（過去ログの終わり） */
 u16 log_rows(u8 night)

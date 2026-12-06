@@ -32,6 +32,12 @@ JUKE_END_BITTER	Ending: A Bitter Morning
 JUKE_END_LIGHT	Ending: The Same Old Room
 JUKE_END_QUIET	Ending: A Quiet Winter
 TITLE_HELP	Up/Down:Select SPACE:OK ESC:Diag
+CFG_TITLE	Hidden Config
+CFG_JUKE	Sound Test
+CFG_NAV_OFF	Navigation Mode: OFF
+CFG_NAV_ON	Navigation Mode: ON
+CFG_NAV_NOTE	(When ON, a pink pointer shows what to do next.)
+CFG_HELP	Up/Down: Select  SPACE: OK  ESC: Title
 TITLE_TELEHO	Telehodai!
 TITLE_COPY	(C)2026 suzuki-black
 
@@ -193,6 +199,7 @@ PV_NO	No
 CHAT_BTN_ASK	Ask
 ASK_WHO	Who will you ask?
 ASK_WHAT	What will you ask?
+ASK_MORE	(more...)
 ASK_NONE	(Nothing to ask this person right now.)
 ASK_NOBODY	(There is no one to ask.)
 MAIL_NEW	1: New (request)  Up/Down: Select  SPACE: Open  ESC: Close

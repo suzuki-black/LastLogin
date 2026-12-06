@@ -2,6 +2,8 @@
 /* popup.c — 選択の箱と、切断から保存までの流れ。箱の下になる本文（4〜11 行）は裏（ページ 1 の y 100〜）へ
  * 写しておき、閉じたら戻す（描き直すより速い）。ページ 1 の 66〜81 は行の差し込みの下書きに使うので避ける */
 #include "popup.h"
+#include "nav.h"
+#include "../core/save.h"
 #include "screen.h"
 #include "common.h"
 #include "savedisk.h"
@@ -38,6 +40,20 @@ static void item(u8 i, u8 sel)
     if (sel) ptr_to(BOX_X + 96, (u8)(y + 9));
 }
 
+/* ナビゲーションモード: 指す項目に桃色のポインタを出す（ui/nav.c） */
+static void nav_item(u8 n)
+{
+    u16 want;
+    u8 i;
+    nav_off();
+    if (!(g_save.settings & SET_NAV)) return;
+    want = nav_popup(g_popup[0]);
+    if (!want) return;
+    if (!n) { nav_to(40 * 8 + 16, (u8)(ROW_Y(5) + 9)); return; }
+    for (i = 0; i < n; i++) if (g_popup[i + 1] == want) { nav_to(BOX_X + 96, (u8)(ROW_Y(5 + i) + 9)); return; }
+    for (i = 0; i < n; i++) if (g_popup[i + 1] == T_ASK_MORE) { nav_to(BOX_X + 96, (u8)(ROW_Y(5 + i) + 9)); return; }   /* 次の組にある */
+}
+
 /* 題は 4 行目、選択肢は 5〜11 行目（7 件まで）。箱は 4〜11 行目の中に収める（下は退避してある） */
 static void draw(u8 n)
 {
@@ -47,6 +63,7 @@ static void draw(u8 n)
     txt_id(8, ROW_Y(4), g_popup[0], COL_BLUE, COL_WHITE);
     for (i = 0; i < n; i++) item(i, (u8)(i == 0));
     if (!n) { txt_id(40, ROW_Y(5), T_POPUP_OK, COL_GRAY, COL_WHITE); ptr_to(40 * 8 + 16, (u8)(ROW_Y(5) + 9)); }
+    nav_item(n);
 }
 
 static void frame(void)
@@ -135,30 +152,50 @@ FAR(void, disconnect_run, (u8 ask))
 /* ---- 依頼と突きつけで、相手と依頼を選ぶ ---- */
 static const u16 npc_names[NPC_COUNT] = { NPC_NAME_IDS };
 
+/* 箱に収まらない数（POPUP_MAX を超える）の項目を、POPUP_MAX - 1 件ずつめくって選ぶ。最後の項目は「（ほか）」。
+ * ★前は POPUP_MAX 件で打ち切っていて、ゆきうさぎに頼める依頼が 8 件を超えると「病院に問い合わせてもらう」が
+ *   出ず、選べなかった（ナビゲーションモードの自動操縦の試験で見つかった）。返すのは 1..n（0 = やめた） */
+static u8 pick_paged(u16 title, const u16 *labels, u8 n)
+{
+    u8 off = 0, k, m, per = POPUP_MAX - 1;
+    for (;;) {
+        if (n <= POPUP_MAX) m = n;
+        else m = (u8)(n - off < per ? n - off : per);
+        for (k = 0; k < m; k++) g_popup[k + 1] = labels[off + k];
+        g_popup[0] = title;
+        if (n > POPUP_MAX) g_popup[++m] = T_ASK_MORE;
+        k = popup_run(m);
+        if (!k) return 0;
+        if (n > POPUP_MAX && k == m) { off = (u8)(off + per >= n ? 0 : off + per); continue; }
+        return (u8)(off + k);
+    }
+}
+
 FAR(u8, pick_npc, (u16 mask, u16 title))
 {
-    u8 ids[POPUP_MAX], n = 0, k;
-    for (k = 1; k <= NPC_COUNT && n < POPUP_MAX; k++) {
+    u8 ids[NPC_COUNT], n = 0, k;
+    u16 labels[NPC_COUNT];
+    for (k = 1; k <= NPC_COUNT; k++) {
         if (!(mask & (1 << (k - 1)))) continue;
         ids[n] = k;
-        g_popup[++n] = npc_names[k - 1];
+        labels[n++] = npc_names[k - 1];
     }
     if (!n) { popup_msg(T_ASK_NOBODY); return 0; }
-    g_popup[0] = title;
-    k = popup_run(n);
+    k = pick_paged(title, labels, n);
     return k ? ids[k - 1] : 0;
 }
 
+#define REQ_LIST_MAX 32
 FAR(u8, pick_req, (u8 npc))
 {
-    u8 ids[POPUP_MAX], n = 0, t, nt = req_types();
-    for (t = 0; t < nt && n < POPUP_MAX; t++) {
+    u8 ids[REQ_LIST_MAX], n = 0, t, nt = req_types();
+    u16 labels[REQ_LIST_MAX];
+    for (t = 0; t < nt && n < REQ_LIST_MAX; t++) {
         if (!req_avail(t, npc)) continue;
         ids[n] = t;
-        g_popup[++n] = req_label(t);
+        labels[n++] = req_label(t);
     }
     if (!n) { popup_msg(T_ASK_NONE); return REQ_NONE; }
-    g_popup[0] = T_ASK_WHAT;
-    t = popup_run(n);
+    t = pick_paged(T_ASK_WHAT, labels, n);
     return t ? ids[t - 1] : REQ_NONE;
 }

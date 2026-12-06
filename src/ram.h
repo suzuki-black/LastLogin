@@ -76,7 +76,8 @@ extern u16 g_ring_dirty;      /* 表で描き直した範囲の行（ビット�
 extern u8 g_ringq_y0, g_ringq_rows; /* 次に送る範囲（ui/ring.c の ring_begin に渡す） */
 extern u8 g_dial_tried;        /* この夜、一度かけて話し中だった */
 extern u8 g_desk_last, g_desk_frames;   /* デスクトップのダブルクリック（1 回目に押したアイコンと、それからのフレーム） */
-extern u8 g_ptr_x, g_ptr_y, g_ptr_tx, g_ptr_ty, g_ptr_hide, g_ptr_moved;   /* マウスのポインタの演出（sys/pointer.c） */
+extern u8 g_ptr_x, g_ptr_y, g_ptr_tx, g_ptr_ty, g_ptr_hide, g_ptr_moved;
+extern u8 g_nav_x, g_nav_y, g_nav_on, g_nav_moved;   /* ナビゲーションモードのポインタ（sys/pointer.c） */   /* マウスのポインタの演出（sys/pointer.c） */
 extern u8 g_vev[3], g_vpick, g_vcur;   /* 推理の提出: 添える証拠（メモの欄 + 1）、メモ帳で選んでいる欄、カーソル */
 extern u8 g_ending, g_end_sec, g_end_frames;   /* 結末の画面: 選ばれた結末、出している区切り、流すフレーム */
 extern u16 g_end_line;

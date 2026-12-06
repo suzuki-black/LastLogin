@@ -498,9 +498,12 @@ proc phase_nodisk {} {
     run_steps
 }
 
+# ほかの検査（openmsx/nav.tcl）が手続きだけを使うときは、::LIB_ONLY を立ててから source する
+if {![info exists ::LIB_ONLY]} {
 if {[info exists ::env(NODISK)]} {
     after time 1.0 [list wait_ready phase_nodisk 80]
 } else {
     after time 1.0 [list wait_ready phase1 80]
 }
 after time 2200 {say "NG   全体の時間切れ" ; incr ::fail ; finish}
+}

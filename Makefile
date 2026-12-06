@@ -59,13 +59,13 @@ LDFLAGS  := -mz80 --no-std-crt0 --code-loc 0x4010 --data-loc 0xC000 \
 
 CSRC     := $(wildcard src/*.c src/sys/*.c src/core/*.c src/ui/*.c)
 ASRC     := $(filter-out src/sys/crt0.s,$(wildcard src/sys/*.s))
-GENH     := src/data/rompages.h src/data/screens.h src/data/text_ids.h src/data/bgm_data.h src/data/pcm_data.h src/data/scn_ids.h src/data/art_ids.h
+GENH     := src/data/rompages.h src/data/screens.h src/data/text_ids.h src/data/bgm_data.h src/data/pcm_data.h src/data/scn_ids.h src/data/art_ids.h src/data/route.h
 HDRS     := $(wildcard src/*.h src/*/*.h) $(GENH)
 COBJ     := $(patsubst src/%.c,$(OBJ)/%.rel,$(CSRC))
 AOBJ     := $(patsubst src/%.s,$(OBJ)/%.rel,$(ASRC)) $(OBJ)/far_stubs.rel
 CRT0     := $(OBJ)/sys/crt0.rel
 
-.PHONY: all test lint walk run check check-nodisk check-msx2 clean
+.PHONY: all test lint walk route run check check-nav check-nodisk check-msx2 clean
 
 all: $(ROM) $(DSK)
 
@@ -86,6 +86,9 @@ $(B)/scn.stamp: tools/build_scn.py tools/build_doc.py tools/build_art.py tools/b
 	@touch $@
 src/data/scn_ids.h src/data/art_ids.h: $(B)/scn.stamp
 	@:
+
+src/data/route.h: tools/build_route.py data/nav/route.csv
+	$(PYTHON) tools/build_route.py $@
 
 $(B)/bgm.stamp: tools/mml.py $(wildcard data/bgm/*.mml)
 	@mkdir -p $(B)
@@ -154,6 +157,14 @@ walk: $(B)/scn.stamp
 	@mkdir -p $(B)/tests
 	gcc -std=c99 -O2 -Wall -Wextra -Werror -Isrc -o $(B)/tests/walk tests/walk.c $(CORE_PC)
 	$(B)/tests/walk $(WALK)
+	gcc -std=c99 -O2 -Wall -Wextra -Werror -Isrc -o $(B)/tests/route tests/route.c $(CORE_PC)
+	$(B)/tests/route --check
+
+# ナビゲーションモードの道筋を探す（真犯人逮捕＋シオンが助かる、行動の少ない道。tests/route.c）
+route: $(B)/scn.stamp
+	@mkdir -p $(B)/tests
+	gcc -std=c99 -O2 -Wall -Wextra -Werror -Isrc -o $(B)/tests/route tests/route.c $(CORE_PC)
+	$(B)/tests/route $(ROUTE)
 
 # ---- openMSX ----
 run: all
@@ -179,6 +190,19 @@ check: all $(B)/save_offsets.tcl
 	@$(call KILL_RUN,run)
 	@cat $(B)/run/check.txt
 	@tail -1 $(B)/run/check.txt | grep -q "RESULT PASS"
+
+# ナビゲーションモードの検査: 桃色のポインタだけを見て最後まで遊び、真犯人逮捕＋シオンが助かる結末に着くか（20 分ほど）
+check-nav: all $(B)/save_offsets.tcl
+	@rm -rf $(B)/runnav && mkdir -p $(B)/runnav
+	@cp $(ROM) $(B)/runnav/LastLogin.rom
+	@$(PYTHON) tools/mkblank_dsk.py $(B)/runnav/save.dsk >/dev/null
+	@$(OMSX_COPY)
+	-OUT=$(abspath $(B))/runnav/check.txt SHOTDIR=$(abspath $(B))/runnav MAP=$(abspath $(MAP)) timeout 3600 \
+	  $(OPENMSX_T) -machine $(MACHINE) -carta $(abspath $(B))/runnav/LastLogin.rom -romtype ASCII8 \
+	  -diska $(abspath $(B))/runnav/save.dsk -script $(abspath openmsx/nav.tcl) >/dev/null 2>&1
+	@$(call KILL_RUN,runnav)
+	@grep -v "^ " $(B)/runnav/check.txt
+	@tail -1 $(B)/runnav/check.txt | grep -q "RESULT PASS"
 
 check-nodisk: all $(B)/save_offsets.tcl
 	@rm -rf $(B)/run3 && mkdir -p $(B)/run3

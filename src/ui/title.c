@@ -78,10 +78,19 @@ static void blink(void)
                  (!k || (bits >> k) & 1) ? COL_GREEN : COL_DGRAY);
 }
 
+/* 隠しコマンド: ↑↑↓↓←→←→ B A（B・A はキーボードの B キー・A キー。ほかのプロジェクトと同じ）で隠しコンフィグへ */
+static const u8 konami[10] = { BTN_UP, BTN_UP, BTN_DOWN, BTN_DOWN, BTN_LEFT, BTN_RIGHT, BTN_LEFT, BTN_RIGHT, BTN_KEY_B, BTN_KEY_A };
+static u8 konami_n;
+
 FAR(void, title_update, (void))
 {
-    u8 p = input_pressed();
+    u8 p = input_pressed(), key = (u8)(p & (BTN_UP | BTN_DOWN | BTN_LEFT | BTN_RIGHT | BTN_KEY_A | BTN_KEY_B));
     blink();
+    if (key) {
+        if (key == konami[konami_n]) konami_n++;
+        else konami_n = (u8)(key == konami[0]);
+        if (konami_n == sizeof konami) { konami_n = 0; psg_beep(0x60, 6); screen_change(&scr_config); return; }
+    }
     if (p & (BTN_UP | BTN_DOWN)) {
         g_cursor = (u8)((g_cursor + (p & BTN_DOWN ? 1 : items() - 1)) % items());
         psg_beep(0x100, 2);
@@ -124,3 +133,47 @@ FAR(void, title_draw, (void))
 }
 
 SCREEN(scr_title, title_init, title_update, title_draw, 0)
+
+/* ---- 隠しコンフィグ（タイトルで ↑↑↓↓←→←→ B A）: サウンドテスト・ナビゲーションモード ---- */
+#define CFG_ROW 4
+#define CFG_COL 10
+#define CFG_N   2
+
+static void cfg_items(void)
+{
+    u16 ids[CFG_N] = { T_CFG_JUKE, T_CFG_NAV_OFF };
+    u8 i;
+    if (g_save.settings & SET_NAV) ids[1] = T_CFG_NAV_ON;
+    for (i = 0; i < CFG_N; i++) {
+        u8 sel = (u8)(i == g_cursor);
+        vdp_fill((CFG_COL - 3) * 8, ROW_Y(CFG_ROW + i * 2), 48 * 8, ROW_H, COL_BLACK);
+        if (sel) ui_row_at((u8)(CFG_ROW + i * 2), CFG_COL - 3, T_TITLE_CURSOR, COL_YELLOW, COL_BLACK);
+        ui_row_at((u8)(CFG_ROW + i * 2), CFG_COL, ids[i], sel ? COL_YELLOW : COL_WHITE, COL_BLACK);
+    }
+    ui_row_at(CFG_ROW + 3, CFG_COL, T_CFG_NAV_NOTE, COL_GRAY, COL_BLACK);
+}
+
+FAR(void, config_init, (void)) { g_cursor = 0; }
+
+FAR(void, config_update, (void))
+{
+    u8 p = input_pressed();
+    if (p & (BTN_UP | BTN_DOWN)) { g_cursor ^= 1; psg_beep(0x100, 2); cfg_items(); }
+    if (p & BTN_OK) {
+        psg_beep(0x80, 4);
+        if (g_cursor == 0) { screen_change(&scr_juke); return; }
+        g_save.settings ^= SET_NAV;                     /* 次に保存したときにディスクへ */
+        cfg_items();
+    }
+    if (p & BTN_CANCEL) screen_change(&scr_title);
+}
+
+FAR(void, config_draw, (void))
+{
+    ui_clear(COL_BLACK);
+    ui_row_at(1, 4, T_CFG_TITLE, COL_YELLOW, COL_BLACK);
+    cfg_items();
+    ui_row_at(12, 1, T_CFG_HELP, COL_GRAY, COL_BLACK);
+}
+
+SCREEN(scr_config, config_init, config_update, config_draw, 0)

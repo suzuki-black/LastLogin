@@ -8,6 +8,8 @@ void ptr_init(void);            /* スプライトの絵と色を書く（起動
 void ptr_to(u16 x, u8 y);       /* ポインタの行き先（画面のドット） */
 void ptr_tick(void);            /* 毎フレーム: 行き先へ少し近づく */
 void ptr_hide(u8 hide);         /* 1 = 隠す（夜の扉・ダイヤラなど） */
+void nav_to(u16 x, u8 y);       /* ナビのポインタ（桃色）の行き先（ui/nav.c） */
+void nav_off(void);
 void ui_click(void);            /* マウスのクリック音（PCM） */
 void ui_dclick(void);           /* ダブルクリックの音 */
 #endif

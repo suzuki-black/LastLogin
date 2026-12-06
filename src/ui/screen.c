@@ -7,6 +7,8 @@
 #include "../sys/input.h"
 #include "../sys/psg.h"
 #include "../sys/pointer.h"
+#include "../core/save.h"
+#include "nav.h"
 
 #define cur      g_screen_cur
 #define next_scr g_screen_next
@@ -36,6 +38,8 @@ void screen_run(void)
         if (next_scr) apply_change();
         g_ui_state = UIS_IDLE;
         cur->update();
+        if (g_save.settings & SET_NAV) nav_screen();       /* ナビゲーションモード（隠しコンフィグ） */
+        else nav_off();
         if (g_dirty && !next_scr) {
             g_dirty = 0;
             g_ui_state = UIS_BUSY;

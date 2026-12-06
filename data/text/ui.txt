@@ -31,6 +31,13 @@ JUKE_END_BITTER	結末: 苦い朝
 JUKE_END_LIGHT	結末: いつもの部屋
 JUKE_END_QUIET	結末: 静かな冬
 TITLE_HELP	↑↓：選ぶ　SPACE：決定　ESC：診断
+# 隠しコンフィグ（タイトルで ↑↑↓↓←→←→ B A）
+CFG_TITLE	隠しコンフィグ
+CFG_JUKE	サウンドテスト
+CFG_NAV_OFF	ナビゲーションモード　切
+CFG_NAV_ON	ナビゲーションモード　入
+CFG_NAV_NOTE	（入にすると、次にすることを桃色のポインタで指す）
+CFG_HELP	↑↓：選ぶ　SPACE：決定　ESC：タイトル
 TITLE_TELEHO	テレホタイム
 TITLE_COPY	(C)2026 suzuki-black
 
@@ -202,6 +209,7 @@ PV_NO	しない
 CHAT_BTN_ASK	頼む
 ASK_WHO	誰に頼みますか？
 ASK_WHAT	何を頼みますか？
+ASK_MORE	（ほかの頼みごと・人）
 ASK_NONE	（いま、その人に頼めることは思いつかない）
 ASK_NOBODY	（頼める人がいない）
 MAIL_NEW	1：新規作成（頼みごと）　↑↓：選ぶ　SPACE：開く　ESC：閉じる

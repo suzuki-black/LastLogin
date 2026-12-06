@@ -133,6 +133,9 @@ u8 memo_clue(const MemoRef *m)
     return d.attr & DA_CLUE ? d.arg : 0xFE;
 }
 
+/* ナビ（ui/nav.c）から: i 番の欄の手がかり（空きは 0xFE） */
+FAR(u8, memo_clue_at, (u8 i)) { return g_save.memo[i].stream ? memo_clue(&g_save.memo[i]) : 0xFE; }
+
 static void contra(u8 first, u8 second)
 {
     u8 mask = g_save.met, npc, k;
