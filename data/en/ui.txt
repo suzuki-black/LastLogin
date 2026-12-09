@@ -77,6 +77,14 @@ WD_3	(Thu)
 WD_4	(Fri)
 WD_5	(Sat)
 WD_6	(Sun)
+# 依頼の報告の日付では曜日を省く（受信箱の欄に収める。文書の日付と同じ）
+DWD_0	{sp}
+DWD_1	{sp}
+DWD_2	{sp}
+DWD_3	{sp}
+DWD_4	{sp}
+DWD_5	{sp}
+DWD_6	{sp}
 NIGHT_HELP	SPACE: Dial up
 NIGHT_NONE	The rest has not been written yet.
 NIGHT_NONE2	(Coming after docs/SCENARIO.md is approved)

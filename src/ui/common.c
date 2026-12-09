@@ -96,7 +96,8 @@ void ui_netstatus(void)
 u8 ui_date(u8 cx, u8 y, u16 when, u8 fg, u8 bg)
 {
     static const u8 mdays[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
-    static const u16 wd[7] = { T_WD_0, T_WD_1, T_WD_2, T_WD_3, T_WD_4, T_WD_5, T_WD_6 };
+    /* 曜日は別の文言（英語版は空白にして、受信箱の日付の欄に収める。夜の扉の曜日は WD_*） */
+    static const u16 wd[7] = { T_DWD_0, T_DWD_1, T_DWD_2, T_DWD_3, T_DWD_4, T_DWD_5, T_DWD_6 };
     const u8 *h = scn_night((u8)(when >> 11));
     u16 min = when & 2047, yr = (u16)(1900 + h[5]);
     u8 mo = h[6], dy = h[7], w = h[8];

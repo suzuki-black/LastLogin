@@ -86,6 +86,14 @@ WD_3	（木）
 WD_4	（金）
 WD_5	（土）
 WD_6	（日）
+# 依頼の報告の日付（ui_date。受信箱・メール・メモ帳）に挟む曜日
+DWD_0	（月）
+DWD_1	（火）
+DWD_2	（水）
+DWD_3	（木）
+DWD_4	（金）
+DWD_5	（土）
+DWD_6	（日）
 NIGHT_HELP	SPACE：ダイヤルアップ接続へ
 NIGHT_NONE	この先は、まだ書かれていません。
 NIGHT_NONE2	（docs/SCENARIO.md の承認の後に書きます）
