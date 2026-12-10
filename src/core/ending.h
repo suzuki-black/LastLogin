@@ -15,6 +15,7 @@
 #define V_TO_NOONE 11           /* ⑥ 誰にも言わない */
 #define EV_MAX 3                /* 添える証拠（メモ）の数 */
 #define END_NONE 0xFF
+u8   ending_lurk(void);          /* 第 1 夜を一度も発言しないまま終えたか（そうなら印を立てる） */
 #define LS_TEXT 0               /* 行の形 */
 #define LS_HEAD 1
 #define LS_BREAK 2

@@ -106,6 +106,8 @@ def check_hints():
         traits = KIND_TRAITS.get(r["kind"])
         if not traits or r["npc"] in ("*", "SHION"):
             continue
+        if r["req"] == "*" and "talked" in r["cond"]:   # 顔なじみでない人の断り（性格ではなく「まだ話していない」が理由。DECISIONS #67）
+            continue
         best = max(hints.get((r["npc"], t), 0) for t in traits)
         if best < 2:
             errors.append(f"requests.csv:{n}: {r['npc']} の {r['kind']} に、第 {REQUEST_NIGHT} 夜より前の性格の手がかり"

@@ -1,12 +1,13 @@
 id,handle,color,trust,courage,reason,coop,justice,liar,curiosity,panic,claim,truth,pronoun,face,mail,host
 # SPDX-License-Identifier: MIT
 # 人物と隠しパラメータ（仕様 §7.1。0〜9。画面には出さない）。color は名前の色（config.h の COL_*）。trust は信頼度の初期値
+# （初めて来た人への信頼なので低い。話すうちに上がる。DECISIONS #67。前は多くが 5 で、発言 1 回で依頼が通った）
 # claim = 自称、truth = 実像、pronoun / face = 文体の決まり（lint 用。偽者の発言は @as で区別する）。mail / host はメールのアドレスとリモートホスト（架空のプロバイダ）
-SHION,シオン,14,5,4,6,7,4,8,6,5,20歳・女・専門学校生,34歳・男・会社員,あたし,(^^;,shion_t@shiominet.ne.jp.example,dial23.shiomi.shiominet.ne.jp.example
-HARU,ハル,10,5,5,8,8,5,6,5,4,28歳・男・会社員,自称どおり,僕,（笑）,haru-k@kumonet.or.jp.example,ppp-112.shinjuku.kumonet.or.jp.example
-KEN,KEN-1,7,5,9,2,7,7,4,9,5,大学生・男,高校2年生・男,オレ,！！,ken-1@kazamidori.ne.jp.example,p07.chiba.kazamidori.ne.jp.example
-YUKI,ゆきうさぎ,12,5,2,6,8,6,1,4,2,OL・女,自称どおり（シオンと同じ市）,わたし,(*^_^*),yukiusagi@shiominet.ne.jp.example,dial05.shiomi.shiominet.ne.jp.example
-KEIBU,警部,6,5,3,4,5,4,9,6,4,現職の警察官・男,警備会社のアルバイト,本官,（爆）,keibu@nijinet.ne.jp.example,ts3.ichikawa.nijinet.ne.jp.example
-NATSUME,ナツメ,13,2,5,9,3,6,2,7,8,プログラマ・男,プログラマ・女,俺,-,natsume@masume.or.jp.example,isdn-04.osaka.masume.or.jp.example
-MUGI,ムギ,5,5,4,6,4,7,2,3,5,部屋の管理人・自営業,自称どおり,わたし,(^o^),mugi@v-town.or.jp.example,cafe.v-town.or.jp.example
-MARON,まろん,9,4,6,4,6,6,5,9,2,新入り,シオンの妹,わたし,(>_<),maron_m@shiominet.ne.jp.example,dial23.shiomi.shiominet.ne.jp.example
+SHION,シオン,14,3,4,6,7,4,8,6,5,20歳・女・専門学校生,34歳・男・会社員,あたし,(^^;,shion_t@shiominet.ne.jp.example,dial23.shiomi.shiominet.ne.jp.example
+HARU,ハル,10,2,5,8,8,5,6,5,4,28歳・男・会社員,自称どおり,僕,（笑）,haru-k@kumonet.or.jp.example,ppp-112.shinjuku.kumonet.or.jp.example
+KEN,KEN-1,7,3,9,2,7,7,4,9,5,大学生・男,高校2年生・男,オレ,！！,ken-1@kazamidori.ne.jp.example,p07.chiba.kazamidori.ne.jp.example
+YUKI,ゆきうさぎ,12,2,2,6,8,6,1,4,2,OL・女,自称どおり（シオンと同じ市）,わたし,(*^_^*),yukiusagi@shiominet.ne.jp.example,dial05.shiomi.shiominet.ne.jp.example
+KEIBU,警部,6,2,3,4,5,4,9,6,4,現職の警察官・男,警備会社のアルバイト,本官,（爆）,keibu@nijinet.ne.jp.example,ts3.ichikawa.nijinet.ne.jp.example
+NATSUME,ナツメ,13,0,5,9,3,6,2,7,8,プログラマ・男,プログラマ・女,俺,-,natsume@masume.or.jp.example,isdn-04.osaka.masume.or.jp.example
+MUGI,ムギ,5,3,4,6,4,7,2,3,5,部屋の管理人・自営業,自称どおり,わたし,(^o^),mugi@v-town.or.jp.example,cafe.v-town.or.jp.example
+MARON,まろん,9,1,6,4,6,6,5,9,2,新入り,シオンの妹,わたし,(>_<),maron_m@shiominet.ne.jp.example,dial23.shiomi.shiominet.ne.jp.example

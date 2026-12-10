@@ -11,6 +11,15 @@ req,npc,via,cond,delay,kind,report,effects
 # 「ハルにかかわる」依頼をチャットで頼むと、ハルにも見えて F_HARU_ALERT（管理者ログ・ホスト・更新日時・ヘッダ・追いかける・ハル本人に聞く・病院）
 # ささやき（第 10 夜から）は mail の行にも合う。ささやきだけの結果（KEN-1 は黙って行く・まろんは打ち明ける・ハルは早く返す）はその行より上に置く
 #
+# 顔なじみでない人（発言が 5 回未満）の依頼は、どの依頼でも断る（DECISIONS #67）。顔なじみになれば頼み直せる（src/core/request.c）
+*,HARU,*,talked<5,0,REFUSE,R_STRANGER_HARU,-
+*,KEN,*,talked<5,0,REFUSE,R_STRANGER_KEN,-
+*,YUKI,*,talked<5,0,REFUSE,R_STRANGER_YUKI,-
+*,KEIBU,*,talked<5,0,REFUSE,R_STRANGER_KEIBU,-
+*,NATSUME,*,talked<5,0,REFUSE,R_STRANGER_NATSUME,-
+*,MUGI,*,talked<5,0,REFUSE,R_STRANGER_MUGI,-
+*,MARON,*,talked<5,0,REFUSE,R_STRANGER_MARON,-
+#
 # ---- 様子を見に行ってもらう（ゆきうさぎ・KEN-1・警部・まろんで結果が違う） ----
 SEE_APT,YUKI,*,trust>=6,+1n,DONE,R_YUKI_APT_OK,"clue C_NEWS_BRIDGE; set F_HOSPITAL_IDEA; trust(YUKI,+1)"
 SEE_APT,YUKI,*,*,0,REFUSE,R_YUKI_APT_NO,"panic(YUKI,+1)"

@@ -366,7 +366,7 @@ proc pending_count {} {
 }
 proc reports_got {} {
     set n 0
-    for {set i 0} {$i < 128} {incr i} { if {[debug read memory [expr {$::A_SAVE + $::O(rpt_night) + $i}]]} { incr n } }
+    for {set i 0} {$i < 136} {incr i} { if {[debug read memory [expr {$::A_SAVE + $::O(rpt_night) + $i}]]} { incr n } }
     return $n
 }
 # チャットで頼む: 5 = 頼む → 1 人目 → 1 つ目の依頼

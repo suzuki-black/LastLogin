@@ -19,7 +19,7 @@
 #define SONGS   18
 #define PER_COL 9
 #define LIST_ROW 2
-#define ENDINGS 7
+#define ENDINGS 8
 
 /* 曲と題（同じ並び。ゲームに出てくる順） */
 static const u8 songs[SONGS] = {

@@ -34,7 +34,7 @@ static void answer(u8 to, u8 e1, u8 e2, u8 e3)
 
 int main(void)
 {
-    CHECK(ending_count() == 7);
+    CHECK(ending_count() == 8);                      /* 仕様 §9 の 7 つ＋第 1 夜に黙って去る（DECISIONS #67） */
     CHECK(ending_strong(C_FAKE_ADMIN_MAIL) && !ending_strong(C_YUKI_TRAIN));
 
     /* 証拠の数え方 */

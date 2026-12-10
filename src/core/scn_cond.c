@@ -23,6 +23,20 @@
 
 static u8 bit(const u8 *bits, u8 n) { return (u8)((bits[n >> 3] >> (n & 7)) & 1); }
 
+/* 主人公が発言した回数（全部の夜で選んだ発言の数）。顔なじみの度合い（DECISIONS #67）。依頼の表の talked と、第 1 夜に
+ * 一度も発言しなかったときの結末（core/ending.c の ending_lurk）が使う */
+u8 talk_count(void)
+{
+    u8 n = 0, i, k, v;
+    for (i = 0; i < NIGHT_MAX; i++)
+        for (k = 0; k < CHOICE_MAX / 2; k++) {
+            v = g_save.chosen[i][k];
+            if (v & 0x0F) n++;
+            if (v & 0xF0) n++;
+        }
+    return n;
+}
+
 static u8 cmp(u8 op, u8 a, u8 b)
 {
     switch (op) {
@@ -45,6 +59,7 @@ u8 scn_cond(const u8 *p)
         case C_COUNT: st[sp++] = g_save.counters[*p++]; break;
         case C_TRUST: st[sp++] = g_save.trust[(u8)((*p ? *p : g_req_target) - 1)]; p++; break;   /* 0 = 依頼の相手 */
         case C_GONE:  st[sp++] = (u8)(g_save.gone_night[(u8)(*p++ - 1)] != 0); break;
+        case C_TALKED: st[sp++] = talk_count(); break;
         case C_CONST: st[sp++] = *p++; break;
         case C_NOT:   st[sp - 1] = (u8)!st[sp - 1]; break;
         default:

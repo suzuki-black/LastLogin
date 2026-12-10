@@ -21,6 +21,8 @@ int main(void)
     printf("set ::O(endings_seen) %u\n", (unsigned)offsetof(SaveData, endings_seen));
     printf("set ::O(settings) %u\n", (unsigned)offsetof(SaveData, settings));
     printf("set ::O(flags) %u\n", (unsigned)offsetof(SaveData, flags));
+    printf("set ::O(counters) %u\n", (unsigned)offsetof(SaveData, counters));
+    printf("set ::O(trust) %u\n", (unsigned)offsetof(SaveData, trust));
     printf("set ::O(vm_end) %u\n", (unsigned)offsetof(ScnVm, end));
     printf("set ::O(size) %u\n", (unsigned)sizeof(SaveData));
     return 0;

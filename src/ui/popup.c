@@ -132,7 +132,7 @@ static void save_now(void)
 FAR(void, disconnect_run, (u8 ask))
 {
     if (ask && !ask_yes_no(T_DISC_ASK)) return;
-    if (g_save.night >= NIGHT_COUNT) {               /* 最終夜: 伝えずに落ちたら、そのときの答えのまま結末へ */
+    if (g_save.night >= NIGHT_COUNT || ending_lurk()) {   /* 最終夜: 伝えずに落ちたら、そのときの答えのまま結末へ。第 1 夜に一度も発言しなかったときも結末へ（DECISIONS #67） */
         bgm_play(0);
         pcm_play(PCM_HANGUP);
         g_ending = ending_eval();

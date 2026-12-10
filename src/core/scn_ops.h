@@ -21,6 +21,7 @@
 #define OP_GONE 17          /* 消える（人物） */
 #define OP_PANIC 18         /* 動揺（人物, 増やす数） */
 #define C_GONE 15           /* 条件: 消えたか（人物） */
+#define C_TALKED 16         /* 条件: 主人公が発言した回数（全部の夜。顔なじみの度合い。DECISIONS #67） */
 #define OP_END 0xFF
 #define OPEN_MAIL 1
 #define OPEN_BBS 2

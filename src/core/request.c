@@ -83,10 +83,11 @@ FAR(void, req_make, (u8 t, u8 npc))
         u16 c = rd16(r + 3);
         u8 night;
         u16 at;
-        if (r[0] != t || (r[1] && r[1] != npc) || !via_ok(r[2])) continue;
+        if ((r[0] != t && r[0] != 0xFF) || (r[1] && r[1] != npc) || !via_ok(r[2])) continue;   /* FFh = どの依頼でも */
         if (c && !scn_cond(b + c)) continue;
         due(r[5], rd16(r + 6), &night, &at);
         push(PK_RESULT, i, npc, night, at);
+        if (r[0] == 0xFF) g_save.asked[t] &= (u8)~(1 << (npc - 1));   /* 「まだよく知らない」で断られたのは、顔なじみになってから頼み直せる */
         return;
     }
     refuse(0, npc, t);

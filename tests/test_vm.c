@@ -152,8 +152,8 @@ int main(void)
     CHECK(rows > 80);
     CHECK(has_clue(C_SHION_MAC) && has_clue(C_HARU_WATCH) && has_clue(C_KEN_PARENTS) && has_clue(C_SHION_CLAIM));
     CHECK(has_flag(F_N1_POLITE) && has_flag(F_N1_ASK_SHION) && has_flag(F_N1_EMPATHY) && !has_flag(F_N1_SILENT));
-    CHECK(g_save.trust[NPC_SHION - 1] == 5 + 1 + 2);  /* 「それより、シオンさんは？」+1、「わかります」+2 */
-    CHECK(g_save.trust[NPC_KEIBU - 1] == 6);
+    CHECK(g_save.trust[NPC_SHION - 1] == 3 + 1 + 2);  /* 初期値 3（data/npc.csv）＋「それより、シオンさんは？」+1、「わかります」+2 */
+    CHECK(g_save.trust[NPC_KEIBU - 1] == 2 + 1);       /* 初期値 2 ＋「すごいですね」+1 */
     CHECK(g_vm.members == (1 << (NPC_MUGI - 1)));      /* 最後はムギだけが残る */
     CHECK(g_save.chosen[0][0] == (1 | (1 << 4)));      /* 1 番目と 2 番目の選択肢で 1 を選んだ */
     CHECK(g_save.chosen[0][1] == (1 | (3 << 4)));
@@ -163,12 +163,12 @@ int main(void)
     CHECK(rows == rows2 && memcmp(&a, &g_save, sizeof a) == 0);
     play(silent, &rows2);                              /* 黙っていると、黙っていたときの効果が出る */
     CHECK(has_flag(F_N1_SILENT) && !has_flag(F_N1_POLITE));
-    CHECK(g_save.trust[NPC_SHION - 1] == 5 && g_save.chosen[0][0] == 0);
+    CHECK(g_save.trust[NPC_SHION - 1] == 3 && g_save.chosen[0][0] == 0);
     test_replay(rows2);
     play(second, &rows2);                              /* 警部を疑うと信頼が下がる。23:31 の自己紹介は質問しなければ出る */
-    CHECK(has_flag(F_N1_DOUBT_KEIBU) && g_save.trust[NPC_KEIBU - 1] == 4);
+    CHECK(has_flag(F_N1_DOUBT_KEIBU) && g_save.trust[NPC_KEIBU - 1] == 2 - 1);
     CHECK(has_clue(C_SHION_CLAIM));
-    CHECK(g_save.trust[NPC_SHION - 1] == 5 + 1 - 1);
+    CHECK(g_save.trust[NPC_SHION - 1] == 3 + 1 - 1);
     test_night2();
     test_docs();
     test_requests();

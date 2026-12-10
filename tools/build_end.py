@@ -74,8 +74,8 @@ class EndBuilder:
             if cur is None:
                 die(f"{where}: 行は @ending / @after / @roll の後に書く")
             cur.append((s, where))
-        if len(self.endings) != 7:
-            die(f"{path}: 結末は 7 つ（いま {len(self.endings)}）")
+        if len(self.endings) != 8:                      # 仕様 §9 の 7 つ＋第 1 夜に黙って去る結末（DECISIONS #67）
+            die(f"{path}: 結末は 8 つ（いま {len(self.endings)}）")
         if self.endings[-1][1]:
             die(f"{path}: 最後の結末は条件なし（どれにも当たらないときの受け皿）")
 

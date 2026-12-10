@@ -191,7 +191,10 @@ static u8 run(void)
     u8 n;
     save_new(&g_save);
     ri = 0;
-    for (n = 1; n <= NIGHT_COUNT; n++) if (!play_night(n)) return 0;
+    for (n = 1; n <= NIGHT_COUNT; n++) {
+        if (!play_night(n)) return 0;
+        if (n == 1 && ending_lurk()) return 0;          /* 第 1 夜に黙っていたら、そこで終わる（DECISIONS #67） */
+    }
     return (u8)(verdict() == 0 && flag(F_HOSPITAL_CALLED));
 }
 
@@ -230,14 +233,17 @@ static void nav_act(void)
             if (t[1] < g_save.night || chosen_of(t[1], t[2])) continue;
             if (t[1] > g_save.night) return;
             if (g_vm.choices > t[2] && !(g_vm.choice && g_vm.choice_no == t[2])) continue;
-            if (g_vm.choice && g_vm.choice_no == t[2] && vm_choice_n() >= t[3]) vm_choose(t[3]);
+            if (g_vm.choice && g_vm.choice_no == t[2] && vm_choice_n() >= t[3]) {
+                vm_choose(t[3]);
+                g_save.clock += 1; vm_reload(); g_vm.log_new = 0;   /* ROM と同じ: 打つのに 1 分（ui/chat.c の SAY_MIN）で読み直す */
+            }
             return;
         }
         if (t[0] == 2) {
             if (g_save.asked[t[2]] & (1 << (t[3] - 1))) continue;
             if (t[1] > g_save.night) return;
             if (t[1] == g_save.night && g_save.clock < (u16)(t[4] | (t[5] << 8))) return;   /* その時刻を過ぎてから */
-            if (req_avail(t[2], t[3])) { g_req_via = VIA_MAIL; req_make(t[2], t[3]); }
+            if (req_avail(t[2], t[3])) { g_req_via = VIA_MAIL; req_make(t[2], t[3]); g_save.clock += 5; }   /* メールを書くのに 5 分（ui/lists.c） */
             else if (t[1] < g_save.night) continue;
             return;
         }
@@ -272,6 +278,7 @@ static int check_csv(void)
             g_save.clock += 2;
         }
         vm_reload();
+        if (n == 1 && ending_lurk()) { printf("route: data/nav/route.csv の道は、第 1 夜に一度も発言しないので、そこで終わる\n"); return 1; }
     }
     for (i = 0; i < nsteps; i++) {                   /* 証拠: 写す手がかりが、その夜の過去ログにあるか */
         u16 r;

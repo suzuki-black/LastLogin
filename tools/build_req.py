@@ -20,7 +20,7 @@ from pathlib import Path
 VIA = {"*": 0, "chat": 1, "mail": 2, "whisper": 3}   # whisper の依頼は mail の行にも合う（src/core/request.c）
 KINDS = {"DONE", "PARTIAL", "FAKE", "REFUSE", "BLUNDER", "MISSING"}
 NONE = 0xFF
-REPORT_MAX = 128            # src/config.h と揃える
+REPORT_MAX = int(re.search(r"#define\s+REPORT_MAX\s+(\d+)", open("src/config.h", encoding="utf-8").read()).group(1))   # src/config.h から（二重に持たない）
 
 
 def die(msg):
@@ -70,12 +70,12 @@ class ReqBuilder:
         head.append(len(results))
         for n, r in enumerate(results, 2):
             where = f"requests.csv:{n}"
-            if r["req"] not in self.types:
-                die(f"{where}: 依頼の種類 '{r['req']}' が request_types.csv に無い")
+            if r["req"] != "*" and r["req"] not in self.types:
+                die(f"{where}: 依頼の種類 '{r['req']}' が request_types.csv に無い（* はどの依頼でも）")
             if r["kind"] not in KINDS:
                 die(f"{where}: kind は {'/'.join(sorted(KINDS))}")
             dk, dv = self.delay(r["delay"], where)
-            head += bytes([self.types[r["req"]], self.npc(r["npc"], where), VIA[r["via"]]])
+            head += bytes([0xFF if r["req"] == "*" else self.types[r["req"]], self.npc(r["npc"], where), VIA[r["via"]]])
             conds.append((len(head), self.b.cond(r["cond"], where) if r["cond"].strip() not in ("", "*") else b""))
             head += b"\0\0" + bytes([dk]) + dv.to_bytes(2, "little") + bytes([self.report(r["report"], where)])
             conds.append((len(head), self.b.effects(r["effects"] if r["effects"] != "-" else "", where) + b"\xff"))

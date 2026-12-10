@@ -50,4 +50,5 @@ void vm_choose(u8 k);           /* 選んだ（次の vm_reload で自分の行�
 void vm_exec(const u8 *p, u16 time);   /* 効果の命令の列を実行する（依頼の報告が届いたとき） */
 void vm_log_ask(u16 text, u16 npc);    /* 自分の依頼・突きつけの発言を足す（LR_ASK） */
 u8   vm_gone(u8 npc, u8 night, u16 time); /* その時刻にはもう消えているか */
+u8   talk_count(void);          /* 主人公が発言した回数（core/scn_cond.c。顔なじみの度合い） */
 #endif

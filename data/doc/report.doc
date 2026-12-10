@@ -1883,3 +1883,92 @@ subject え、え
 
 まろん
 @end
+
+# ---- 顔なじみでない人の依頼を断る（requests.csv の先頭の * の行。発言が 5 回未満。DECISIONS #67） ----
+
+@mail R_STRANGER_HARU
+from HARU
+report
+subject お返事です
+{あなた}さん
+
+ご連絡ありがとうございます。
+ただ、すみません。まだ{あなた}さんのことをよく存じ上げないので、こういうことをお引き受けするのは難しいです。
+部屋で、もう少しお話ししましょう。
+
+ハル
+@end
+
+@mail R_STRANGER_KEN
+from KEN
+report
+subject えっと！！
+{あなた}さん！！
+
+えっと…まだ{あなた}さんのこと、よく知らないんすよね！！
+いきなり頼まれても、ちょっと困るっす！！
+部屋でもっと話しましょう！！
+
+KEN-1
+@end
+
+@mail R_STRANGER_YUKI
+from YUKI
+report
+subject ごめんなさい…
+{あなた}さん
+
+ごめんなさい…まだ{あなた}さんとは、ほとんどお話ししたことがなくて…
+いきなりだと、ちょっと怖いです(;_;)
+
+ゆきうさぎ
+@end
+
+@mail R_STRANGER_KEIBU
+from KEIBU
+report
+subject ご依頼の件
+{あなた}殿
+
+本官、素性の知れぬ方からのご依頼は、職務上お受けできないのであります（爆）
+まずは部屋で、お話を拝見したいのであります。
+
+警部
+@end
+
+@mail R_STRANGER_NATSUME
+from NATSUME
+report
+subject 断る
+知らない人の頼みは受けない。
+部屋で話してから。
+
+ナツメ
+@end
+
+@mail R_STRANGER_MUGI
+from MUGI
+report
+subject メールありがとう
+{あなた}さん
+
+メールありがとう(^o^)
+でもね、まだ{あなた}さんとはあまりお話ししてないでしょう？
+管理人としては、よく知らない人の頼みごとは、ちょっと引き受けられないの。
+まずは部屋で、ゆっくりお話ししましょうね(^o^)
+
+ムギ
+@end
+
+@mail R_STRANGER_MARON
+from MARON
+report
+subject えっ…
+{あなた}さん
+
+えっ、あの、どなたでしたっけ…？
+まだあんまりお話ししてないですよね…？(>_<)
+ごめんなさい、知らない人にはちょっと…
+
+まろん
+@end

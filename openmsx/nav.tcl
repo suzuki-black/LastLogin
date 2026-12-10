@@ -47,6 +47,8 @@ proc newgame {} {
 proc pilot {} {
     if {[catch pilot_body err]} { set throttle on ; say "NG エラー: $err" ; shot err ; finish }
 }
+set ::chat_b 0 ; set ::chat_t 0
+set ::silent [expr {[info exists ::env(NAV_SILENT)]}]   ;# make check-lurk: 第 1 夜に何も言わずに抜ける
 proc pilot_body {} {
     if {[is _scr_ending]} { set throttle on ; after time 2.0 done ; return }
     if {[machine_info time] > 3000} { set throttle on ; say "NG 時間切れ" ; shot stuck ; finish ; return }
@@ -71,6 +73,11 @@ proc pilot_body {} {
     if {[is _scr_browser]} { act "ブラウザの $r 行目" ; digit $r ; after time 1.0 pilot ; return }
     if {[is _scr_chat]} {
         set b [dict get {220 1 344 2 416 3 272 5} $x]
+        # 「発言」「頼む」を押してから箱が開くまで、ナビはそのボタンを指したまま。そこで押し直すと、その数字が
+        # 箱の項目として読まれる（「発言」の 1 が 1 番目の答えになっていた）。押し直すのはリロードだけ
+        if {$b != 2 && $b == $::chat_b && [machine_info time] - $::chat_t < 2.0} { after time 0.1 pilot ; return }
+        set ::chat_b $b ; set ::chat_t [machine_info time]
+        if {$::silent && $b == 1 && [rd_save night] == 1} { set b 2 }   ;# 黙っている（第 1 夜は発言しない）
         if {$b == 2} { act "リロード" } else { act "チャットのボタン $b" }
         digit $b ; after time 0.4 pilot ; return
     }
@@ -90,7 +97,13 @@ proc done {} {
     set e [rd8 _g_ending]
     set f [debug read memory [expr {$::A_SAVE + $::O(flags) + 110 / 8}]]
     say "結末 $e（0 = 真犯人逮捕）・F_HOSPITAL_CALLED [expr {($f >> (110 % 8)) & 1}]・押した回数 $::acts"
-    ok {$e == 0 && (($f >> (110 % 8)) & 1)} "ナビに従って、真犯人逮捕＋シオンが助かる結末に着いた"
+    set c [expr {$::A_SAVE + $::O(counters)}]
+    say "     推理の答え [debug read memory $c] [debug read memory [expr {$c+1}]] [debug read memory [expr {$c+2}]] [debug read memory [expr {$c+3}]]・託す [debug read memory [expr {$c+4}]]・ゆきうさぎの信頼 [debug read memory [expr {$::A_SAVE + $::O(trust) + 3}]]"
+    if {$::silent} {
+        ok {$e == 7 && [rd_save night] == 1} "第 1 夜に何も言わずに抜けたら、その夜で「ROM のまま」の結末になった（結末 $e・夜 [rd_save night]）"
+    } else {
+        ok {$e == 0 && (($f >> (110 % 8)) & 1)} "ナビに従って、真犯人逮捕＋シオンが助かる結末に着いた"
+    }
     finish
 }
 after time 1.0 [list wait_ready konami 80]

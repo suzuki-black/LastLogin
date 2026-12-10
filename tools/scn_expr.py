@@ -6,7 +6,7 @@ import re
 import sys
 
 COND = {"FLAG": 1, "NOT": 2, "AND": 3, "OR": 4, "COUNT": 5, "CONST": 6, "CLUE": 7, "TRUST": 8, "GONE": 15,
-        "GE": 9, "LT": 10, "EQ": 11, "NE": 12, "GT": 13, "LE": 14, "END": 0xFF}
+        "TALKED": 16, "GE": 9, "LT": 10, "EQ": 11, "NE": 12, "GT": 13, "LE": 14, "END": 0xFF}
 OP = {"SET": 4, "CLR": 5, "CLUE": 6, "TRUST": 7, "COUNT": 8, "GONE": 17, "PANIC": 18}
 TARGET = 0          # 依頼の表の trust>=6 の「頼んだ相手」（src/core/scn_cond.c が g_req_target に読み替える）
 
@@ -45,6 +45,13 @@ class ExprMixin:
                 out.extend(bytes([COND["FLAG"], self.flags.get(t, where)]))
             elif t.startswith("C_"):
                 out.extend(bytes([COND["CLUE"], self.clues.get(t, where)]))
+            elif t == "talked":                                       # 主人公が発言した回数（顔なじみの度合い）
+                out.append(COND["TALKED"])
+                op = take()
+                names = {">=": "GE", "<": "LT", "==": "EQ", "!=": "NE", ">": "GT", "<=": "LE"}
+                if op not in names:
+                    die(f"{where}: talked の後は比べる記号")
+                out.extend(bytes([COND["CONST"], int(take()) & 255, COND[names[op]]]))
             elif re.fullmatch(r"gone\(\w+\)", t or ""):
                 out.extend(bytes([COND["GONE"], self.npc(t[5:-1], where)]))
             else:

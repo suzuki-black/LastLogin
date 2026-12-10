@@ -8,6 +8,16 @@
 #include "../data/scn_ids.h"
 
 u8 scn_cond(const u8 *p);
+u8 talk_count(void);
+
+/* 第 1 夜を一度も発言しないまま終えたか（作者の決定 DECISIONS #67）。そうなら F_N1_LURK を立てて 1 を返す。
+ * 呼ぶ側（ui/popup.c の disconnect_run）は、次の夜へ進まずに結末へ。結末の表の LURKER（最後の受け皿）に当たる */
+FAR(u8, ending_lurk, (void))
+{
+    if (g_save.night != 1 || talk_count()) return 0;
+    g_save.flags[F_N1_LURK >> 3] |= (u8)(1 << (F_N1_LURK & 7));
+    return 1;
+}
 
 static u16 rd16(const u8 *p) { return (u16)(p[0] | (p[1] << 8)); }
 static const u8 *strong_at(const u8 *t) { return t + 1 + t[0] * 4; }

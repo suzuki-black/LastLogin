@@ -8,6 +8,8 @@
 #   make walk         全分岐の乱択探索（仕様 §11）。WALK=回数（既定 3000）。build/walk_report.txt
 #   make run          openMSX (FS-A1ST, FDD あり) で起動（作者が遊ぶ用。本体の設定のまま）
 #   make check        ヘッドレスで起動 → 診断・保存 → 第 1〜3 夜を自動で最後まで → 続きから → 第 4 夜に情報源を全部開く
+#   make check-nav    ナビゲーションモードに従って、真犯人逮捕＋シオンが助かる結末に着くことを確認
+#   make check-lurk   第 1 夜に一言も話さずに抜けると「ROM のまま」の結末になることを確認
 #   make check-nodisk ディスク無しでも起動することを確認
 #   make check-msx2   MSX2 機種で「turboR 専用」表示を確認
 #   make clean
@@ -65,7 +67,7 @@ COBJ     := $(patsubst src/%.c,$(OBJ)/%.rel,$(CSRC))
 AOBJ     := $(patsubst src/%.s,$(OBJ)/%.rel,$(ASRC)) $(OBJ)/far_stubs.rel
 CRT0     := $(OBJ)/sys/crt0.rel
 
-.PHONY: all test lint walk route run check check-nav check-nodisk check-msx2 clean
+.PHONY: all test lint walk route run check check-nav check-lurk check-nodisk check-msx2 clean
 
 all: $(ROM) $(DSK)
 
@@ -203,6 +205,19 @@ check-nav: all $(B)/save_offsets.tcl
 	@$(call KILL_RUN,runnav)
 	@grep -v "^ " $(B)/runnav/check.txt
 	@tail -1 $(B)/runnav/check.txt | grep -q "RESULT PASS"
+
+# 第 1 夜に一言も話さずに抜けると、その夜で「ROM のまま」の結末になる（DECISIONS #67）
+check-lurk: all $(B)/save_offsets.tcl
+	@rm -rf $(B)/runlurk && mkdir -p $(B)/runlurk
+	@cp $(ROM) $(B)/runlurk/LastLogin.rom
+	@$(PYTHON) tools/mkblank_dsk.py $(B)/runlurk/save.dsk >/dev/null
+	@$(OMSX_COPY)
+	-NAV_SILENT=1 OUT=$(abspath $(B))/runlurk/check.txt SHOTDIR=$(abspath $(B))/runlurk MAP=$(abspath $(MAP)) timeout 900 \
+	  $(OPENMSX_T) -machine $(MACHINE) -carta $(abspath $(B))/runlurk/LastLogin.rom -romtype ASCII8 \
+	  -diska $(abspath $(B))/runlurk/save.dsk -script $(abspath openmsx/nav.tcl) >/dev/null 2>&1
+	@$(call KILL_RUN,runlurk)
+	@grep -v "^ " $(B)/runlurk/check.txt
+	@tail -1 $(B)/runlurk/check.txt | grep -q "RESULT PASS"
 
 check-nodisk: all $(B)/save_offsets.tcl
 	@rm -rf $(B)/run3 && mkdir -p $(B)/run3

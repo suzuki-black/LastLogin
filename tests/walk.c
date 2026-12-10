@@ -3,7 +3,9 @@
  * 選択肢・依頼・突きつけを乱択で選んで、全部の夜を何度も遊ぶ。乱択は試験の側だけで、ゲームの筋は乱数を使わない。
  *   - どの道も最後の夜の終わりまで着くこと（詰まない）
  *   - どの道でも一度も実行されない出来事・一度も選ばれない選択肢・一度も届かない報告を一覧にする（死んだ文章）
- *   - 最終夜に推理を乱択で提出し（半分は正しい答えに寄せる）、7 つの結末すべてに着く道があること。
+ *   - 最終夜に推理を乱択で提出し（半分は正しい答えに寄せる）、8 つの結末すべてに着く道があること。
+ *     40 回に 1 回は第 1 夜を一度も発言せずに過ごし、第 1 夜の終わりで「ROM のまま」の結末になることも数える（DECISIONS #67）。
+ *     20 回に 1 回ほどは第 1 夜に 1 回だけ話してあとはほとんど黙り、顔なじみでない人の断りも通る。
  *     結末ごとに、着いた回数と、着いた答えの例を 1 つ出す
  *   - 3 回に 1 回は「用心深い人」として遊ぶ: 頼みごと・突きつけは少なく、チャット（みんなの前）ではしない（メール・ささやきだけ）。
  *     最終夜には正しい答え（MARON / HARU / ACCIDENT / HARU）を出し、持っている強い証拠を選んで添える（託す相手は乱択）。
@@ -29,6 +31,8 @@ static unsigned end_count[16];
 static char end_example[16][160];
 static unsigned long long rs = 88172645463325252ULL;
 static u8 careful;                  /* この回は用心深い人（チャットで頼まない・最終夜は狙って答える） */
+static u8 silent;                   /* この回は第 1 夜を一度も発言しない */
+static u8 quiet;                    /* この回は第 1 夜に 1 回だけ話し、あとはほとんど黙っている（顔なじみでない人の断り） */
 
 static unsigned rnd(unsigned n)
 {
@@ -109,7 +113,7 @@ static void play_night(u8 n)
     for (;;) {
         vm_reload();
         g_vm.log_new = 0;
-        if (vm_choice_n() && rnd(4)) vm_choose((u8)(1 + rnd(vm_choice_n())));
+        if (vm_choice_n() && rnd(4) && !(silent && n == 1) && !(quiet && talk_count() >= 1 && rnd(8))) vm_choose((u8)(1 + rnd(vm_choice_n())));
         act();
         if (g_save.clock >= g_vm.end) break;
         g_save.clock += 2;
@@ -173,7 +177,17 @@ static void run_once(void)
     u8 n, r;
     save_new(&g_save);
     careful = (u8)(rnd(3) == 0);
-    for (n = 1; n <= NIGHT_COUNT; n++) play_night(n);
+    silent = (u8)(rnd(40) == 0);
+    quiet = (u8)(!silent && rnd(20) == 0);
+    for (n = 1; n <= NIGHT_COUNT; n++) {
+        play_night(n);
+        if (n == 1 && ending_lurk()) {                  /* 第 1 夜に一度も発言しなかった: そこで結末（ui/popup.c と同じ） */
+            u8 e = ending_eval();
+            if (e < 16 && !end_count[e]++) snprintf(end_example[e], sizeof end_example[e], "第 1 夜を黙って過ごした");
+            runs_done++;
+            return;
+        }
+    }
     verdict();
     for (r = 0; r < REPORT_MAX; r++) if (g_save.rpt_night[r]) report_count[r]++;
     runs_done++;
