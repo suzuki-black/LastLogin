@@ -68,7 +68,7 @@ proc pilot_body {} {
     if {[is _scr_night] || [is _scr_dialer]} { act "SPACE（扉・ダイヤラ）" ; key 8 0x01 ; after time 1.0 pilot ; return }
     if {[is _scr_desk]} {
         set i [expr {(($x - 68) / 96) * 3 + ($y - 22) / 56}]
-        act "デスクトップのアイコン $i" ; digit [expr {$i + 1}] ; after time 1.0 pilot ; return
+        act "デスクトップのアイコン $i" ; digit [lindex {1 2 3 4 0} $i] ; after time 1.0 pilot ; return   ;# 4 = 回線を切る（キー 0）
     }
     if {[is _scr_browser]} { act "ブラウザの $r 行目" ; digit $r ; after time 1.0 pilot ; return }
     if {[is _scr_chat]} {
@@ -96,7 +96,7 @@ proc done {} {
     shot ending
     set e [rd8 _g_ending]
     set f [debug read memory [expr {$::A_SAVE + $::O(flags) + 110 / 8}]]
-    say "結末 $e（0 = 真犯人逮捕）・F_HOSPITAL_CALLED [expr {($f >> (110 % 8)) & 1}]・押した回数 $::acts"
+    say "結末 $e（0 = 真犯人逮捕）・F_HOSPITAL_CALLED [expr {($f >> (110 % 8)) & 1}]・押した回数 $::acts・エミュレータで [format %.0f [machine_info time]] 秒"
     set c [expr {$::A_SAVE + $::O(counters)}]
     say "     推理の答え [debug read memory $c] [debug read memory [expr {$c+1}]] [debug read memory [expr {$c+2}]] [debug read memory [expr {$c+3}]]・託す [debug read memory [expr {$c+4}]]・ゆきうさぎの信頼 [debug read memory [expr {$::A_SAVE + $::O(trust) + 3}]]"
     if {$::silent} {

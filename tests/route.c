@@ -224,31 +224,33 @@ static void minimize(void)
 static int nsteps;
 static u8 st[32][6];                 /* 種類（1..4）, 夜, a, b, c（下, 上） */
 static u8 chosen_of(u8 night, u8 no) { u8 v = g_save.chosen[night - 1][no >> 1]; return (u8)((no & 1) ? v >> 4 : v & 15); }
-static void nav_act(void)
+/* 返すのは、済んでいない最初の一歩が先の夜にあるか（ui/nav.c の later: その夜の出来事を全部過ぎていれば回線を切る） */
+static u8 nav_act(void)
 {
     int i;
     for (i = 0; i < nsteps; i++) {
         u8 *t = st[i];
         if (t[0] == 1) {
             if (t[1] < g_save.night || chosen_of(t[1], t[2])) continue;
-            if (t[1] > g_save.night) return;
+            if (t[1] > g_save.night) return 1;
             if (g_vm.choices > t[2] && !(g_vm.choice && g_vm.choice_no == t[2])) continue;
             if (g_vm.choice && g_vm.choice_no == t[2] && vm_choice_n() >= t[3]) {
                 vm_choose(t[3]);
                 g_save.clock += 1; vm_reload(); g_vm.log_new = 0;   /* ROM と同じ: 打つのに 1 分（ui/chat.c の SAY_MIN）で読み直す */
             }
-            return;
+            return 0;
         }
         if (t[0] == 2) {
             if (g_save.asked[t[2]] & (1 << (t[3] - 1))) continue;
-            if (t[1] > g_save.night) return;
-            if (t[1] == g_save.night && g_save.clock < (u16)(t[4] | (t[5] << 8))) return;   /* その時刻を過ぎてから */
+            if (t[1] > g_save.night) return 1;
+            if (t[1] == g_save.night && g_save.clock < (u16)(t[4] | (t[5] << 8))) return 0;   /* その時刻を過ぎてから */
             if (req_avail(t[2], t[3])) { g_req_via = VIA_MAIL; req_make(t[2], t[3]); g_save.clock += 5; }   /* メールを書くのに 5 分（ui/lists.c） */
             else if (t[1] < g_save.night) continue;
-            return;
+            return 0;
         }
-        return;                                      /* 写す・伝えるは最終夜の提出で */
+        return (u8)(t[1] > g_save.night);            /* 写す・伝えるは最終夜の提出で */
     }
+    return 0;
 }
 static int check_csv(void)
 {
@@ -273,7 +275,7 @@ static int check_csv(void)
         vm_start(n);
         for (;;) {
             vm_reload(); g_vm.log_new = 0;
-            nav_act();
+            if (nav_act() && n < NIGHT_COUNT && g_vm.pos >= g_vm.nblocks && !g_vm.choice) break;   /* ナビは回線を切らせる */
             if (g_save.clock >= g_vm.end) break;
             g_save.clock += 2;
         }

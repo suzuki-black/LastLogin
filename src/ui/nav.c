@@ -28,6 +28,7 @@
 #define G_MAILASK 3             /* メールで頼む（a = 依頼の種類, b = 相手） */
 #define G_COPY    4             /* 過去ログの行をメモ帳へ写す（a = 夜, b = 手がかり） */
 #define G_TELL    5             /* 推理を伝える（a = 託す相手） */
+#define G_HANGUP  6             /* 回線を切って次の夜へ（その夜の出来事は全部過ぎ、次の一歩は先の夜） */
 
 static const u8 route[ROUTE_STEPS * 6] = { ROUTE_DATA };
 static const u16 npc_names[NPC_COUNT] = { NPC_NAME_IDS };
@@ -52,6 +53,14 @@ static u8 memo_has(u8 clue)
     return 0;
 }
 
+/* 次の一歩が先の夜にあるとき。その夜の台本の出来事を全部過ぎていれば、回線を切る（部屋が空になってから
+ * 夜の終わりの時刻までリロードしても、何も起きない。夜の途中で頼んだ依頼の報告は、次の夜に届く）。最終夜は切らない */
+static u8 later(u8 night)
+{
+    if (night < NIGHT_COUNT && g_vm.night == night && g_vm.pos >= g_vm.nblocks && !g_vm.choice) return G_HANGUP;
+    return G_CHAT;
+}
+
 /* 道筋の、まだ済んでいない最初の一歩から目標を決める（重い: メモ帳の手がかりは過去ログを読み直して調べる） */
 static u8 goal_now(void)
 {
@@ -61,27 +70,28 @@ static u8 goal_now(void)
     for (i = 0; i < ROUTE_STEPS; i++, s += 6) {
         if (s[0] == NAV_CHOOSE) {
             if (s[1] < night || chosen(s[1], s[2])) continue;            /* 過ぎた夜・選んだ */
-            if (s[1] > night) return G_CHAT;
+            if (s[1] > night) return later(night);
             if (g_vm.night == night && g_vm.choices > s[2] && !(g_vm.choice && g_vm.choice_no == s[2])) continue;   /* 選ばずに過ぎた */
             if (g_vm.night == night && g_vm.choice && g_vm.choice_no == s[2]) { g_a = s[3]; return G_CHOOSE; }
             return G_CHAT;
         }
         if (s[0] == NAV_ASK) {
             if (g_save.asked[s[2]] & (1 << (s[3] - 1))) continue;          /* 頼んだ */
-            if (s[1] > night) return G_CHAT;
+            if (s[1] > night) return later(night);
             if (s[1] == night && g_save.clock < (u16)(s[4] | (s[5] << 8))) return G_CHAT;   /* 道筋の時刻を過ぎてから（早いと断られる） */
             if (req_avail(s[2], s[3])) { g_a = s[2]; g_b = s[3]; return G_MAILASK; }
             if (s[1] < night) continue;                                    /* もう頼めない */
             return G_CHAT;
         }
         if (s[0] == NAV_COPY) {
-            if (night < s[1]) return G_CHAT;
+            if (night < s[1]) return later(night);
             if (memo_has(s[3])) continue;
             g_a = s[2]; g_b = s[3];
             return G_COPY;
         }
         if (s[0] == NAV_TELL) {
-            if (night < s[1] || !(g_save.opened & (1 << OPEN_VERDICT))) return G_CHAT;
+            if (night < s[1]) return later(night);
+            if (!(g_save.opened & (1 << OPEN_VERDICT))) return G_CHAT;
             g_a = s[2];
             return G_TELL;
         }
@@ -195,11 +205,11 @@ FAR(void, nav_screen, (void))
     if (g == G_NONE) { nav_off(); return; }
     if (s == &scr_night) at(28 * 8, (u8)(ROW_Y(4) + 9));
     else if (s == &scr_dialer) at(27 * 8 + 40, (u8)(ROW_Y(7) + 9));
-    else if (s == &scr_desk) icon(g == G_MAILASK ? 1 : 0);
-    else if (s == &scr_browser) { if (g == G_MAILASK) back(); else list_row(g == G_COPY ? 2 : 0); }
+    else if (s == &scr_desk) icon(g == G_MAILASK ? 1 : g == G_HANGUP ? 4 : 0);   /* 4 = 回線を切る（desktop.c の DIAL） */
+    else if (s == &scr_browser) { if (g == G_MAILASK || g == G_HANGUP) back(); else list_row(g == G_COPY ? 2 : 0); }
     else if (s == &scr_chat) {
         if (g == G_CHOOSE && g_chat_can_say) chat_btn(BTN_SAY_AT);
-        else if (g == G_MAILASK || g == G_COPY) chat_btn(BTN_LEAVE_AT);
+        else if (g == G_MAILASK || g == G_COPY || g == G_HANGUP) chat_btn(BTN_LEAVE_AT);
         else if (g == G_TELL) chat_btn(BTN_ASK_AT);
         else chat_btn(BTN_RELOAD_AT);
     }
@@ -223,5 +233,6 @@ FAR(u16, nav_popup, (u16 title))
     if (title == T_ASK_WHAT && g == G_MAILASK) return req_label(g_a);
     if (title == T_VIEW_COPY) return g == G_COPY ? T_YES : T_NO;
     if (title == T_VD_SURE) return T_YES;
+    if (title == T_DISC_ASK) return g == G_HANGUP ? T_YES : T_NO;
     return 0xFFFF;
 }
