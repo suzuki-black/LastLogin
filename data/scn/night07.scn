@@ -140,7 +140,7 @@ chat MARON じゃあ、最後に来たのはいつですか？ 誰と仲良か�
 chat MUGI まろんちゃん、落ち着いて(^o^)
 
 @at 23:44
-chat NATSUME まろんのホスト。dial23.shiomi.shiominet
+chat NATSUME まろん。dial23.shiomi.shiominet.ne.jp.example
 chat NATSUME 掲示板のシオンの書き込みのホストと、同じ。番号まで @hint(NATSUME, REASON)
 clue C_MARON_HOST_SAME
 chat YUKI え…わたしも汐見だけど、dial05 だよ…同じ汐見でも、番号は違うのに…

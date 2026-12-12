@@ -172,6 +172,27 @@ static void verdict(void)
                  g_save.counters[N_VSTRONG], g_save.counters[N_VEV], g_save.counters[N_VTO]);
 }
 
+/* 過去ログを一度で歩く log_rows / log_find_clue が、1 行ずつ頭から歩く log_replay / log_clue と同じ答えを出すか
+ * （ナビの写す行と、過去ログを開いたときの行の数。DECISIONS #71） */
+static unsigned scan_bad;
+static void check_scan(void)
+{
+    LogRow r;
+    u8 n, c, first[256];
+    u16 k, rows;
+    for (n = 1; n <= NIGHT_COUNT && n <= g_save.night; n++) {
+        memset(first, 0, sizeof first);
+        for (rows = 0; log_replay(n, rows, &r); rows++) ;
+        if (log_rows(n) != rows) { if (!scan_bad++) printf("walk: 第 %u 夜の過去ログの行の数が合わない（%u と %u）\n", n, log_rows(n), rows); }
+        for (k = 0; k < rows; k++) {
+            c = log_clue(n, k);
+            if (c == 0xFF || first[c]) continue;
+            first[c] = 1;
+            if (log_find_clue(n, c) != k && !scan_bad++) printf("walk: 第 %u 夜の手がかり %u の行が合わない（%u と %u）\n", n, c, log_find_clue(n, c), k);
+        }
+    }
+}
+
 static void run_once(void)
 {
     u8 n, r;
@@ -188,6 +209,7 @@ static void run_once(void)
             return;
         }
     }
+    if (runs_done % 100 == 0) check_scan();
     verdict();
     for (r = 0; r < REPORT_MAX; r++) if (g_save.rpt_night[r]) report_count[r]++;
     runs_done++;
@@ -285,6 +307,7 @@ int main(int argc, char **argv)
     report(f);
     fclose(f);
     report(stdout);
+    if (scan_bad) { printf("walk: 過去ログの一度歩きが %u 回食い違った\n", scan_bad); return 1; }
     for (i = 0; i < ending_count(); i++) if (!end_count[i]) return 1;   /* 着かない結末があれば失敗 */
     return 0;
 }

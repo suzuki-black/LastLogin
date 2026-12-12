@@ -21,6 +21,7 @@
 #include "../data/scn_ids.h"
 #include "../sys/pointer.h"
 #include "view.h"
+#include "chat.h"
 
 #define G_NONE    0
 #define G_CHAT    1             /* チャットで時間を進める（リロード） */
@@ -37,8 +38,7 @@ static u8 cache_night, cache_clue;   /* 過去ログで、写す手がかりの�
 static u16 cache_row;
 
 u8 memo_clue_at(u8 i);               /* ui/memo.c（FAR）: メモ帳の i 番の欄の手がかり（空き・無しは 0xFE） */
-u16 log_rows_far(u16 night);         /* core/replay.c（FAR） */
-u8 log_clue_far(u16 night, u16 k);
+u16 log_find_clue_far(u16 night, u16 clue);   /* core/replay.c（FAR） */
 
 static u8 chosen(u8 night, u8 no)
 {
@@ -131,11 +131,9 @@ static void chat_btn(u8 col, u8 wid) { at((u16)col * 8 + (u16)wid * 4, (u8)(ROW_
 /* 過去ログの夜 night で、手がかり clue の行（見つからなければ 0xFFFF）。夜と手がかりごとに 1 度だけ探す */
 static u16 clue_row(u8 night, u8 clue)
 {
-    u16 k, n;
     if (cache_night == night && cache_clue == clue) return cache_row;
-    cache_night = night; cache_clue = clue; cache_row = 0xFFFF;
-    n = log_rows_far(night);
-    for (k = 0; k < n; k++) if (log_clue_far(night, k) == clue) { cache_row = k; break; }
+    cache_night = night; cache_clue = clue;
+    cache_row = log_find_clue_far(night, clue);
     return cache_row;
 }
 
@@ -220,6 +218,42 @@ FAR(void, nav_screen, (void))
     else if (s == &scr_verdict) on_verdict();
     else if (s == &scr_title || s == &scr_config || s == &scr_name || s == &scr_ending || s == &scr_juke || s == &scr_diag) nav_off();
     else back();
+}
+
+/* 選ぶ所が並んだ画面で、ナビの指す所の番号（机のアイコン・チャットのボタン・ブラウザの一覧。無ければ 0xFF） */
+static u8 pick(u8 g)
+{
+    const Screen *s = g_screen_cur;
+    if (s == &scr_desk) return g == G_MAILASK ? 1 : g == G_HANGUP ? 4 : 0;
+    if (s == &scr_chat) return g == G_CHOOSE && g_chat_can_say ? BTN_SAY : g == G_MAILASK || g == G_COPY || g == G_HANGUP ? BTN_LEAVE :
+                               g == G_TELL ? BTN_ASK : BTN_RELOAD;
+    if (s == &scr_browser && g != G_MAILASK && g != G_HANGUP) return g == G_COPY ? 2 : 0;
+    if (s == &scr_pastlog && g == G_COPY) return (u8)(g_a - 1);
+    return 0xFF;
+}
+
+/* 選択（白いポインタ）を、ナビの指す所へ動かす。指す所が変わったときだけ（その後はプレイヤーが自由に動かせる）。
+ * これで SPACE だけでナビのとおりに進める。前は桃色のポインタが別の所を指しても選択は動かず、どのキーを押すかが
+ * 分からなかった（第 11 夜に初めて HatoBin を指したところで止まった。DECISIONS #69） */
+static const void *follow_scr;
+static u8 follow_last;
+FAR(u8, nav_follow, (u8 cur))
+{
+    u8 g, w;
+    if (!(g_save.settings & SET_NAV) || g_screen_next) return cur;
+    g = goal();
+    w = g == G_NONE ? 0xFF : pick(g);
+    if (follow_scr != g_screen_cur) { follow_scr = g_screen_cur; follow_last = 0xFE; }
+    if (w == follow_last) return cur;
+    follow_last = w;
+    return w == 0xFF ? cur : w;
+}
+
+/* 過去ログを開くとき: ナビがその夜の行を写させたいなら、その行（無ければ 0xFFFF） */
+FAR(u16, nav_copy_row, (void))
+{
+    if (!(g_save.settings & SET_NAV) || goal_now() != G_COPY || g_view.src != VS_LOG || g_view.doc != g_a) return 0xFFFF;
+    return clue_row(g_a, g_b);
 }
 
 /* ポップアップの中で指す項目の本文 id（0 = 指さない。0xFFFF = 「SPACE：OK」） */

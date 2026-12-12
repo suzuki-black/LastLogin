@@ -61,6 +61,7 @@ u32  doc_counter(u8 i);                              /* アクセスカウンタ
 u8   log_replay(u8 night, u16 k, LogRow *out);
 u16  log_rows(u8 night);
 u8   log_clue(u8 night, u16 k);
+u16  log_find_clue(u8 night, u8 clue);                       /* 手がかり clue の付いた行（無ければ 0xFFFF） */
 u8   log_get(u16 night, u16 k);                      /* 別のバンクから: k 行目を g_logrow に */
 u8   log_clue_far(u16 night, u16 k);                      /* その行に付いている手がかり（無ければ 0xFF） */
 #endif

@@ -75,7 +75,15 @@ void ui_clock(u8 cx, u8 y, u16 min, u8 fg, u8 bg)
     txt_draw(cx, y, buf, fg, bg);
 }
 
-/* 接続 0:12 ｜ 23:12 ｜ 28800bps ｜ 自動 */
+/* 「第 11 夜」（英語版は Night 11）。下端の行に出して、いま何夜目かを分かるようにする（DECISIONS #69） */
+void ui_night(u8 cx, u8 y, u8 fg, u8 bg)
+{
+    cx = txt_id(cx, y, T_NIGHT_DAI, fg, bg);
+    cx = txt_num(cx, y, g_save.night, fg, bg);
+    txt_id(cx, y, T_NIGHT_YA, fg, bg);
+}
+
+/* 接続 0:12 ｜ 23:12 ｜ 28800bps ｜ 自動 ｜ 延長中 ｜ 第 11 夜 */
 void ui_netstatus(void)
 {
     u8 y = ROW_Y(12), cx;
@@ -90,6 +98,7 @@ void ui_netstatus(void)
     txt_id(26, y, T_STATUS_BPS, COL_GRAY, COL_DGRAY);
     if (g_chat_auto) txt_id(38, y, T_STATUS_AUTO, COL_CYAN, COL_DGRAY);
     if (g_save.extended) txt_id(44, y, T_STATUS_EXT, COL_ORANGE, COL_DGRAY);
+    ui_night(55, y, COL_WHITE, COL_DGRAY);
 }
 
 /* 作中の日付と時刻。24 時を過ぎていたら次の日（月末なら次の月） */

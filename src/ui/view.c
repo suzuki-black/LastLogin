@@ -9,6 +9,7 @@
 #include "popup.h"
 #include "anim.h"
 #include "ring.h"
+#include "nav.h"
 #include "../far.h"
 #include "../ram.h"
 #include "../config.h"
@@ -266,6 +267,14 @@ FAR(void, view_open, (void))
     anim_stop();
     g_view.top = g_view.cur = 0;
     g_view.total = total();
+    if (g_view.src == VS_LOG) {                      /* ナビ: 写す行を選んだ形で開く（SPACE で写せる。DECISIONS #69） */
+        u16 k = nav_copy_row();
+        if (k < g_view.total) {
+            g_view.cur = k;
+            g_view.top = k > ROWS / 2 ? (u16)(k - ROWS / 2) : 0;
+            if (g_view.total > ROWS && g_view.top > g_view.total - ROWS) g_view.top = (u16)(g_view.total - ROWS);
+        }
+    }
     g_view.bg = is_page() ? doc_byte(g_view.doc, DH_BG) : COL_WHITE;
     if (g_view.src == VS_DOC) mark_seen(g_view.doc);
     for (i = 0; i < g_view.n && g_view.src == VS_BOARD; i++) mark_seen(g_view.list[i]);

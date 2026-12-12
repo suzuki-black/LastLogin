@@ -8,6 +8,7 @@
 #include "view.h"
 #include "popup.h"
 #include "../core/request.h"
+#include "nav.h"
 #include "../far.h"
 #include "../ram.h"
 #include "../config.h"
@@ -160,6 +161,8 @@ FAR(void, browser_draw, (void))
 FAR(void, browser_update, (void))
 {
     u8 d = input_digit(), old = g_cursor;
+    g_cursor = nav_follow(g_cursor);
+    if (old != g_cursor) { row(browser_row, old); row(browser_row, g_cursor); old = g_cursor; }
     if (d >= 1 && d <= B_ITEMS) { g_cursor = (u8)(d - 1); row(browser_row, old); row(browser_row, g_cursor); ui_click(); browser_go(g_cursor); return; }
     if (update_list(browser_row)) browser_go(g_cursor);
 }
@@ -218,6 +221,10 @@ FAR(void, pastlog_init, (void))
 FAR(void, pastlog_draw, (void)) { draw_list(T_LOG_TITLE, log_row); }
 FAR(void, pastlog_update, (void))
 {
+    u8 old = g_cursor;
+    g_cursor = nav_follow(g_cursor);
+    if (old != g_cursor && g_cursor < g_view.n) { row(log_row, old); row(log_row, g_cursor); }
+    else g_cursor = old;
     if (!update_list(log_row)) return;
     g_view.src = VS_LOG;
     g_view.doc = (u8)(g_cursor + 1);

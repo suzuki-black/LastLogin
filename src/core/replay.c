@@ -10,12 +10,15 @@
 
 static u16 rd16(const u8 *p) { return (u16)(p[0] | (p[1] << 8)); }
 
-/* scan = 欲しい行を見つけた後、次の行までに clue の命令があるか見ている（log_clue） */
-typedef struct { u16 want, row; u16 time; u8 last, night, host, skip, want_clue, scan, clue; LogRow *out; } Walk;
+/* scan = 欲しい行を見つけた後、次の行までに clue の命令があるか見ている（log_clue）。
+ * find = 行は数えるだけで、手がかり target の付いた行を探す（log_scan。一度で全部を歩く） */
+typedef struct { u16 want, row; u16 time; u8 last, night, host, skip, want_clue, scan, clue; LogRow *out;
+                 u8 find, target; u16 ev_row0, hit; } Walk;
 
 /* 1 行を数える。欲しい行なら out に入れて 1 */
 static u8 emit(Walk *w, u16 text, u8 spk, u8 kind)
 {
+    if (w->find) { w->row++; return 0; }
     if (w->row++ != w->want) return w->scan;     /* 手がかりを探している間に次の行が来たら、そこまで */
     w->out->text = text;
     w->out->spk = kind == LR_CONT ? w->last : spk;
@@ -39,6 +42,10 @@ static u8 walk(Walk *w, const u8 *b, u16 off, u16 *choice)
 {
     const u8 *p = b + off;
     u8 op;
+    /* ★選択肢の位置は、ここで 0 にする。呼ぶ側のループの中で `u16 choice = 0;` と書くと、SDCC 4.6.0 はその初期化を
+     * ループの外へ 1 回だけに移した（一度選択肢が出た後、過去ログのすべての出来事に「黙っていたときの返事」が付いた。
+     * PC の gcc では起きない。DECISIONS #71） */
+    if (choice) *choice = 0;
     while ((op = *p++) != OP_END) {
         switch (op) {
         case OP_SAY:
@@ -53,7 +60,11 @@ static u8 walk(Walk *w, const u8 *b, u16 off, u16 *choice)
         case OP_ENTERBY: if (enter_row(w, p[0], p[1])) return 1; p += 2; break;
         case OP_LEAVE: if (!gone(w, *p) && emit(w, 0, *p, LR_LEAVE)) return 1; p++; break;
         case OP_HOST: w->host = *p++; break;
-        case OP_CLUE: if (w->scan) w->clue = *p; p++; break;
+        case OP_CLUE:
+            if (w->scan) w->clue = *p;
+            if (w->find && *p == w->target && w->row > w->ev_row0) { w->hit = (u16)(w->row - 1); return 1; }   /* 同じ出来事の中の、直前の行 */
+            p++;
+            break;
         case OP_TRUST: case OP_COUNT: case OP_OPEN: case OP_PANIC: p += 2; break;
         case OP_CHOICE:
             if (choice) *choice = (u16)(p - 1 - b);
@@ -84,10 +95,10 @@ static u8 replay(u8 night, u16 k, LogRow *out, u8 want_clue, u8 *clue)
     u8 pos, nch = 0, found;
     Walk w;
     w.want = k; w.row = 0; w.out = out; w.last = 0; w.night = night; w.host = 0; w.skip = 0;
-    w.want_clue = want_clue; w.scan = 0; w.clue = 0xFF;
+    w.want_clue = want_clue; w.scan = 0; w.clue = 0xFF; w.find = 0;
     for (pos = 0; pos < b[0]; pos++) {
         const u8 *e = b + NIGHT_HDR_SIZE + pos * 6;
-        u16 choice = 0;
+        u16 choice;
         if (!(fired[pos >> 3] & (1 << (pos & 7)))) continue;
         w.time = rd16(e);
         found = walk(&w, b, rd16(e + 4), &choice);
@@ -118,16 +129,46 @@ u8 log_clue(u8 night, u16 k)
     return c;
 }
 
+/* 一度で全部を歩く: 行の数を *rows に入れ、手がかり target の付いた行を返す（無ければ 0xFFFF。0xFF なら数えるだけ）。
+ * 前は k 行目ごとに頭から歩き直していて、長い夜（第 1 夜）の過去ログを開くと数秒止まった（DECISIONS #71） */
+static u16 log_scan(u8 night, u8 target, u16 *rows)
+{
+    const u8 *b = scn_night(night);
+    const u8 *fired = g_save.fired[night - 1], *chosen = g_save.chosen[night - 1];
+    u8 pos, nch = 0;
+    LogRow r;
+    Walk w;
+    w.want = 0xFFFF; w.row = 0; w.out = &r; w.last = 0; w.night = night; w.host = 0; w.skip = 0;
+    w.want_clue = 0; w.scan = 0; w.clue = 0xFF; w.find = 1; w.target = target; w.hit = 0xFFFF;
+    for (pos = 0; pos < b[0]; pos++) {
+        const u8 *e = b + NIGHT_HDR_SIZE + pos * 6;
+        u16 choice;
+        if (!(fired[pos >> 3] & (1 << (pos & 7)))) continue;
+        w.time = rd16(e);
+        w.ev_row0 = w.row;
+        if (walk(&w, b, rd16(e + 4), &choice)) break;
+        if (choice) {
+            u8 sel = (u8)(nch < CHOICE_MAX ? (chosen[nch >> 1] >> ((nch & 1) * 4)) & 15 : 0);
+            nch++;
+            if (after_choice(&w, b, choice, sel)) break;
+        }
+    }
+    if (rows) *rows = w.row;
+    return w.hit;
+}
+
+/* 手がかり clue の付いた行（無ければ 0xFFFF） */
+u16 log_find_clue(u8 night, u8 clue) { return clue == 0xFF ? 0xFFFF : log_scan(night, clue, 0); }
+
 /* 別のバンク（メモ帳・推理の提出）から呼ぶ入口。行は g_logrow に入れる */
 FAR(u8, log_get, (u16 night, u16 k)) { return log_replay((u8)night, k, &g_logrow); }
 FAR(u8, log_clue_far, (u16 night, u16 k)) { return log_clue((u8)night, k); }
-FAR(u16, log_rows_far, (u16 night)) { return log_rows((u8)night); }
+FAR(u16, log_find_clue_far, (u16 night, u16 clue)) { return log_find_clue((u8)night, (u8)clue); }
 
 /* その夜のチャットの行の数（過去ログの終わり） */
 u16 log_rows(u8 night)
 {
-    LogRow r;
-    u16 k = 0;
-    while (log_replay(night, k, &r)) k++;
+    u16 k;
+    log_scan(night, 0xFF, &k);
     return k;
 }

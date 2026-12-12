@@ -8,6 +8,7 @@
 #include "common.h"
 #include "chat.h"
 #include "popup.h"
+#include "nav.h"
 #include "../far.h"
 #include "../ram.h"
 #include "../config.h"
@@ -150,6 +151,7 @@ FAR(void, chat_init, (void))
 FAR(void, chat_update, (void))
 {
     u8 p = input_pressed(), d = input_digit(), old = g_cursor;
+    g_cursor = nav_follow(g_cursor);
     if (p & BTN_LEFT)  g_cursor = (u8)(g_cursor == BTN_SAY ? BTN_AUTO : g_cursor == BTN_ASK ? BTN_SAY : g_cursor == BTN_RELOAD ? BTN_ASK : g_cursor - 1);
     if (p & BTN_RIGHT) g_cursor = (u8)(g_cursor == BTN_SAY ? BTN_ASK : g_cursor == BTN_ASK ? BTN_RELOAD : g_cursor == BTN_AUTO ? BTN_SAY : g_cursor + 1);
     if (old != g_cursor) chat_draw_buttons();

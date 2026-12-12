@@ -61,7 +61,7 @@ choice until 23:14
   - ->
 
 @at 23:14
-chat NATSUME 4 日のシオンは、シオンと同じ家の回線から。dial23.shiomi
+chat NATSUME 4 日のシオンは、シオンと同じ家の回線から。dial23
 clue C_FAKE1_HOST_SAME
 chat NATSUME 9 日のシオンは、新宿の kumonet。ppp-112。丸数字は化けなかった
 clue C_FAKE2_HOST

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* popup.c — 選択の箱と、切断から保存までの流れ。箱の下になる本文（4〜11 行）は裏（ページ 1 の y 100〜）へ
+/* popup.c — 選択の箱と、切断から保存までの流れ。箱の下になる本文（4〜11 行と、上下の縁の 2 ドット）は裏（ページ 1 の y 98〜）へ
  * 写しておき、閉じたら戻す（描き直すより速い）。ページ 1 の 66〜81 は行の差し込みの下書きに使うので避ける */
 #include "popup.h"
 #include "nav.h"
@@ -25,9 +25,9 @@
 #include "../data/scn_ids.h"
 #include "../sys/pointer.h"
 
-#define AREA_Y   ROW_Y(4)
-#define AREA_H   (ROW_H * 8)
-#define BACKUP_Y (VDP_PAGE1 + 100)
+#define AREA_Y   (ROW_Y(4) - 2)          /* 箱の灰色の縁は 4 行目の 2 ドット上から描くので、そこから退避する */
+#define AREA_H   (ROW_H * 8 + 4)         /* 下も 7 件のときは縁が 2 ドットはみ出す */
+#define BACKUP_Y (VDP_PAGE1 + 98)
 #define BOX_X    48
 #define BOX_W    416
 
@@ -40,22 +40,24 @@ static void item(u8 i, u8 sel)
     if (sel) ptr_to(BOX_X + 96, (u8)(y + 9));
 }
 
-/* ナビゲーションモード: 指す項目に桃色のポインタを出す（ui/nav.c） */
-static void nav_item(u8 n)
+/* ナビゲーションモード: 指す項目に桃色のポインタを出す（ui/nav.c）。その項目の番号を返す（無ければ 0xFF）。
+ * 選択もそこへ動かすので、SPACE だけでナビのとおりに進める（DECISIONS #69） */
+static u8 nav_item(u8 n)
 {
     u16 want;
     u8 i;
     nav_off();
-    if (!(g_save.settings & SET_NAV)) return;
+    if (!(g_save.settings & SET_NAV)) return 0xFF;
     want = nav_popup(g_popup[0]);
-    if (!want) return;
-    if (!n) { nav_to(40 * 8 + 16, (u8)(ROW_Y(5) + 9)); return; }
-    for (i = 0; i < n; i++) if (g_popup[i + 1] == want) { nav_to(BOX_X + 96, (u8)(ROW_Y(5 + i) + 9)); return; }
-    for (i = 0; i < n; i++) if (g_popup[i + 1] == T_ASK_MORE) { nav_to(BOX_X + 96, (u8)(ROW_Y(5 + i) + 9)); return; }   /* 次の組にある */
+    if (!want) return 0xFF;
+    if (!n) { nav_to(40 * 8 + 16, (u8)(ROW_Y(5) + 9)); return 0xFF; }
+    for (i = 0; i < n; i++) if (g_popup[i + 1] == want) { nav_to(BOX_X + 96, (u8)(ROW_Y(5 + i) + 9)); return i; }
+    for (i = 0; i < n; i++) if (g_popup[i + 1] == T_ASK_MORE) { nav_to(BOX_X + 96, (u8)(ROW_Y(5 + i) + 9)); return i; }   /* 次の組にある */
+    return 0xFF;
 }
 
 /* 題は 4 行目、選択肢は 5〜11 行目（7 件まで）。箱は 4〜11 行目の中に収める（下は退避してある） */
-static void draw(u8 n)
+static u8 draw(u8 n)
 {
     u8 i, rows = (u8)(n ? n + 1 : 2);
     vdp_fill(BOX_X - 4, ROW_Y(4) - 2, BOX_W + 8, ROW_H * rows + 4, COL_GRAY);
@@ -63,7 +65,7 @@ static void draw(u8 n)
     txt_id(8, ROW_Y(4), g_popup[0], COL_BLUE, COL_WHITE);
     for (i = 0; i < n; i++) item(i, (u8)(i == 0));
     if (!n) { txt_id(40, ROW_Y(5), T_POPUP_OK, COL_GRAY, COL_WHITE); ptr_to(40 * 8 + 16, (u8)(ROW_Y(5) + 9)); }
-    nav_item(n);
+    return nav_item(n);
 }
 
 static void frame(void)
@@ -80,7 +82,8 @@ FAR(u8, popup_run, (u8 n))
     u8 sel = 0, p, d, tx = g_ptr_tx, ty = g_ptr_ty, hid = g_ptr_hide;
     vdp_copy(AREA_Y, BACKUP_Y, AREA_H);
     g_ring_ok = 0;                               /* ページ 1 に書いた（チャットのログの輪を作り直す） */
-    draw(n);
+    p = draw(n);
+    if (p < n) { item(0, 0); sel = p; item(sel, 1); }   /* ナビの指す項目を選んでおく */
     for (;;) {
         frame();
         p = input_pressed();

@@ -8,6 +8,7 @@
 #include "common.h"
 #include "popup.h"
 #include "anim.h"
+#include "nav.h"
 #include "../far.h"
 #include "../ram.h"
 #include "../config.h"
@@ -85,7 +86,7 @@ static void label(u8 i)
     if (i == 1 && ready(i) && unread()) txt_id((u8)(cx + w), y, T_LIST_UNREAD, COL_RED, sel ? COL_NAVY : COL_TEAL);
 }
 
-/* 下端の灰色の帯: 左に操作、右に接続時間と時計 */
+/* 下端の灰色の帯: 左に操作、右に接続時間・何夜目か・時計 */
 static void taskbar(void)
 {
     u8 y = ROW_Y(12);
@@ -99,6 +100,7 @@ static void taskbar(void)
     cx = txt_draw(cx, y, ":", COL_BLACK, COL_GRAY);
     cx = txt_num(cx, y, up % 60 / 10, COL_BLACK, COL_GRAY);
     txt_num(cx, y, up % 10, COL_BLACK, COL_GRAY);
+    ui_night(49, y, COL_BLACK, COL_GRAY);
     vdp_fill(456, y - 1, 52, ROW_H + 1, COL_WHITE);
     ui_clock(58, y, g_save.clock, COL_BLACK, COL_WHITE);
 }
@@ -123,6 +125,8 @@ FAR(void, desk_update, (void))
 {
     u8 p = input_pressed(), d = input_digit(), old = g_cursor, i;
     if (g_desk_frames < 255) g_desk_frames++;
+    i = nav_follow(g_cursor);
+    if (i != g_cursor) { g_cursor = i; label(old); label(i); g_desk_last = 0xFF; old = i; }
     if ((p & BTN_DOWN) && g_cursor % 3 < 2 && g_cursor + 1 < ICONS) g_cursor++;
     if ((p & BTN_UP) && g_cursor % 3) g_cursor--;
     if ((p & BTN_RIGHT) && g_cursor + 3 < ICONS) g_cursor += 3;

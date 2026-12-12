@@ -2,7 +2,7 @@
 # 第 8 夜: 偽シオン 2（ハル）。12/8 にシオンのページの日記が「しばらく旅に出ます」と更新され、カウンタが急に増えた。
 # ハルは盗んだパスワードで「シオン」として入り、「探さないで」と書く。シオンの口調を真似るが、
 # 句点を打つ・全角の（笑）・整いすぎた文・Windows の丸数字（{字:①} が化けずにきれいに出る）で崩れる。
-# ホスト表示は第 7 夜から入っている。偽シオン 2 のホストはハルの家の回線（ppp-112.shinjuku.kumonet）。
+# ホスト表示は第 7 夜から入っている。偽シオン 2 のホストはハルの家の回線（ppp-112.shinjuku.kumonet.or.jp.example）。
 # ハル本人は後から残業明けとして入ってくる（同じホスト）。
 # ※ シオンのページの「日記の 12/8 の更新」と「カウンタの増え方」は data/doc/web.doc に from=8 の版が要る（このファイルでは書けない）。
 #   ここではチャットの証言で同じ手がかりを置いておく（依頼に頼らない経路）。
@@ -10,10 +10,10 @@
 #   C_HP_UPDATED    ゆきうさぎ・ナツメ「日記が 12/8 の日付で『しばらく旅に出ます』に更新されていた」
 #   C_HP_COUNTER    ナツメ「カウンタが 1 日で 300 くらい増えている」
 #   C_FAKE2_MACHAR  偽シオン 2 の「①」がきれいに出た（シオンは Mac なので化けるはず）
-#   C_FAKE2_HOST    ナツメ「ホストは ppp-112.shinjuku.kumonet。シオンは汐見の shiominet」
+#   C_FAKE2_HOST    ナツメ「ホストは ppp-112.shinjuku.kumonet.or.jp.example。シオンは汐見の shiominet」
 #   C_FAKE2_STYLE   ゆきうさぎ「（笑）が全角」「句点を打っていた」
 #   C_MARON_ROOM    まろん「……うちじゃない」（シオンの家の回線を「うち」と呼ぶ）
-#   C_HARU_HOST     ハルの入室の行（ppp-112.shinjuku.kumonet。偽シオン 2 と同じ）
+#   C_HARU_HOST     ハルの入室の行（ppp-112.shinjuku.kumonet.or.jp.example。偽シオン 2 と同じ）
 
 @night 8 +2d
 @end 26:00
@@ -107,7 +107,7 @@ chat YUKI ……シオンちゃん、行っちゃった…
 chat KEIBU 旅行中とは。これで一件落着でありますな（爆）
 
 @at 23:23
-chat NATSUME ホスト。ppp-112.shinjuku.kumonet
+chat NATSUME ホスト。ppp-112.shinjuku.kumonet.or.jp.example
 chat NATSUME シオンは汐見の shiominet。いまのは新宿の kumonet @hint(NATSUME, REASON)
 clue C_FAKE2_HOST
 chat KEIBU 旅行中なら、新宿からでもおかしくないでしょう（爆）
