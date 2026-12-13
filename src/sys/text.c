@@ -120,12 +120,42 @@ static u8 put(u8 cx, const char *s, u8 lim)
     return cx;
 }
 
+/* 英数字の語（ドメイン・アドレスの字を含む） */
+static u8 word(u8 c)
+{
+    return (u8)((c >= '0' && c <= '9') || ((u8)(c | 0x20) >= 'a' && (u8)(c | 0x20) <= 'z') ||
+                c == '.' || c == '-' || c == '@' || c == '_' || c == '<' || c == '>');
+}
+
+/* 枠（g_txt_maxcol）で切るとき、ドメインやアドレス（「.」を含む語）の途中では切らず、その語の手前で止める。
+ * 切れた「…shiominet.ne.jp」が、本物のドメインに見えないように（作中のドメインは末尾が .example。DECISIONS #75） */
+static u8 guard(u8 cx, const char *s, u8 lim)
+{
+    const char *t;
+    u8 in = 0, wx = 0, dot = 0;
+    while (*s) {
+        u8 c = (u8)*s, lead = (u8)(is_lead(c) && s[1]);
+        if (c < 6) return lim;                        /* 特別な印のある文字列は見ない */
+        if (lead ? cx + 1 >= lim : cx >= lim) {       /* この字から切れる */
+            if (!in || lead || !word(c)) return lim;
+            for (t = s; word((u8)*t); t++) if (*t == '.') dot = 1;
+            return dot ? wx : lim;
+        }
+        if (!lead && word(c)) { if (!in) { in = 1; wx = cx; dot = 0; } if (c == '.') dot = 1; }
+        else in = 0;
+        s += lead ? 2 : 1;
+        cx += lead ? 2 : 1;
+    }
+    return lim;
+}
+
 u8 txt_draw(u8 cx, u8 y, const char *s, u8 fg, u8 bg)
 {
     set_colors(fg, bg);
     g_gy = y;
     left = cx;
-    return put(cx, s, g_txt_maxcol ? g_txt_maxcol : TEXT_COLS);   /* 枠の中で止める（0 = 画面の右端） */
+    if (g_txt_maxcol) return put(cx, s, guard(cx, s, g_txt_maxcol));   /* 枠の中で止める */
+    return put(cx, s, TEXT_COLS);                                       /* 0 = 画面の右端 */
 }
 
 u8 txt_width(const char *s)

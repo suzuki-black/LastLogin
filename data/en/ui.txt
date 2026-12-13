@@ -136,6 +136,7 @@ CHAT_WHISPER	>>
 CHAT_STAR	*
 CHAT_ENTER	 has entered.
 CHAT_LEAVE	 has left.
+CHAT_ENTER_HOST	{sp}in
 CHAT_NOTHING	(Nothing to say right now.)
 CHAT_CHOOSE	What will you say?
 CHAT_CANCEL	Never mind

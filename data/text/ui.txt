@@ -146,6 +146,7 @@ CHAT_WHISPER	≫
 CHAT_STAR	＊
 CHAT_ENTER	さんが入室しました
 CHAT_LEAVE	さんが退室しました
+CHAT_ENTER_HOST	入室
 CHAT_NOTHING	（いまは、言うことが思いつかない）
 CHAT_CHOOSE	何と発言しますか？
 CHAT_CANCEL	やめる

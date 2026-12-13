@@ -152,7 +152,8 @@ static void draw_chat(const LogRow *r, u8 y, u8 fg, u8 bg)
         cx = txt_id(1, y, T_CHAT_STAR, COL_GRAY, bg);
         if (r->kind == LR_SYS) txt_id(cx, y, r->text, COL_DGRAY, bg);
         else {
-            cx = txt_id(name(cx, y, r->spk, bg), y, r->kind == LR_ENTER ? T_CHAT_ENTER : T_CHAT_LEAVE, COL_DGRAY, bg);
+            cx = txt_id(name(cx, y, r->spk, bg), y, r->kind == LR_LEAVE ? T_CHAT_LEAVE :
+                        (r->text & ENTER_HOST) ? T_CHAT_ENTER_HOST : T_CHAT_ENTER, COL_DGRAY, bg);   /* ui/chat_draw.c と同じ */
             if (r->kind == LR_ENTER && (r->text & ENTER_HOST)) {      /* ホストの表示（なりすましは実際の人） */
                 g_txt_maxcol = 57;
                 txt_id((u8)(cx + 1), y, npc_hosts[((u8)r->text ? (u8)r->text : 1) - 1], COL_GRAY, bg);

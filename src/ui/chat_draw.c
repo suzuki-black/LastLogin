@@ -62,7 +62,9 @@ static void row_body(const LogRow *r, u8 y)
     default:
         cx = txt_id(1, y, T_CHAT_STAR, COL_GRAY, CHAT_BG);
         cx = name_at(cx, y, r->spk, 1);
-        cx = txt_id(cx, y, r->kind == LR_ENTER ? T_CHAT_ENTER : T_CHAT_LEAVE, COL_DGRAY, CHAT_BG);
+        /* ホストを出す行は「入室」と短くして、ホストを全部入れる（前は「さんが入室しました」の後ろで、ホストの .example が
+         * 欄の端で切れていた。DECISIONS #75） */
+        cx = txt_id(cx, y, r->kind == LR_LEAVE ? T_CHAT_LEAVE : (r->text & ENTER_HOST) ? T_CHAT_ENTER_HOST : T_CHAT_ENTER, COL_DGRAY, CHAT_BG);
         if (r->kind == LR_ENTER && (r->text & ENTER_HOST)) {   /* 管理人がホストを出す設定にした夜から（なりすましは実際の人） */
             g_txt_maxcol = TIME_COL - 1;
             txt_draw((u8)(cx + 1), y, npc_host((u8)r->text), COL_GRAY, CHAT_BG);

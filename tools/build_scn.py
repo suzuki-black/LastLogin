@@ -165,20 +165,29 @@ def wrap(sj, limit, where, max_rows=4):
     return rows
 
 
+def word(c):
+    """英数字の語の字（Windows など。ドメインやアドレスの . - @ _ も含めて、途中で折らない）"""
+    return len(c) == 1 and (c.isalnum() or c in (b".", b"-", b"@", b"_"))
+
+
 def wrap_ja(sj, limit):
     rows, cur = [], []
     for c in chars(sj):
         if sj_width(b"".join(cur + [c])) > limit:
             k = len(cur)
-            while k > 0 and len(cur[k - 1]) == 1 and cur[k - 1].isalnum() and c.isalnum():
-                k -= 1                                     # 語の頭まで戻る
+            while k > 0 and word(cur[k - 1]) and word(c):
+                k -= 1                                     # 語の頭まで戻る（ドメイン・アドレスも 1 語。DECISIONS #75）
             if 0 < k < len(cur):
                 rows.append(b"".join(cur[:k]))
                 cur = cur[k:]
             elif cur and c.decode("cp932", "replace") in NO_HANG and len(cur) > 1:
-                carry = cur.pop()
-                rows.append(b"".join(cur))
-                cur = [carry]
+                k = len(cur) - 1                           # 前の字と一緒に送る。前の字が語の中なら、語ごと
+                while k > 0 and word(cur[k - 1]) and word(cur[k]):
+                    k -= 1
+                if k == 0:
+                    k = len(cur) - 1
+                rows.append(b"".join(cur[:k]))
+                cur = cur[k:]
             else:
                 rows.append(b"".join(cur))
                 cur = []
@@ -239,6 +248,15 @@ class Builder(ExprMixin):
         self.as_lines = []          # なりすましの発言（lint は文体の決まりを見ない）
         self.npc_name_ids = [self.texts.add(sj_text(r["handle"], "npc.csv")) for r in npcs.values()]
         self.npc_host_ids = [self.texts.add(sj_text(f"({r['host']})", "npc.csv")) for r in npcs.values()]
+        # 入室の行「＊名前入室 (ホスト)」が時刻の前（57 桁）に収まるか。収まらないと、ホストの .example が欄の端で切れる
+        # （src/ui/chat_draw.c・view.c。T_CHAT_ENTER_HOST の幅は data/text/ui.txt / data/en/ui.txt と揃える。DECISIONS #75）
+        star, enter = (1, 3) if i18n.LANG == "en" else (2, 4)
+        shion = next(iter(npcs.values()))           # なりすましの入室は、シオンの名前に別の人のホスト
+        for r in npcs.values():
+            for name in (r["handle"], shion["handle"]):
+                end = 1 + star + width(sj_text(name, "npc.csv")) + enter + 1 + width(sj_text(f"({r['host']})", "npc.csv"))
+                if end > 57:
+                    die(f"data/npc.csv: {name} の入室の行にホスト（{r['host']}）が入らない（{end} 桁 > 57）")
 
     def npc(self, name, where):
         if name not in self.npc_no:
