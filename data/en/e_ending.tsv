@@ -364,23 +364,31 @@ KEN-1　　　　 1999/03/31 23:02	KEN-1{桁:14}1999/03/31 23:02
 ログインの記録は残る。	The login records remain.
 # data/ending.txt:256
 けれど、その画面の向こうに誰がいたのかは、どこにも残らない。	But who was on the other side of that screen is recorded nowhere.
-# data/ending.txt:263
-企画	Planning
-# data/ending.txt:266
-シナリオ	Scenario
-# data/ending.txt:269
-プログラム	Program
-# data/ending.txt:272
-絵	Graphics
-# data/ending.txt:275
-音楽	Music
+# data/ending.txt:276
+原案	Original Concept
 # data/ending.txt:279
-使わせていただいた道具	Tools Used, with Thanks
+企画	Planning
 # data/ending.txt:282
-Python と Pillow	Python and Pillow
+ディレクション	Direction
 # data/ending.txt:285
-そして	And Finally
+シナリオ	Scenario
 # data/ending.txt:286
+suzuki-black × Claude Code（Anthropic Claude）	suzuki-black × Claude Code (Anthropic Claude)
+# data/ending.txt:288
+プログラム	Program
+# data/ending.txt:289
+Claude Code（Anthropic Claude）	Claude Code (Anthropic Claude)
+# data/ending.txt:291
+絵	Graphics
+# data/ending.txt:294
+音楽	Music
+# data/ending.txt:298
+使わせていただいた道具	Tools Used, with Thanks
+# data/ending.txt:301
+Python と Pillow	Python and Pillow
+# data/ending.txt:304
+そして	And Finally
+# data/ending.txt:305
 遊んでくれた {あなた}さん	{あなた}-san, for playing
 # data/ending.txt:289
 この物語はフィクションです。	This story is a work of fiction.

@@ -19,6 +19,7 @@ u8 g_doc_count;
 u8 g_doclist[DOCLIST_MAX];
 LogRow g_log[LOG_MAX];
 LogRow g_logrow;
+LogRow g_unit[4];
 
 /* シナリオの PC 版: build/scn0.bin（ROM の SCN ページと同じもの）を読む。夜は 1 ページに収まっている前提 */
 static unsigned char scn_pages[6][8192];

@@ -38,6 +38,7 @@ static u8 cache_night, cache_clue;   /* 過去ログで、写す手がかりの�
 static u16 cache_row;
 
 u8 memo_clue_at(u8 i);               /* ui/memo.c（FAR）: メモ帳の i 番の欄の手がかり（空き・無しは 0xFE） */
+u8 memo_row_at(u8 k);                /* ui/memo.c（FAR）: k 件目の欄が始まる行（0 = 上に隠れている / 0xFF = 下にはみ出す） */
 u16 log_find_clue_far(u16 night, u16 clue);   /* core/replay.c（FAR） */
 
 static u8 chosen(u8 night, u8 no)
@@ -168,7 +169,13 @@ static void on_memo(void)
     }
     for (i = 0; i < MEMO_MAX; i++) {
         if (!g_save.memo[i].stream) continue;
-        if (memo_clue_at(i) == want) { view_row(k, g_view.top, 5, 2, ROW_H); return; }
+        if (memo_clue_at(i) == want) {                     /* 欄の高さは発言の行の数で変わる（memo.c の row_of） */
+            u8 r = memo_row_at(k);
+            if (!r) at(SCROLL_X, (u8)(ROW_Y(1) + 9));
+            else if (r == 0xFF) at(SCROLL_X, (u8)(ROW_Y(11) + 9));
+            else at(120, (u8)(ROW_Y(r + 1) + 9));
+            return;
+        }
         k++;
     }
     back();

@@ -273,20 +273,26 @@ Virtual Town は、1999 年 3 月 31 日（水）24 時をもちまして、す�
 *LAST LOGIN
 .
 .
+*原案
+suzuki-black
+.
 *企画
 suzuki-black
 .
-*シナリオ
+*ディレクション
 suzuki-black
+.
+*シナリオ
+suzuki-black × Claude Code（Anthropic Claude）
 .
 *プログラム
-suzuki-black
+Claude Code（Anthropic Claude）
 .
 *絵
-suzuki-black
+Claude Code（Anthropic Claude）
 .
 *音楽
-suzuki-black
+Claude Code（Anthropic Claude）
 .
 .
 *使わせていただいた道具

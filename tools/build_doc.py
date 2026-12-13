@@ -10,6 +10,7 @@ tools/build_scn.py から呼ばれ、文字列の表・条件・手がかりの�
   [15..18] カウンタ  [19] 1 夜ごとの増え方  [20] 曲  [21] 地の色  [22,23] ステータスバーに流す文（0 = 無し）
   [24,25] 行の数
   続いて行 × 行の数: [文字列 u16][色][桁][属性][引数]
+桁: 下 7 ビットが左端の桁。ビット 7 は「前の行の続き」（元の 1 行を折り返した 2 行目から。メモ帳へは元の 1 行ごと写す。DECISIONS #72）
 属性: ビット 0 録音の添付（引数 = PCM の番号。引数 0 は直前の録音の説明の行）/ ビット 1 画像の 1 段（文字列の欄 = 何段目、引数 = 画像の番号、桁 = 左端）/ 2 ページへのリンク（引数 = ページ）/
       3 手がかり（引数）/ 4 ゲストブックへ / 5 別のサイトへ（引数 = 人物）/ 6 メールのヘッダ（ヘッダを出すときだけ見える）/
       7 流れる文字（右から左へ）
@@ -23,6 +24,7 @@ from pathlib import Path
 KIND = {"mail": 1, "post": 2, "page": 3}
 A_SOUND, A_IMAGE, A_LINK, A_CLUE, A_GUEST, A_SITE, A_HEADER, A_MARQUEE = 1, 2, 4, 8, 16, 32, 64, 128
 DOC_COLS = 62
+C_CONT = 0x80               # 桁の欄のビット 7: 折り返した続きの行（src/core/doc.h の DC_CONT）
 POST_INDENT = 2
 WDAY_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -166,8 +168,8 @@ class DocBuilder:
                 continue
             if self.sound_row(rows, s, indent, where):
                 continue
-            for r in self.text_rows(s, width, where):
-                rows.append([r, color, indent, 0, 0])
+            for k, r in enumerate(self.text_rows(s, width, where)):
+                rows.append([r, color, indent | (C_CONT if k else 0), 0, 0])
         return rows
 
     def sound_row(self, rows, s, indent, where):
@@ -231,10 +233,10 @@ class DocBuilder:
             if not m:
                 die(f"{where}: ページの行は left/center/right 色 本文、image、marquee、link、clue のどれか")
             align, color, text = m.group(1), int(m.group(2)), m.group(3)
-            for r in self.text_rows(text, DOC_COLS, where):
+            for k, r in enumerate(self.text_rows(text, DOC_COLS, where)):
                 w = sj_width(r)
                 col = 1 if align == "left" else (64 - w) // 2 if align == "center" else max(1, 63 - w)
-                rows.append([r, color & 15, col, 0, 0])
+                rows.append([r, color & 15, col | (C_CONT if k else 0), 0, 0])
         return rows
 
     def link_target(self, d, tgt, pages, where):
@@ -309,7 +311,8 @@ class DocBuilder:
         cond = self.b.cond(f["if"][0], f["if"][1]) if "if" in f else b""
         if d.kind == "mail":
             who, dt, vis, subj, meta, frm, hdr = self.head_mail(d)
-            rows = [[r, COL_GRAY, 1, A_HEADER, 0] for h in hdr for r in self.text_rows(h, DOC_COLS, d.where)]
+            rows = [[r, COL_GRAY, 1 | (C_CONT if k else 0), A_HEADER, 0]
+                    for h in hdr for k, r in enumerate(self.text_rows(h, DOC_COLS, d.where))]
             rows += self.rows_plain(body, DOC_COLS, 1, COL_BLACK)
             rec.update(who=who, dt=dt or datetime.datetime.max, vis=vis, title=subj, meta=meta, meta2=frm,
                        report=vis[0] == REPORT)

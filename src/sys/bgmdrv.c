@@ -16,6 +16,7 @@ __sfr __at 0x7C opll_addr;
 __sfr __at 0x7D opll_data;
 __sfr __at 0xE6 sys_timer_lo;
 __sfr __at 0xE7 sys_timer_hi;
+__sfr __at 0x99 vdp_ctrl;
 
 #define TICK_UNITS 4262u        /* 1/60 秒 = 16,667µs ÷ 3.911µs */
 #define MAX_CATCHUP 15          /* 1 回の割り込みで追いつく上限（1/4 秒ぶん） */
@@ -204,6 +205,10 @@ FAR(void, bgm_isr, (void))
 {
     u16 now;
     u8 n = 0;
+    /* スタッフロールの縦スクロール（ui/ending.c）: 毎フレーム 1 ドット送る。メインが次の行の字を描いている間も止まらない
+     * （前はメインで送っていて、1 行（16 ドット）ごとに字を描く 10 フレームほど止まった。DECISIONS #73）。
+     * 割り込みの中なので di のまま R#23 を書く。メインの VDP の操作は di の区間に閉じている（sys/vdp_asm.s） */
+    if (g_roll_on) { vdp_ctrl = ++g_end_frames; vdp_ctrl = 0x80 | 23; }
     if (!g_bgm_song && !g_sfx_song) return;
     now = timer_now();
     if (now == g_bgm_clock) {                    /* タイマーが動かない機械: 1 回 = 1/60 秒とみなす */

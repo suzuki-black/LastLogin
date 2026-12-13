@@ -33,7 +33,7 @@ static const u16 v3[5] = { T_VD_UNSET, T_VD_EVENT, T_VD_ACCIDENT, T_VD_VANISH, T
 static const u16 vto[3] = { T_VD_TO_ALL, T_VD_TO_ONLY, T_VD_TO_NOONE };
 static const u8 counter[ROWS] = { N_V1, N_V2, N_V3, N_V4, 0, 0, 0, N_VTO, 0 };
 
-void memo_body(const MemoRef *m, u8 cx, u8 y, u8 fg, u8 bg);
+void memo_body(MemoRef *m, u8 cx, u8 y, u8 fg, u8 bg);   /* 発言の 1 行目 */
 u8 memo_clue(const MemoRef *m);
 
 /* その欄で選べる値か（人物は会ったことのある人。託す相手は消えていない人で、シオンは除く） */

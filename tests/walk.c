@@ -184,6 +184,17 @@ static void check_scan(void)
         memset(first, 0, sizeof first);
         for (rows = 0; log_replay(n, rows, &r); rows++) ;
         if (log_rows(n) != rows) { if (!scan_bad++) printf("walk: 第 %u 夜の過去ログの行の数が合わない（%u と %u）\n", n, log_rows(n), rows); }
+        for (k = 0; k < rows; k++) {                    /* 発言のまとまり（1 行目と続きの行）が、行の種類と合う */
+            LogRow u[UNIT_MAX];
+            u8 un, j;
+            u16 h = log_unit(n, k, &un, u);
+            int bad = h > k || k >= h + un || un > UNIT_MAX;
+            for (j = 0; !bad && j < un; j++) {
+                bad = !log_replay(n, (u16)(h + j), &r) || (j == 0) != (r.kind != LR_CONT) || r.text != u[j].text;
+            }
+            if (!bad && h + un < rows) bad = !log_replay(n, (u16)(h + un), &r) || r.kind == LR_CONT;
+            if (bad && !scan_bad++) printf("walk: 第 %u 夜の %u 行目の発言のまとまりが合わない（%u から %u 行）\n", n, k, h, un);
+        }
         for (k = 0; k < rows; k++) {
             c = log_clue(n, k);
             if (c == 0xFF || first[c]) continue;

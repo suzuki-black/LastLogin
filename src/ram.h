@@ -79,9 +79,11 @@ extern u8 g_desk_last, g_desk_frames;   /* デスクトップのダブルクリ�
 extern u8 g_ptr_x, g_ptr_y, g_ptr_tx, g_ptr_ty, g_ptr_hide, g_ptr_moved;
 extern u8 g_nav_x, g_nav_y, g_nav_on, g_nav_moved;   /* ナビゲーションモードのポインタ（sys/pointer.c） */   /* マウスのポインタの演出（sys/pointer.c） */
 extern u8 g_vev[3], g_vpick, g_vcur;   /* 推理の提出: 添える証拠（メモの欄 + 1）、メモ帳で選んでいる欄、カーソル */
-extern u8 g_ending, g_end_sec, g_end_frames;   /* 結末の画面: 選ばれた結末、出している区切り、流すフレーム */
+extern u8 g_ending, g_end_sec, g_end_frames;   /* 結末の画面: 選ばれた結末、出している区切り、流すフレーム（= R#23） */
+extern u8 g_roll_on, g_roll_next;              /* スタッフロール: 割り込みで R#23 を送る / 次の行を描く g_end_frames */
 extern u16 g_end_line;
 extern LogRow g_logrow;      /* log_get の結果（メモ帳・推理の提出から過去ログの行を読む） */
+extern LogRow g_unit[4];     /* log_unit_far の結果: 1 つの発言の行（UNIT_MAX 行まで） */
 extern View g_view;
 extern Marquee g_mq[2];       /* 流れる文字（ui/anim.h） */
 extern u8 g_anim_frames, g_anim_phase;           /* 行を読む画面と一覧の画面（ui/view.h） */

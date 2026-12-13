@@ -86,7 +86,9 @@ static void next_page(void)
         g_step = ST_ROLL;
         g_end_line = 0;
         g_end_frames = 0;
+        g_roll_next = 0;
         bgm_play(BGM_TITLE);
+        g_roll_on = 1;                          /* ここから割り込みが 1 フレームに 1 ドット送る（sys/bgmdrv.c の bgm_isr） */
         return;
     }
     txt_id(56, ROW_Y(12), T_END_NEXT, COL_GRAY, COL_BLACK);
@@ -101,6 +103,7 @@ FAR(void, ending_init, (void))
     g_end_sec = 0;
     g_end_line = 0;
     g_step = ST_PAGE;
+    g_roll_on = 0;
     bgm_play(0);
     if (g_ending < 8) bgm_play(end_bgm[g_ending]);
     ptr_hide(1);
@@ -108,32 +111,35 @@ FAR(void, ending_init, (void))
 
 FAR(void, ending_draw, (void)) { next_page(); }
 
-/* スタッフロール: VDP の縦スクロール（R#23）を毎フレーム 1 ドット進める。画面は VRAM のページ 0 の 256 ラインを
- * 輪にして見せるので、16 フレームごとに、見えている 212 ラインのすぐ下（いまの位置 + 224）の 16 ラインを消して次の 1 行を描く。
- * YMMM で 176 ラインを送る形では 1 ドットに 5 フレームかかった（1 行 1.3 秒）。g_end_frames がそのまま R#23 の値。
+/* スタッフロール: VDP の縦スクロール（R#23）を毎フレーム 1 ドット進める（割り込みが送る。g_end_frames がそのまま R#23 の値）。
+ * 画面は VRAM のページ 0 の 256 ラインを輪にして見せるので、16 ドット送るごとに、見えている 212 ラインより下の
+ * 隠れた所（いまの位置 + 240 = 上へ消えたばかりの 16 ライン）を消して次の 1 行を描く。字を描くのに 10 フレームほどかかるので、
+ * 見えてくるまで 28 フレームの余裕がある所に描く。前はメインで 1 ドットずつ送っていて、字を描く間は送りが止まり、
+ * 1 行ごとにカクカク止まった（作者の報告。DECISIONS #73）。YMMM で 176 ラインを送る形では 1 ドットに 5 フレームかかった。
  * 212〜255 ラインのスプライトの表（ポインタの絵）も上書きするので、流し終えたら ptr_init で描き直す */
-#define ROLL_TAIL 15            /* 最後の行が上へ消えるまでの空き行（(224 + 16) / 16） */
+#define ROLL_TAIL 16            /* 最後の行が上へ消えるまでの空き行（(240 + 16) / 16） */
 static void roll(void)
 {
     u16 text = 0;
     u8 style = 0, y;
-    if (!(g_end_frames & 15)) {
+    if ((u8)(g_end_frames - g_roll_next) < 0x80) {      /* 次の行を描く位置まで送った（256 で一周する） */
         while (g_end_line < count() && !line(g_end_line, &text, &style)) g_end_line++;
         if (g_end_line >= count() + ROLL_TAIL) {
             g_step = ST_DONE;
+            g_roll_on = 0;
             vdp_wreg(23, 0);
             vdp_fill(0, 0, SCREEN_W, 256, COL_BLACK);
             ptr_init();
             txt_id(56, ROW_Y(12), T_END_NEXT, COL_GRAY, COL_BLACK);
             return;
         }
-        y = (u8)(g_end_frames + 224);
+        y = (u8)(g_roll_next + 240);
+        g_roll_next += 16;
         vdp_fill(0, y, SCREEN_W, 16, COL_BLACK);
         if (g_end_line < count() && style != LS_BREAK && text)
             txt_id(3, y, text, style == LS_HEAD ? COL_YELLOW : COL_WHITE, COL_BLACK);
         g_end_line++;
     }
-    vdp_wreg(23, ++g_end_frames);
 }
 
 /* 見た結末を残す（クリア後の記録。タイトルの「音のテスト」が出る）。最終夜は途中で保存しないので、

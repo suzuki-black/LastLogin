@@ -39,7 +39,8 @@
 #define DH_NROWS 24
 #define DH_SIZE 26
 
-typedef struct { u16 text; u8 color, col, attr, arg; } DocRow;
+#define DC_CONT 0x80        /* 行の桁の欄のビット 7: 前の行の続き（元の 1 行を折り返した 2 行目から） */
+typedef struct { u16 text; u8 color, col, attr, arg; } DocRow;   /* col は桁だけ（DC_CONT は外してある） */
 
 const u8 *scn_doc(u8 i);        /* 文書の先頭（MSX: 窓 8000h に載せる / PC: ファイル） */
 extern u8 g_doc_count;          /* 文書の数（起動時に SCN0 の目次から。scn_doc_init） */
@@ -53,6 +54,7 @@ u8   doc_list_tmp(u8 kind, u8 group);                /* doc_list の結果を g_
 u16  doc_rows(u8 i);
 u16  doc_when(u8 i);                                 /* 届いた日時（夜 × 2048 + 分） */
 void doc_row(u8 i, u16 k, DocRow *r);                /* k 行目。手がかりの行なら手がかりを得る */
+u16  doc_unit(u8 i, u16 k, u8 *n);                   /* k 行目を含む元の 1 行の、最初の行（*n = 行の数）。手がかりは得ない */
 u16  doc_word(u8 i, u8 at);                          /* 見出しの 16bit の欄 */
 u8   doc_byte(u8 i, u8 at);
 u32  doc_counter(u8 i);                              /* アクセスカウンタ（夜ごとの増え方と、自分が開いた回数を足す） */
@@ -61,7 +63,13 @@ u32  doc_counter(u8 i);                              /* アクセスカウンタ
 u8   log_replay(u8 night, u16 k, LogRow *out);
 u16  log_rows(u8 night);
 u8   log_clue(u8 night, u16 k);
-u16  log_find_clue(u8 night, u8 clue);                       /* 手がかり clue の付いた行（無ければ 0xFFFF） */
+u16  log_find_clue(u8 night, u8 clue);                       /* 手がかり clue の付いた発言の 1 行目（無ければ 0xFFFF） */
+#define UNIT_MAX 4          /* チャットの 1 発言の行の数の上限（tools/build_scn.py の wrap の max_rows） */
+u16  log_unit(u8 night, u16 k, u8 *n, LogRow *rows);         /* k 行目を含む発言の 1 行目（*n = 行の数。rows に行を入れる） */
 u8   log_get(u16 night, u16 k);                      /* 別のバンクから: k 行目を g_logrow に */
-u8   log_clue_far(u16 night, u16 k);                      /* その行に付いている手がかり（無ければ 0xFF） */
+u8   log_clue_far(u16 night, u16 k);                      /* その行を含む発言に付いている手がかり（無ければ 0xFF） */
+u16  log_rows_far(u16 night);
+u16  log_unit_far(u16 night, u16 k);                      /* 発言の行を g_unit に。1 行目 | (行の数 - 1) << 14 */
+#define UNIT_HEAD(v) ((v) & 0x3FFF)
+#define UNIT_N(v)    ((u8)(((v) >> 14) + 1))
 #endif

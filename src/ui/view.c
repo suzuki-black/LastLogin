@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* view.c — 行を読む画面。行は「出どころ」（文書 1 つ / 掲示板の書き込みの列 / 過去ログ）から 1 行ずつ取り出して描き、
  * RAM には持たない。カーソルの行を SPACE で、リンクならたどり、文の行ならメモ帳へ写す（仕様 §8.2: 出典つき）。
+ * カーソルは「発言」ごとに動く（チャットの 1 発言・文書の元の 1 行。折り返した続きの行もまとめて選ぶ。DECISIONS #72）。
  * ホームページは上から 1 行ずつ現れ（回線の速さの再現, 仕様 §8.3）、SPACE で文字だけ先に出せる。
  * ページの画像・流れる文字・ステータスバーの文は ui/anim.c が動かす */
 #include "view.h"
@@ -30,6 +31,7 @@
 #define HOLD_DELAY 18          /* ↑↓ を押し続けたら、この後は続けて動かす（フレーム） */
 static u8 hold_frames;
 static u8 ptr_off;              /* 送るためにポインタを隠している */
+static u8 cur_n = 1;            /* カーソルの発言の行の数（g_view.cur がその 1 行目） */
 #define VK_NONE  0
 #define VK_TEXT  1
 #define VK_CHAT  2
@@ -60,7 +62,7 @@ static u16 total(void)
 {
     u16 t = 0;
     u8 i;
-    if (g_view.src == VS_LOG) return log_rows(g_view.doc);
+    if (g_view.src == VS_LOG) return log_rows_far(g_view.doc);   /* 過去ログの再生はバンク 12（FAR） */
     if (g_view.src == VS_BOARD) {
         for (i = 0; i < g_view.n; i++) t += (u16)(doc_rows(g_view.list[i]) + 3);
         return t;
@@ -90,7 +92,7 @@ static void get(u16 k, VRow *v)
     v->kind = VK_NONE;
     if (k >= g_view.total) return;
     if (g_view.src == VS_LOG) {
-        if (log_replay(g_view.doc, k, &v->c)) { v->kind = VK_CHAT; v->row = k; }
+        if (log_get(g_view.doc, k)) { v->c = g_logrow; v->kind = VK_CHAT; v->row = k; }
         return;
     }
     if (g_view.src == VS_DOC) {
@@ -108,6 +110,21 @@ static void get(u16 k, VRow *v)
         k -= len;
     }
 }
+
+/* k 行目を含む発言（チャットの 1 発言 / 文書の元の 1 行）の 1 行目。*n = 行の数。見出しなどは 1 行ずつ */
+static u16 unit(u16 k, u8 *n)
+{
+    VRow v;
+    u16 h;
+    *n = 1;
+    if (g_view.src == VS_LOG) { h = log_unit_far(g_view.doc, k); *n = UNIT_N(h); return UNIT_HEAD(h); }
+    get(k, &v);
+    if (v.kind != VK_TEXT) return k;
+    h = doc_unit(v.doc, v.row, n);
+    return (u16)(k - (v.row - h));
+}
+
+static u8 in_cur(u16 k) { return (u8)(k >= g_view.cur && k < g_view.cur + cur_n); }
 
 /* ---- 描画 ---- */
 /* 地の色が暗いページ（紺・茶など）では、リンクや見出しの文字を明るい色にする */
@@ -189,15 +206,15 @@ static void marquee_at(const VRow *v, u8 y)
 
 static u8 slot_y;               /* 0 でなければ、表ではなく輪（ページ 1）のこの行に描く（滑らかな送りの新しい行。ring.c） */
 
-/* i 行目（0〜10）に k 行目を描く。表に描いたら、輪の写しが古くなるので印を付ける */
-static void draw_row(u8 i, u16 k, u8 sel)
+/* i 行目（0〜10）に k 行目を描く（カーソルの発言の行なら選んだ色で）。表に描いたら、輪の写しが古くなるので印を付ける */
+static void draw_row(u8 i, u16 k)
 {
     VRow v;
-    u8 y = slot_y ? slot_y : ROW_Y(1 + i), bg = sel ? COL_NAVY : g_view.bg;
+    u8 sel = in_cur(k), y = slot_y ? slot_y : ROW_Y(1 + i), bg = sel ? COL_NAVY : g_view.bg;
     vdp_fill(0, slot_y ? vdp_p1(slot_y) : y, SCREEN_W, ROW_H, bg);
     if (slot_y) { vdp_wait_cmd(); g_gpage = 1; }
     else g_ring_dirty |= (u16)(1u << i);
-    if (sel) ptr_to(120, (u8)(ROW_Y(1 + i) + 9));
+    if (k == g_view.cur) ptr_to(120, (u8)(ROW_Y(1 + i) + 9));
     get(k, &v);
     switch (v.kind) {
     case VK_TEXT:
@@ -222,7 +239,7 @@ static void draw_rows(u8 slow)
 {
     u8 i, w;
     for (i = 0; i < ROWS; i++) {
-        draw_row(i, (u16)(g_view.top + i), (u8)(g_view.top + i == g_view.cur));
+        draw_row(i, (u16)(g_view.top + i));
         if (!slow) continue;
         for (w = 0; w < LOAD_FRAMES; w++) {
             vdp_wait_vsync();
@@ -276,6 +293,8 @@ FAR(void, view_open, (void))
         }
     }
     g_view.bg = is_page() ? doc_byte(g_view.doc, DH_BG) : COL_WHITE;
+    cur_n = 1;
+    if (g_view.total) g_view.cur = unit(g_view.cur, &cur_n);
     if (g_view.src == VS_DOC) mark_seen(g_view.doc);
     for (i = 0; i < g_view.n && g_view.src == VS_BOARD; i++) mark_seen(g_view.list[i]);
     if (is_page()) {
@@ -357,31 +376,48 @@ static void press(void)
     if (popup_run(2) == 1) copy(&v);
 }
 
-/* カーソルを 1 行動かす。見えている範囲を出たら 1 行滑らかに送って、新しく出る行だけ描く */
-static void move(u8 down)
+/* 見えている行だけ描き直す */
+static void paint(u16 k, u8 n)
 {
-    u16 old = g_view.cur;
-    if (down ? g_view.cur + 1 >= g_view.total : !g_view.cur) return;
-    g_view.cur = (u16)(down ? g_view.cur + 1 : g_view.cur - 1);
-    if (g_view.cur >= g_view.top && g_view.cur < g_view.top + ROWS) {
-        draw_row((u8)(old - g_view.top), old, 0);
-        draw_row((u8)(g_view.cur - g_view.top), g_view.cur, 1);
-        return;
-    }
-    draw_row((u8)(old - g_view.top), old, 0);
+    for (; n; n--, k++) if (k >= g_view.top && k < g_view.top + ROWS) draw_row((u8)(k - g_view.top), k);
+}
+
+/* 1 行滑らかに送って、新しく出る行だけ描く（ring.c） */
+static void scroll(u8 down)
+{
     if (g_mq[MQ_PAGE].on)                            /* 流れる文字の行は、表でいまの形を輪へ写す */
         g_ring_dirty |= (u16)(1u << ((g_mq[MQ_PAGE].dy - ROW_Y(1)) / ROW_H));
     g_view.top = (u16)(down ? g_view.top + 1 : g_view.top - 1);
-    g_ringq_y0 = ROW_Y(1);                           /* 本文の 11 行を縦スクロールで滑らかに送る（ring.c） */
+    g_ringq_y0 = ROW_Y(1);                           /* 本文の 11 行を縦スクロールで滑らかに送る */
     g_ringq_rows = ROWS;
     slot_y = ring_begin(down, g_view.bg);
-    draw_row((u8)(g_view.cur - g_view.top), g_view.cur, 1);   /* ★字を描き終えてから表示を切り替える */
+    if (down) draw_row(ROWS - 1, (u16)(g_view.top + ROWS - 1));   /* ★字を描き終えてから表示を切り替える */
+    else draw_row(0, g_view.top);
     slot_y = 0;
     ptr_hide(1);                                     /* 送っている間はポインタを隠す（本文の中にあるので、切れて見える）。 */
     ptr_tick();                                      /* ↑↓を離したら戻す（view_update） */
     ptr_off = 1;
     ring_end(down);
     if (is_page()) rescan(0);
+}
+
+/* カーソルを 1 発言動かす。発言の全部が見えるまで、1 行ずつ滑らかに送る */
+static void move(u8 down)
+{
+    u16 old = g_view.cur;
+    u8 on = cur_n, n;
+    if (down) {
+        if (g_view.cur + cur_n >= g_view.total) return;
+        g_view.cur = unit((u16)(g_view.cur + cur_n), &n);
+    } else {
+        if (!g_view.cur) return;
+        g_view.cur = unit((u16)(g_view.cur - 1), &n);
+    }
+    cur_n = n;
+    paint(old, on);                                  /* 前の発言の色を戻す */
+    paint(g_view.cur, cur_n);                        /* 見えている所だけ先に */
+    while (g_view.cur < g_view.top) scroll(0);
+    while (g_view.cur + cur_n > g_view.top + ROWS && g_view.cur > g_view.top) scroll(1);
 }
 
 static void back(void)
@@ -417,6 +453,8 @@ FAR(void, view_update, (void))
         g_view.hdr ^= 1;
         g_view.total = total();
         g_view.top = g_view.cur = 0;
+        cur_n = 1;
+        if (g_view.total) g_view.cur = unit(0, &cur_n);
         draw_rows(0);
     }
 }

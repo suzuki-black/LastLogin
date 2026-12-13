@@ -44,14 +44,17 @@ static void test_replay(unsigned rows)
     CHECK(k == rows);                                  /* チャットに出た行と同じ数（自分の発言と返事も） */
     CHECK(log_replay(1, 0, &r) && r.kind == LR_SYS && r.time == 23 * 60);   /* 最初は 23:00 の「入室しました」 */
     CHECK(log_replay(1, 1, &r) && r.kind == LR_SAY && r.spk == NPC_MUGI);   /* 次にムギ */
-    {                                                  /* 行に付いた手がかり: シオンの「Mac が爆弾」の行は C_SHION_MAC */
-        unsigned found = 0, none = 0;
-        for (k = 0; k < rows; k++) {
+    {                                                  /* 発言に付いた手がかり: シオンの「Mac が爆弾」の発言は C_SHION_MAC */
+        unsigned found = 0, none = 0, heads = 0;
+        for (k = 0; k < rows; k++) {                   /* 手がかりは発言ごと（折り返した続きの行にも同じ手がかり）。数えるのは 1 行目 */
             u8 c = log_clue(1, (u16)k);
-            if (c == C_SHION_MAC) { found++; CHECK(log_replay(1, (u16)k, &r) && r.spk == NPC_SHION); }
+            CHECK(log_replay(1, (u16)k, &r));
+            if (r.kind == LR_CONT) continue;
+            heads++;
+            if (c == C_SHION_MAC) { found++; CHECK(r.spk == NPC_SHION); }
             if (c == 0xFF) none++;
         }
-        CHECK(found == 1 && none > rows - 10);
+        CHECK(found == 1 && none > heads - 10);
     }
 }
 
@@ -98,6 +101,14 @@ static void test_docs(void)
         for (k = 0; k < doc_rows(i); k++) doc_row(i, k, &r);
     }
     CHECK(has_clue(C_SHION_MAC));
+    for (i = 0; i < g_doc_count; i++) {                /* 元の 1 行のまとまり: k 行目を含み、メモ帳の 1 画面（出典 + 10 行）に収まる */
+        u8 un;
+        u16 h;
+        for (k = 0; k < doc_rows(i); k++) {
+            h = doc_unit(i, k, &un);
+            CHECK(h <= k && k < h + un && un >= 1 && un <= 10);
+        }
+    }
 }
 
 /* 依頼: メールで頼むと次の夜の始めに報告が届く。同じ人に同じ依頼は 1 回だけ。表に無い組み合わせは断りがすぐ届く */

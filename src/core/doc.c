@@ -60,8 +60,19 @@ void doc_row(u8 i, u16 k, DocRow *r)
 {
     const u8 *p = scn_doc(i) + DH_SIZE + k * 6;
     r->text = rd16(p);
-    r->color = p[2]; r->col = p[3]; r->attr = p[4]; r->arg = p[5];
+    r->color = p[2]; r->col = (u8)(p[3] & ~DC_CONT); r->attr = p[4]; r->arg = p[5];
     if (r->attr & DA_CLUE) g_save.clues[r->arg >> 3] |= (u8)(1 << (r->arg & 7));
+}
+
+/* 元の 1 行（折り返した行のまとまり）。メモ帳へ写すのも、手がかりを見るのも、このまとまりごと（DECISIONS #72） */
+u16 doc_unit(u8 i, u16 k, u8 *n)
+{
+    const u8 *c = scn_doc(i) + DH_SIZE + 3;        /* 各行の桁の欄 */
+    u16 rows = doc_rows(i), e;
+    while (k && (c[k * 6] & DC_CONT)) k--;
+    for (e = (u16)(k + 1); e < rows && (c[e * 6] & DC_CONT); e++) ;
+    *n = (u8)(e - k);
+    return k;
 }
 
 u32 doc_counter(u8 i)
