@@ -111,7 +111,9 @@ that work there.
   room at the end of a night saves the start of the next night.
 
 ### Download
-There is no release yet. Build the ROM from source (below).
+The ROMs are on the [Releases page](https://github.com/suzuki-black/LastLogin/releases/latest). The zip holds
+`LastLogin [ASCII8].rom` (Japanese) and `LastLogin (English) [ASCII8].rom`, both 1 MB ASCII8 MegaROM images, and
+an empty save disk, `LastLogin save.dsk`. They need an MSX turboR (or openMSX with a turboR machine).
 
 ### Building
 Requires:
@@ -174,6 +176,7 @@ docs/          scenario, decisions and format notes
 - **[Scenario](docs/SCENARIO.md)** — the truth, the characters and the clues. **Full spoilers.**
 - **[Decisions](docs/DECISIONS.md)** — provisional choices and changes from the spec, with reasons.
 - **[Development log / 開発記録](docs/開発記録.md)**.
+- **[CHANGELOG](CHANGELOG.md)**.
 - **[Memory map](docs/MEMORY_MAP.md)** — ROM page assignment (read by `tools/link_rom.py`).
 - **Formats:** [documents](docs/DOC_FORMAT.md), [requests](docs/REQUEST_FORMAT.md), [endings](docs/ENDING_FORMAT.md).
 - **English edition:** [translator's notes](docs/en/NOTES.md), [style guide](docs/en/STYLE.md).
@@ -280,7 +283,9 @@ organisation.
 - セーブは 2DD フロッピー（ルートの `LLSAVE.DAT`）。無くても遊べます。夜の終わりに切断すると、次の夜の始めを保存します。
 
 ### ダウンロード
-まだリリースはありません。下の手順でソースから ROM を作ってください。
+ROM は [Releases のページ](https://github.com/suzuki-black/LastLogin/releases/latest)にあります。zip の中身は、
+日本語版の `LastLogin [ASCII8].rom` と英語版の `LastLogin (English) [ASCII8].rom`（どちらも 1MB の ASCII8 メガROM イメージ）と、
+空のセーブ用ディスク `LastLogin save.dsk` です。MSX turboR（または turboR の機種を使う openMSX）で動きます。
 
 ### ビルド
 必要なもの:
@@ -341,6 +346,7 @@ docs/          筋書き・決めたこと・書き方の説明
 - **[筋書き](docs/SCENARIO.md)**: 真相・人物・手がかり。**ネタバレをすべて含みます。**
 - **[決めたこと](docs/DECISIONS.md)**: 仮決めと仕様からの変更、その理由。
 - **[開発記録](docs/開発記録.md)**。
+- **[CHANGELOG](CHANGELOG.md)**。
 - **[メモリマップ](docs/MEMORY_MAP.md)**: ROM のページ割り当て（`tools/link_rom.py` が読む）。
 - **書き方:** [文書](docs/DOC_FORMAT.md)・[依頼](docs/REQUEST_FORMAT.md)・[結末](docs/ENDING_FORMAT.md)。
 - **英語版:** [訳注](docs/en/NOTES.md)・[訳の決まり](docs/en/STYLE.md)。

@@ -12,6 +12,7 @@
 #   make check-lurk   第 1 夜に一言も話さずに抜けると「ROM のまま」の結末になることを確認
 #   make check-nodisk ディスク無しでも起動することを確認
 #   make check-msx2   MSX2 機種で「turboR 専用」表示を確認
+#   make release      VERSION の版で、日本語版と英語版の ROM・空のセーブディスク・LICENSE.txt を build/release/LastLogin-<版>.zip に
 #   make clean
 .DELETE_ON_ERROR:
 
@@ -67,7 +68,7 @@ COBJ     := $(patsubst src/%.c,$(OBJ)/%.rel,$(CSRC))
 AOBJ     := $(patsubst src/%.s,$(OBJ)/%.rel,$(ASRC)) $(OBJ)/far_stubs.rel
 CRT0     := $(OBJ)/sys/crt0.rel
 
-.PHONY: all test lint walk route run check check-nav check-lurk check-nodisk check-msx2 clean
+.PHONY: all test lint walk route run check check-nav check-lurk check-nodisk check-msx2 release clean
 
 all: $(ROM) $(DSK)
 
@@ -240,6 +241,22 @@ check-msx2: all
 	@$(call KILL_RUN,run2)
 	@cat $(B)/run2/check.txt
 	@grep -q "turboR only" $(B)/run2/check.txt
+
+# ★版は VERSION が唯一の定義。タイトルの版の表示（日本語版・英語版の TITLE_VER）が揃っていなければ止める
+VERSION := $(shell cat VERSION)
+REL     := $(B)/release/LastLogin-$(VERSION)
+release:
+	@grep -q "^TITLE_VER	ver $(VERSION)$$" data/text/ui.txt || { echo "data/text/ui.txt の TITLE_VER が VERSION（$(VERSION)）と違う"; exit 1; }
+	@grep -q "^TITLE_VER	ver $(VERSION) EN$$" data/en/ui.txt || { echo "data/en/ui.txt の TITLE_VER が VERSION（$(VERSION)）と違う"; exit 1; }
+	$(MAKE) GAME_LANG=en
+	$(MAKE) GAME_LANG=ja
+	rm -rf $(REL) $(REL).zip && mkdir -p $(REL)
+	cp bin/LastLogin.rom "$(REL)/LastLogin [ASCII8].rom"
+	cp bin/LastLogin_en.rom "$(REL)/LastLogin (English) [ASCII8].rom"
+	cp $(DSK) "$(REL)/LastLogin save.dsk"
+	cp LICENSE $(REL)/LICENSE.txt
+	cd $(B)/release && zip -qrX LastLogin-$(VERSION).zip LastLogin-$(VERSION)
+	@cd $(REL) && shasum -a 256 *.rom
 
 clean:
 	rm -rf $(B) bin/LastLogin.rom bin/LastLogin_en.rom src/data/*.h
