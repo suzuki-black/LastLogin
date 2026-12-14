@@ -1,7 +1,8 @@
 # LAST LOGIN
 
 <p align="center">
-  <img src="docs/media/title.png" width="512" alt="Title screen: LAST LOGIN, a network armchair detective">
+  <img src="docs/media/title_en.png" width="384" alt="Title screen (English edition)">
+  <img src="docs/media/title_ja.png" width="384" alt="タイトル画面（日本語版）">
 </p>
 
 > ⚠️ **Work in progress.** Published for feedback and experimentation.
@@ -16,18 +17,20 @@ The game is written in Japanese. An English edition is built from the same sourc
 
 <table>
   <tr>
-    <td><img src="docs/media/dialer.png" width="384" alt="Dial-up"><br><sub><b>Dial-up</b> — every night starts with the modem</sub></td>
-    <td><img src="docs/media/chat.png" width="384" alt="Chat"><br><sub><b>Chat</b> — reload, read, and pick what to say</sub></td>
+    <td><img src="docs/media/dialer_ja.png" width="384" alt="Dial-up (Japanese)"><br><sub><b>Dial-up</b> — every night starts with the modem</sub></td>
+    <td><img src="docs/media/chat_en.png" width="384" alt="Chat (English)"><br><sub><b>Chat</b> — reload, read, and pick what to say</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/media/mail.png" width="384" alt="Mail"><br><sub><b>Mail</b> — the headers are evidence too</sub></td>
-    <td><img src="docs/media/web.png" width="384" alt="Home page"><br><sub><b>Home pages</b> — guest books, diaries, links</sub></td>
+    <td><img src="docs/media/mail_en.png" width="384" alt="Mail (English)"><br><sub><b>Mail</b> — the headers are evidence too</sub></td>
+    <td><img src="docs/media/web_ja.png" width="384" alt="Home page (Japanese)"><br><sub><b>Home pages</b> — guest books, diaries, links</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/media/log.png" width="384" alt="Past log"><br><sub><b>Past logs</b> — copy an utterance into the memo pad</sub></td>
-    <td><img src="docs/media/memo.png" width="384" alt="Memo pad"><br><sub><b>Memo pad</b> — confront people with what you copied</sub></td>
+    <td><img src="docs/media/log_ja.png" width="384" alt="Past log (Japanese)"><br><sub><b>Past logs</b> — copy an utterance into the memo pad</sub></td>
+    <td><img src="docs/media/memo_en.png" width="384" alt="Memo pad (English)"><br><sub><b>Memo pad</b> — confront people with what you copied</sub></td>
   </tr>
 </table>
+
+<sub>Screenshots alternate between the English edition and the original Japanese. / 画面写真は英語版と日本語版を半分ずつ載せています。</sub>
 
 **Language:** [🇬🇧 English](#english) · [🇯🇵 日本語](#japanese)
 
