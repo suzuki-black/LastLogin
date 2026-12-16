@@ -33,6 +33,10 @@ GLUT_LO  = 0xE0
 	.globl	_g_split_top
 	.globl	_g_split_bot
 	.globl	_g_split_stage
+	.globl	_g_ms_r0a
+	.globl	_g_ms_r25a
+	.globl	_g_ms_r0b
+	.globl	_g_ms_r25b
 	.globl	_g_vdp_r8
 
 	.area	_HOT		; RAM で実行（MEMORY_MAP の hot: 行）
@@ -289,6 +293,9 @@ _split_isr:
 	ld	a, #0x8F		; R#15 = 0（BIOS は S#0 を読む）
 	out	(VDP_ADDR), a
 	rr	b
+	ld	a, (_g_split_on)
+	dec	a			; ★dec はキャリー（FH）を変えない
+	jp	nz, mode_split		; 2 = モードの切り替え（タイトル）
 	jr	nc, 2$			; FH でない = VBLANK
 	ld	a, #2			; ★行の途中で書き換えると、その行の一部が別のページ・別の送りで出るので、帰線を待つ
 	out	(VDP_ADDR), a
@@ -351,6 +358,37 @@ _split_isr:
 	out	(VDP_ADDR), a
 	ld	a, #0x8F		; R#15 = 0（hblank が 2 にした）
 	out	(VDP_ADDR), a
+	jr	_split_old
+
+; タイトル（g_split_on = 2）: 境目の行から下は R#0・R#25 を「後」の値（SCREEN 7）、VBLANK で「前」の値（SCREEN 11）に。
+; 境目の前後のラインは、絵も字の欄もバイト 0（どちらのモードでも黒）なので、切り替わる行が少しずれても見えない
+mode_split:
+	jr	nc, 5$
+	ld	a, #2
+	out	(VDP_ADDR), a
+	ld	a, #0x8F		; R#15 = 2（HR を読む）
+	out	(VDP_ADDR), a
+	call	hblank
+	ld	a, (_g_ms_r0b)
+	ld	b, a
+	ld	a, (_g_ms_r25b)
+	jr	6$
+5$:	ld	a, (_g_ms_r0a)
+	ld	b, a
+	ld	a, (_g_ms_r25a)
+6$:	ld	c, a
+	ld	a, b
+	out	(VDP_ADDR), a
+	ld	a, #0x80		; R#0
+	out	(VDP_ADDR), a
+	ld	a, c
+	out	(VDP_ADDR), a
+	ld	a, #0x99		; R#25
+	out	(VDP_ADDR), a
+	xor	a, a
+	out	(VDP_ADDR), a
+	ld	a, #0x8F		; R#15 = 0
+	out	(VDP_ADDR), a
 _split_old:				; 元の H.KEYI（vdp.c の vdp_split_install が写す）
 	.db	0xC9, 0xC9, 0xC9, 0xC9, 0xC9
 	ret
@@ -370,6 +408,10 @@ _g_split_r23:	.db	0
 _g_split_top:	.db	0
 _g_split_bot:	.db	0
 _g_split_stage:	.db	0
+_g_ms_r0a:	.db	0		; タイトルの境目より上（SCREEN 11）の R#0・R#25
+_g_ms_r25a:	.db	0
+_g_ms_r0b:	.db	0		; 境目より下（SCREEN 7）
+_g_ms_r25b:	.db	0
 _g_vdp_r8:	.db	0		; R#8 にいま書いてある値（sys/pointer.c が書くたびに残す）
 
 	.area	_DATA

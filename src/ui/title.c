@@ -12,18 +12,58 @@
 #include "../data/screens.h"
 #include "../data/text_ids.h"
 #include "../data/bgm_data.h"
-#include "../data/art_ids.h"
-#include "anim.h"
 #include "../sys/vdp.h"
 #include "../sys/text.h"
 #include "../sys/input.h"
 #include "../sys/psg.h"
 #include "../sys/rtc.h"
 #include "../sys/bgmdrv.h"
+#include "../sys/bank.h"
+#include "../sys/bios.h"
+#include "../data/rompages.h"
+#include "../data/title_pic.h"
+
+/* 画面の上 TITLE_SPLIT ラインは絵（SCREEN 11 = YJK＋YAE）、下は SCREEN 7 の字の欄（行 8〜12）。DECISIONS #76。
+ * 行の割り込み（sys/vdp_asm.s の split_isr、g_split_on = 2）が、境目で R#0・R#25 を SCREEN 7 の値にし、VBLANK で戻す。
+ * VDP のコマンドは、そのとき表示しているモードの座標で動くので、絵を出している間は塗りを使わず CPU で書く（字・空白・灯）。
+ * モードを切り替える関数は、カーネルに空きが無いのでこのバンクに置く */
+#define RG0SAV  (*(volatile u8 *)0xF3DF)
+#define RG25SAV (*(volatile u8 *)0xFFFA)
+extern volatile u8 g_split_on;
+extern volatile u8 g_ms_r0a, g_ms_r25a, g_ms_r0b, g_ms_r25b;
+static void modesplit_on(u8 line)
+{
+    u8 r0 = (u8)(RG0SAV | 0x10), r25 = RG25SAV;
+    g_ms_r0a = (u8)(r0 | 0x0E);        /* M5 M4 M3 = 111: GRAPHIC 7 */
+    g_ms_r25a = (u8)(r25 | 0x18);      /* YAE・YJK */
+    g_ms_r0b = r0;
+    g_ms_r25b = (u8)(r25 & ~0x18);
+    vdp_wait_vsync();
+    vdp_wreg(19, line);
+    g_split_on = 2;
+    vdp_wreg(25, g_ms_r25a);
+    vdp_wreg(0, g_ms_r0a);
+}
+
+static void modesplit_off(void)
+{
+    vdp_wait_vsync();
+    g_split_on = 0;
+    vdp_wreg(0, RG0SAV);
+    vdp_wreg(25, (u8)(RG25SAV & ~0x18));
+}
+
+/* 画面を出す / 消す（R#1 の BL） */
+static void display(u8 on)
+{
+    u8 r1 = (u8)(SYS_RG1SAV | 0x02);
+    vdp_wreg(1, on ? r1 : (u8)(r1 & ~0x40));
+}
 
 #define ITEMS_MAX 4
 #define MENU_ROW  8
-#define MENU_COL  26
+#define MENU_COL  41
+#define MENU_END  61            /* 項目の右端（短い文言に替わったとき、前の文言の残りを空白で消す） */
 
 static u8 can_continue(void)
 {
@@ -32,17 +72,24 @@ static u8 can_continue(void)
 
 static u8 items(void) { return (u8)(g_save.endings_seen ? ITEMS_MAX : ITEMS_MAX - 1); }
 
+static void blank_to(u8 cx, u8 end, u8 y)
+{
+    while (cx < end) cx = txt_draw(cx, y, " ", COL_WHITE, COL_BLACK);
+}
+
 static void draw_items(void)
 {
     u16 ids[ITEMS_MAX] = { T_TITLE_NEW, T_TITLE_CONT, T_TITLE_CAP_OFF, T_TITLE_JUKE };
-    u8 i;
+    u8 i, y, cx;
     if (g_save.settings & SET_CAPTION) ids[2] = T_TITLE_CAP_ON;
     for (i = 0; i < items(); i++) {
         u8 sel = (u8)(i == g_cursor);
         u8 fg = (i == 1 && !can_continue()) ? COL_DGRAY : (sel ? COL_YELLOW : COL_WHITE);
-        vdp_fill((MENU_COL - 3) * 8, ROW_Y(MENU_ROW + i), 24, ROW_H, COL_BLACK);
+        y = ROW_Y(MENU_ROW + i);
+        blank_to(MENU_COL - 3, MENU_COL, y);
         if (sel) ui_row_at((u8)(MENU_ROW + i), MENU_COL - 3, T_TITLE_CURSOR, COL_YELLOW, COL_BLACK);
-        ui_row_at((u8)(MENU_ROW + i), MENU_COL, ids[i], fg, COL_BLACK);
+        cx = txt_id(MENU_COL, y, ids[i], fg, COL_BLACK);
+        blank_to(cx, MENU_END, y);
     }
 }
 
@@ -52,30 +99,47 @@ FAR(void, title_init, (void))
     bgm_play(BGM_TITLE);
 }
 
-/* 絵（data/art/40_title.py）: 正方形のドットで描いた 160x96 を横 2 倍にして左右 2 枚。桁 12 から、いちばん上の行から */
-#define ART_COL 12
-#define ART_ROW 0
-#define LED_N   5               /* モデムの灯（絵の中の位置: 元の絵の x = 131 + 5k, y = 66〜68） */
-
-static void draw_art(void)
+/* 絵: 1 ページに TITLE_PIC_PAGE_LINES ライン（1 ライン 256 バイト）。下の残りのラインはバイト 0（黒）のまま */
+static void draw_pic(void)
 {
-    u8 k;
-    for (k = 0; k < 6; k++) {
-        g_gx = ART_COL; g_gy = (u8)(ROW_Y(ART_ROW) + k * ROW_H); anim_image(ART_SCR_TITLE_L, k);
-        g_gx = ART_COL + 20; g_gy = (u8)(ROW_Y(ART_ROW) + k * ROW_H); anim_image(ART_SCR_TITLE_R, k);
+    u8 p;
+    g_gpage = 0;
+    g_gx = 0;
+    g_rect_w = 0;                                   /* 0 = 256 バイト（OTIR の B = 0） */
+    g_rect_h = TITLE_PIC_PAGE_LINES;
+    for (p = 0; p < TITLE_PIC_LINES / TITLE_PIC_PAGE_LINES; p++) {
+        bank_dataB((u8)(PAGE_TITLEPIC0 + p));
+        g_gy = (u8)(p * TITLE_PIC_PAGE_LINES);
+        vdp_rect((const u8 *)(WIN_DATAB + PAGE_HDR_SIZE));
     }
 }
 
-/* モデムの灯を点滅させる。左端は電源（いつも点く）、ほかは回線が通っているようにばらばらに */
+/* モデムの灯: 2x2 の点を YAE の A = 1（パレットの色）で書く。下位 3 ビットは元の絵の J・K の一部なので残す */
+typedef struct { u8 x, y, low[4]; } Led;
+static const Led leds[TITLE_LED_N] = { TITLE_LEDS };
+static u8 led_bits = 0x5A;
+
+static void draw_leds(void)
+{
+    u8 k, i, buf[4];
+    g_gpage = 0;
+    g_rect_w = 2;
+    g_rect_h = 2;
+    for (k = 0; k < TITLE_LED_N; k++) {
+        u8 c = (!k || (led_bits >> k) & 1) ? COL_GREEN : COL_BLACK;
+        for (i = 0; i < 4; i++) buf[i] = (u8)((c << 4) | 0x08 | leds[k].low[i]);
+        g_gx = leds[k].x;
+        g_gy = leds[k].y;
+        vdp_rect(buf);
+    }
+}
+
+/* 左端は電源（いつも点く）、ほかは回線が通っているようにばらばらに */
 static void blink(void)
 {
-    static u8 bits = 0x5A;
-    u8 k;
     if (g_step++ & 7) return;
-    bits = (u8)((bits << 1) | (((bits >> 7) ^ (bits >> 5) ^ (bits >> 4) ^ (bits >> 3)) & 1));
-    for (k = 0; k < LED_N; k++)
-        vdp_fill((u16)(ART_COL * 8 + 2 * (131 + 5 * k)), (u8)(ROW_Y(ART_ROW) + 66), 6, 3,
-                 (!k || (bits >> k) & 1) ? COL_GREEN : COL_DGRAY);
+    led_bits = (u8)((led_bits << 1) | (((led_bits >> 7) ^ (led_bits >> 5) ^ (led_bits >> 4) ^ (led_bits >> 3)) & 1));
+    draw_leds();
 }
 
 /* 隠しコマンド: ↑↑↓↓←→←→ B A（B・A はキーボードの B キー・A キー。ほかのプロジェクトと同じ）で隠しコンフィグへ */
@@ -120,19 +184,29 @@ FAR(void, title_update, (void))
 FAR(void, title_draw, (void))
 {
     DateTime dt;
+    display(0);                     /* 絵を写す間、SCREEN 7 として読んだ絵を見せない */
+    modesplit_off();
     ui_clear(COL_BLACK);
-    draw_art();
-    ui_row_at(6, 22, T_TITLE_LOGO, COL_WHITE, COL_BLACK);
-    ui_row_at(7, 20, T_TITLE_SUB, COL_GRAY, COL_BLACK);
+    draw_pic();
+    draw_leds();
+    ui_row_at(8, 3, T_TITLE_LOGO, COL_WHITE, COL_BLACK);
+    ui_row_at(9, 1, T_TITLE_SUB, COL_GRAY, COL_BLACK);
     draw_items();
     rtc_read(&dt);
-    if (dt.hour >= 23 || dt.hour < 8) ui_row_at(1, 52, T_TITLE_TELEHO, COL_CYAN, COL_BLACK);
+    if (dt.hour >= 23 || dt.hour < 8) ui_row_at(10, 3, T_TITLE_TELEHO, COL_CYAN, COL_BLACK);
+    ui_row_at(11, 3, T_TITLE_VER, COL_DGRAY, COL_BLACK);
     ui_row_at(12, 1, T_TITLE_HELP, COL_GRAY, COL_BLACK);
     ui_row_at(12, 43, T_TITLE_COPY, COL_DGRAY, COL_BLACK);
-    ui_row_at(0, 54, T_TITLE_VER, COL_DGRAY, COL_BLACK);
+    modesplit_on(TITLE_PIC_LINES);
+    display(1);
 }
 
-SCREEN(scr_title, title_init, title_update, title_draw, 0)
+FAR(void, title_exit, (void))
+{
+    modesplit_off();
+}
+
+SCREEN(scr_title, title_init, title_update, title_draw, title_exit)
 
 /* ---- 隠しコンフィグ（タイトルで ↑↑↓↓←→←→ B A）: サウンドテスト・ナビゲーションモード ---- */
 #define CFG_ROW 4

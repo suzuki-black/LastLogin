@@ -4,3 +4,5 @@ bin/
 src/data/*.h
 __pycache__/
 .DS_Store
+# タイトルの元の絵（AI で作った絵。生成の記録が入っているので公開しない。変換した data/title/ を git に入れる）
+data/art/src/

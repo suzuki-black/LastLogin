@@ -17,6 +17,7 @@ __sfr __at 0x7D opll_data;
 __sfr __at 0xE6 sys_timer_lo;
 __sfr __at 0xE7 sys_timer_hi;
 __sfr __at 0x99 vdp_ctrl;
+extern volatile u8 g_split_on;               /* sys/vdp_asm.s。2 = タイトルのモードの切り替え */
 
 #define TICK_UNITS 4262u        /* 1/60 秒 = 16,667µs ÷ 3.911µs */
 #define MAX_CATCHUP 15          /* 1 回の割り込みで追いつく上限（1/4 秒ぶん） */
@@ -210,6 +211,10 @@ FAR(void, bgm_isr, (void))
      * 割り込みの中なので di のまま R#23 を書く。メインの VDP の操作は di の区間に閉じている（sys/vdp_asm.s） */
     if (g_roll_on) { vdp_ctrl = ++g_end_frames; vdp_ctrl = 0x80 | 23; }
     if (!g_bgm_song && !g_sfx_song) return;
+    /* タイトルは画面の途中でモードを切り替える（ui/title.c）。全部の音を鳴らし直す 1 回は 12ms ほどかかり、
+     * di のままだと境目の行の割り込みが待たされて、字の欄の上が絵のモードで映った。その間だけ割り込みを通す
+     * （来るのは行の割り込みだけで、その処理は RAM の split_isr。ここは VDP を触らないので、ポートのラッチも乱さない） */
+    if (g_split_on == 2) __asm__("ei");
     now = timer_now();
     if (now == g_bgm_clock) {                    /* タイマーが動かない機械: 1 回 = 1/60 秒とみなす */
         g_bgm_acc = TICK_UNITS;
@@ -225,6 +230,7 @@ FAR(void, bgm_isr, (void))
     }
     if (n == MAX_CATCHUP) g_bgm_acc = 0;         /* 長く止まっていたら追いかけきらない */
     REG_DATAA = g_bank_dataA;                    /* メインが載せていたページへ戻す */
+    __asm__("di");                               /* 割り込みの入口（BIOS）へは di で返す */
 }
 
 static void silence(void)

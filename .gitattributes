@@ -1,0 +1,2 @@
+# 変換したタイトルの絵（tools/build_title.py）。改行の変換や差分の表示をさせない
+data/title/*.bin binary
