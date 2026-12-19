@@ -4,8 +4,8 @@
 `src/data/rompages.h`（`#define PAGE_<名前> n`、範囲の行は `PAGE_<名前>0` と `PAGES_<名前>`）を生成する。
 **表を書き換えたら make し直す。**
 
-- 1 ページ = 8KB。128 ページ（1MB）。予算は仕様 §2.1（カーネル・ホット 2 / コード 20 / シナリオ 6 /
-  テキスト 40 / PCM 40 / BGM 3 / 絵 12 / タイトルの絵 4 / 空き 1）。`make` の最後に用途ごとの使用ページを出す。
+- 1 ページ = 8KB。128 ページ（1MB）。予算は仕様 §2.1（カーネル・ホット 2 / コード 16（うち予備 5）/ シナリオ 6 /
+  テキスト 40 / PCM 40 / BGM 3 / 絵 12 / タイトルの絵 4 / 夜の扉の絵 4 / 空き 1）。`make` の最後に用途ごとの使用ページを出す。
 - ページ 0 以外の先頭 16 バイトは**ページ見出し**: `[ページ番号, 'L', 'L', 'P', 種別, FFh×11]`。
   中身はオフセット 16（窓の先頭 + 10h）から置く。診断画面のバンク試験はこの見出しを読む。
 - 種別: 0=空き 1=コード 2=データA 3=データB
@@ -36,11 +36,12 @@
 | 10 | 6000h コード | UI_ANIM | code: src/ui/anim.c src/ui/ring.c src/ui/nav.c | ページの飾りの動き（流れる文字・画像）、範囲を滑らかに送る輪 |
 | 11 | 6000h コード | BGM | code: src/sys/bgmdrv.c | OPLL の BGM と効果音のドライバ（割り込みの入口が窓 6000h をこのバンクに切り替えて呼ぶ） |
 | 12 | 6000h コード | UI_END | code: src/ui/ending.c src/core/replay.c | 結末・最終ログインの一覧・スタッフロール、過去ログの再生（バンク 8 があふれたので移した。DECISIONS #72） |
-| 13-21 | 6000h コード | - | - | コード（予備） |
+| 13-17 | 6000h コード | - | - | コード（予備） |
+| 18-21 | A000h データB | NIGHTPIC | build/night{n}.bin | 夜の扉の絵（SCREEN 11 の 256x124。data/night/pic.bin。作りはタイトルの絵と同じ。DECISIONS #77） |
 | 22-27 | 8000h データA | SCN | build/scn{n}.bin | シナリオのバイトコードと表（Phase 1） |
 | 28-67 | A000h データB | TEXT | build/text{n}.dat | 文字列の目次と本体（続いていること。text.c は TEXT0 + n を開く）。目次が 2,724 本を超える集まり（シナリオの文字列）は、目次を続くページに分ける（DECISIONS #54） |
 | 68-107 | A000h データB | PCM | build/pcm{n}.bin | PCM の素材（tools/gen_pcm.py。続けて詰め、ページをまたぐ） |
 | 108-110 | 8000h データA | BGMDATA | build/bgm{n}.bin | OPLL の曲データ（割り込みから窓 A に載せて読む。tools/mml.py） |
 | 111-122 | A000h データB | ART | build/art{n}.bin | ホームページの画像（tools/build_art.py。地の色ごと。ART0 の先頭に目次） |
-| 123-126 | A000h データB | TITLEPIC | build/title{n}.bin | タイトルの絵（SCREEN 11 の 256x124。data/title/title.bin を tools/build_title.py が分ける。1 ページ 31 ライン。DECISIONS #76） |
+| 123-126 | A000h データB | TITLEPIC | build/title{n}.bin | タイトルの絵（SCREEN 11 の 256x124。data/title/pic.bin を tools/build_title.py が分ける。1 ページ 31 ライン。DECISIONS #76） |
 | 127 | - | - | - | 空き |

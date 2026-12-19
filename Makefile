@@ -62,7 +62,7 @@ LDFLAGS  := -mz80 --no-std-crt0 --code-loc 0x4010 --data-loc 0xC000 \
 
 CSRC     := $(wildcard src/*.c src/sys/*.c src/core/*.c src/ui/*.c)
 ASRC     := $(filter-out src/sys/crt0.s,$(wildcard src/sys/*.s))
-GENH     := src/data/rompages.h src/data/screens.h src/data/text_ids.h src/data/bgm_data.h src/data/pcm_data.h src/data/scn_ids.h src/data/art_ids.h src/data/route.h src/data/title_pic.h
+GENH     := src/data/rompages.h src/data/screens.h src/data/text_ids.h src/data/bgm_data.h src/data/pcm_data.h src/data/scn_ids.h src/data/art_ids.h src/data/route.h src/data/title_pic.h src/data/night_pic.h
 HDRS     := $(wildcard src/*.h src/*/*.h) $(GENH)
 COBJ     := $(patsubst src/%.c,$(OBJ)/%.rel,$(CSRC))
 AOBJ     := $(patsubst src/%.s,$(OBJ)/%.rel,$(ASRC)) $(OBJ)/far_stubs.rel
@@ -107,18 +107,31 @@ $(B)/pcm.stamp: tools/gen_pcm.py $(wildcard data/pcm/*.py data/pcm/src/*.wav)
 src/data/pcm_data.h: $(B)/pcm.stamp
 	@:
 
-# タイトルの絵。元の絵（AI で作った絵）は生成の記録が入っているので git に入れず、作者の手元にだけ置く（.gitignore）。
-# 元の絵がある機械では変換し直して data/title/ を更新する。無い機械では git の data/title/ からビルドする
+# タイトルと夜の扉の絵（SCREEN 11。DECISIONS #76・#77）。元の絵（AI で作った絵）は生成の記録が入っているので
+# git に入れず、作者の手元にだけ置く（.gitignore）。元の絵がある機械では変換し直して data/<名前>/ を更新する。
+# 無い機械では git の data/<名前>/ からビルドする
 TITLE_SRC := data/art/src/title_sc12_v1.png
+NIGHT_SRC := data/art/src/night_v1.png
 ifneq ($(wildcard $(TITLE_SRC)),)
-data/title/title.bin data/title/leds.txt: tools/build_title.py $(TITLE_SRC)
-	$(PYTHON) tools/build_title.py convert $(TITLE_SRC) data/title
+data/title/pic.bin data/title/leds.txt &: tools/build_title.py $(TITLE_SRC)
+	$(PYTHON) tools/build_title.py convert $(TITLE_SRC) data/title --leds
 endif
-$(B)/title.stamp: tools/build_title.py data/title/title.bin data/title/leds.txt
+ifneq ($(wildcard $(NIGHT_SRC)),)
+data/night/pic.bin: tools/build_title.py $(NIGHT_SRC)
+	@mkdir -p data/night
+	$(PYTHON) tools/build_title.py convert $(NIGHT_SRC) data/night
+endif
+$(B)/title.stamp: tools/build_title.py data/title/pic.bin data/title/leds.txt
 	@mkdir -p $(B)
-	$(PYTHON) tools/build_title.py header data/title src/data/title_pic.h $(B)/title 4
+	$(PYTHON) tools/build_title.py header data/title src/data/title_pic.h $(B)/title 4 TITLE
 	@touch $@
 src/data/title_pic.h: $(B)/title.stamp
+	@:
+$(B)/night.stamp: tools/build_title.py data/night/pic.bin
+	@mkdir -p $(B)
+	$(PYTHON) tools/build_title.py header data/night src/data/night_pic.h $(B)/night 4 NIGHT
+	@touch $@
+src/data/night_pic.h: $(B)/night.stamp
 	@:
 
 $(BANKSMK): docs/MEMORY_MAP.md tools/link_rom.py
@@ -147,7 +160,7 @@ $(OBJ)/far_stubs.rel: $(B)/far_stubs.s
 $(IHX): $(CRT0) $(AOBJ) $(COBJ)
 	$(CC) $(LDFLAGS) -o $@ $(CRT0) $(AOBJ) $(COBJ)
 
-$(ROM): $(IHX) $(B)/text.stamp $(B)/scn.stamp $(B)/bgm.stamp $(B)/pcm.stamp $(B)/title.stamp docs/MEMORY_MAP.md tools/link_rom.py tools/ram_used.py tools/check_banks.py
+$(ROM): $(IHX) $(B)/text.stamp $(B)/scn.stamp $(B)/bgm.stamp $(B)/pcm.stamp $(B)/title.stamp $(B)/night.stamp docs/MEMORY_MAP.md tools/link_rom.py tools/ram_used.py tools/check_banks.py
 	$(PYTHON) tools/check_banks.py $(MAP) $(BANKSMK) $(OBJ)
 	$(PYTHON) tools/link_rom.py rom $(IHX) $@
 	@$(PYTHON) tools/ram_used.py $(MAP)

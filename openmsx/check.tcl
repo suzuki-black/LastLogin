@@ -127,7 +127,7 @@ proc phase2 {} {
     step 1.0 key 8 0x20                                   ;# 「決定」から上の字へ
     step 0.5 key 8 0x01                                   ;# 1 字入れる
     step 0.5 key 8 0x40                                   ;# 「決定」へ
-    step 0.5 eval {shot name ; key 8 0x01}                ;# 決定 → 第 1 夜の扉
+    step 1.5 eval {shot name ; key 8 0x01}                ;# 決定 → 第 1 夜の扉（絵を写すのに約 0.45 秒。DECISIONS #77）
     step 1.5 eval {shot night1 ; key 8 0x01}              ;# ダイヤラへ
     step 1.5 shot dialer
     step 0.1 eval {unset -nocomplain ::dial_t ; key 8 0x01}
